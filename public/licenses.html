@@ -672,22 +672,6 @@
           </tr>
           <tr>
             <th scope="row">
-              <span class="name">comlink</span><span class="meta">4.4.2 &middot; Apache-2.0</span>
-            </th>
-            <td>
-              Declared as a runtime dependency but referenced by no module in src/ at the time of
-              writing, so it contributes nothing to the bundle. It is listed because this table
-              records what package.json claims, and the build gate checks that claim in both
-              directions.
-            </td>
-            <td class="url">
-              <a href="https://github.com/GoogleChromeLabs/comlink"
-                >github.com/GoogleChromeLabs/comlink</a
-              >
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">
               <span class="name">fflate</span><span class="meta">0.8.3 &middot; MIT</span>
             </th>
             <td>Zip compression for the multi-size export and for session bundles.</td>
@@ -717,7 +701,11 @@
             <th scope="row">
               <span class="name">onnxruntime-web</span><span class="meta">1.21.0 &middot; MIT</span>
             </th>
-            <td>Runs the matting model in WebAssembly for the Background tool.</td>
+            <td>
+              Declared to pin the wasm build the CDN-loaded @imgly/background-removal chunks resolve
+              at runtime: nothing in src/ imports it directly, so without the exact pin the wasm and
+              the JS that loads it could drift apart.
+            </td>
             <td class="url">
               <a href="https://github.com/microsoft/onnxruntime"
                 >github.com/microsoft/onnxruntime</a

@@ -1599,7 +1599,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** The failure mode is data loss in the user's mental model — a second reload resurrects a photo they were told was gone, which is worse than an error message. Criterion 2 is the one that matters: a failure must be visible where the promise was made.
 
 ### IMP-093 — Reconcile the declared dependencies with what the code actually imports
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** tooling
 - **Type:** bug-fix
 - **Area / files:** `package.json:38-50`; `src/lib/licenses.ts:303-315` (the `comlink` row) and `:347-353` (the `onnxruntime-web` row); `public/licenses.html:673-688`; `vite.config.ts:65-67` and `:70`; precedent test `src/lib/licenses.test.ts:62-101`

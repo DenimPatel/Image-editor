@@ -67,7 +67,7 @@ export default defineConfig({
     exclude: ['onnxruntime-web'],
   },
   worker: {
-    // ES workers so `comlink` and dynamic imports work in every browser.
+    // ES workers so dynamic imports work in every browser.
     format: 'es',
   },
   build: {

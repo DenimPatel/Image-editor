@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { readdirSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
   BUNDLED_WORKS,
@@ -163,13 +163,14 @@ describe('every font licence comes from the lock, not from a second list', () =>
     const byLicence = (licence: string) => FONT_LICENCES.filter((font) => font.licence === licence)
     expect(byLicence('OFL-1.1')).toHaveLength(13)
     expect(byLicence('Apache-2.0').map((font) => font.id)).toEqual(['roboto-mono'])
-    // `worksUnder` spans the whole table, and Apache-2.0 is also the licence of
-    // `comlink` — which is the point of the helper, not a defect in it.
+    // `worksUnder` spans the whole table; since IMP-093 removed the unused
+    // runtime declaration, the roboto-mono font is the table's only
+    // Apache-2.0 work.
     expect(
       worksUnder('Apache-2.0')
         .map((work) => work.id)
         .sort(),
-    ).toEqual(['comlink', 'roboto-mono'])
+    ).toEqual(['roboto-mono'])
   })
 })
 
@@ -229,7 +230,7 @@ describe('every entry is something a reader can act on', () => {
       'MPL-2.0 OR Apache-2.0',
       'OFL-1.1',
     ])
-    expect(licencesSummary()).toBe('14 fonts and 19 software packages')
+    expect(licencesSummary()).toBe('14 fonts and 18 software packages')
   })
 })
 
@@ -296,5 +297,53 @@ describe('NOTICE records the same claim in the repository', () => {
   it('points at the gate that keeps the list complete', () => {
     expect(notice).toContain('assets:check')
     expect(notice).toContain('licenses.html')
+  })
+})
+
+describe('every runtime dependency is imported, or allowlisted with its reason (IMP-093)', () => {
+  // Dependencies nothing in src/ imports, with the reason the declaration is
+  // still load-bearing. Adding an entry here is a claim that the pin itself
+  // does work; an entry whose package gains an importer fails the test below
+  // rather than silently becoming cover for a dead declaration.
+  const NO_IMPORTER: Record<string, string> = {
+    'onnxruntime-web':
+      'Pins the wasm the CDN-loaded @imgly/background-removal chunks resolve; no src/ module imports it directly.',
+  }
+
+  const srcCorpus = () => {
+    const files: string[] = []
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = join(dir, entry.name)
+        if (entry.isDirectory()) walk(full)
+        else if (/\.(ts|tsx)$/.test(entry.name)) files.push(full)
+      }
+    }
+    walk(resolve(process.cwd(), 'src'))
+    return files.map((file) => readFileSync(file, 'utf8')).join('\n')
+  }
+
+  const hasImporter = (corpus: string, name: string) => {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    return new RegExp(`(?:from\\s+|import\\s+|import\\()\\s*['"]${escaped}(?:/|['"])`).test(corpus)
+  }
+
+  it('every declared dependency has an importer in src/, or an allowlist reason', () => {
+    const corpus = srcCorpus()
+    for (const name of Object.keys(pkg.dependencies)) {
+      if (name in NO_IMPORTER) continue
+      expect(hasImporter(corpus, name), `${name} is imported nowhere in src/`).toBe(true)
+    }
+  })
+
+  it('allowlist entries are current dependencies, reasoned, and still importer-free', () => {
+    const corpus = srcCorpus()
+    for (const [name, reason] of Object.entries(NO_IMPORTER)) {
+      expect(pkg.dependencies[name], `${name} allowlisted but not declared`).toBeDefined()
+      expect(reason.trim(), `${name} allowlist reason`).not.toBe('')
+      expect(hasImporter(corpus, name), `${name} gained an importer — remove the allowlist`).toBe(
+        false,
+      )
+    }
   })
 })

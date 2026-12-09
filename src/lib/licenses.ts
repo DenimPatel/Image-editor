@@ -300,20 +300,6 @@ export const PACKAGE_LICENCES: BundledWork[] = [
     direct: true,
   },
   {
-    id: 'comlink',
-    name: 'comlink',
-    version: '4.4.2',
-    licence: 'Apache-2.0',
-    url: 'https://github.com/GoogleChromeLabs/comlink',
-    kind: 'package',
-    why:
-      'Declared as a runtime dependency but referenced by no module in src/ at the time of ' +
-      'writing, so it contributes nothing to the bundle. It is listed because this table ' +
-      'records what package.json claims, and the build gate checks that claim in both ' +
-      'directions.',
-    direct: true,
-  },
-  {
     id: 'fflate',
     name: 'fflate',
     version: '0.8.3',
@@ -350,7 +336,11 @@ export const PACKAGE_LICENCES: BundledWork[] = [
     licence: 'MIT',
     url: 'https://github.com/microsoft/onnxruntime',
     kind: 'package',
-    why: 'Runs the matting model in WebAssembly for the Background tool.',
+    why:
+      'Declared to pin the wasm build the CDN-loaded @imgly/background-removal chunks resolve ' +
+      'at runtime: nothing in src/ imports it directly (see the no-importer allowlist in ' +
+      'licenses.test.ts), so without the exact pin the wasm and the JS that loads it could ' +
+      'drift apart.',
     direct: true,
   },
   {
