@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { nextRovingIndex } from '../ui/rovingTabindex'
-import { rowsFor, type SegmentedWidths } from './segmentRows'
+import { rowsFor, sameRows, type SegmentedWidths } from './segmentRows'
 import styles from './controls.module.css'
 
 export type SegmentedOption<T extends string> = { value: T; label: string }
@@ -103,7 +103,12 @@ export function SegmentedControl<T extends string>({
     const group = groupRef.current
     if (!group) return
     const measured = measure(group, count)
-    setRows(measured ? rowsFor(measured) : null)
+    const next = measured ? rowsFor(measured) : null
+    // Compare by content before setting (IMP-098): `rowsFor` returns a fresh
+    // array on every measure, and the ResizeObserver fires on any box change —
+    // without this, every observer tick re-rendered the control even when the
+    // layout (and therefore the rows) had not changed at all.
+    setRows((current) => (sameRows(current, next) ? current : next))
   }, [count])
 
   useLayoutEffect(rebalance, [rebalance])

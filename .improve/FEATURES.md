@@ -1684,7 +1684,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** This item **raises** real coverage numbers, which is why it is safe to land. The one way it can go red is criterion 3 — raising a threshold to a value the code does not reach — so write the tests first and read the number second. Never resolve a shortfall by editing the threshold downward; `AGENTS.md:46-47` and `AGENTS.md:101-103` both say so, and IMP-076 removes the stale paragraph that currently misstates this gate's state.
 
 ### IMP-098 — Remove the forced synchronous layout and needless re-render on the interaction path
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** performance
 - **Type:** improvement
 - **Area / files:** `src/components/controls/SegmentedControl.tsx:102-117` + `src/components/controls/segmentRows.ts:117-137` (`rowsFor` returns a fresh array every measure); `src/components/canvas/EditorCanvas.tsx:45`; `src/components/canvas/transformHandles.tsx:110-120`; `src/components/tools/CurvesEditor.tsx:168`

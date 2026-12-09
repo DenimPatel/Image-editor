@@ -1,5 +1,5 @@
-import { act, useState } from 'react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { Profiler, act, useState } from 'react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createHarness } from '../../store/testHarness'
 import { SegmentedControl } from './SegmentedControl'
 
@@ -133,5 +133,98 @@ describe('D8-F11: SegmentedControl is a group of toggles, not a tablist', () => 
     harness.render(<SegmentedControl options={[]} value="none" onChange={() => {}} />)
     expect(harness.container.querySelector('[role="group"]')).not.toBeNull()
     expect(buttons()).toHaveLength(0)
+  })
+})
+
+describe('re-measuring an unchanged layout does not re-render (IMP-098)', () => {
+  it('fires of the ResizeObserver with the same layout cause zero commits', () => {
+    // The counter is Profiler commits, not render-function executions: React
+    // still runs the body once for a same-state update before bailing out,
+    // and that discarded pass touches no DOM. What the guard buys — and what
+    // this asserts — is that no commit follows an unchanged measure.
+    let commits = 0
+    let fire: (() => void) | null = null
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          fire = callback
+        }
+        observe() {}
+        disconnect() {}
+      },
+    )
+    // Real widths, so `measure()` returns a layout and `rowsFor` builds a
+    // fresh array per call — the case the content compare exists for. (With
+    // jsdom's zero boxes measure returns null and React bails on null→null
+    // regardless, which would let a missing guard pass.)
+    const rectSpy = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+      width: 100,
+      height: 20,
+      left: 0,
+      top: 0,
+      right: 100,
+      bottom: 20,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect)
+    Object.defineProperty(HTMLElement.prototype, 'clientWidth', {
+      configurable: true,
+      get: () => 400,
+    })
+    try {
+      harness.render(
+        <Profiler
+          id="segmented"
+          onRender={() => {
+            commits += 1
+          }}
+        >
+          <SegmentedControl
+            options={OPTIONS}
+            value="sliders"
+            onChange={() => {}}
+            ariaLabel="Section"
+          />
+        </Profiler>,
+      )
+      // Settle first: the mount's layout-effect rebalance commits once more
+      // after the first paint render. The baseline is the settled mount.
+      act(() => {})
+      act(() => {})
+      expect(commits).toBeGreaterThan(0)
+      // One fire per act: with an empty queue React computes the functional
+      // update eagerly and bails out without rendering at all when the rows
+      // are unchanged — the exact saving the guard exists for. (Batching the
+      // fires into one act would collapse guarded and unguarded alike.)
+      // The first fire is not counted: it flushes passive work the mount
+      // scheduled, which commits once either way. Fires two and three are
+      // the steady state — unguarded, each commits; guarded, neither does.
+      act(() => {
+        fire?.()
+      })
+      const settled = commits
+      act(() => {
+        fire?.()
+      })
+      act(() => {
+        fire?.()
+      })
+      expect(commits).toBe(settled)
+    } finally {
+      vi.unstubAllGlobals()
+      rectSpy.mockRestore()
+      delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth
+    }
+  })
+
+  it('sameRows compares layouts by content, not identity', async () => {
+    const { sameRows } = await import('./segmentRows')
+    expect(sameRows([2, 2], [2, 2])).toBe(true)
+    expect(sameRows([2, 2], [3, 1])).toBe(false)
+    expect(sameRows([2, 2], [2])).toBe(false)
+    expect(sameRows(null, null)).toBe(true)
+    expect(sameRows([1], null)).toBe(false)
   })
 })

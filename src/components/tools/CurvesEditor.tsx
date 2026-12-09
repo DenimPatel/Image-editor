@@ -1,3 +1,4 @@
+import { cachedRect } from '../../lib/layoutRect'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { TONAL_CURVE_COLORS, buildCurveLut } from '../../lib/curves'
 import type { CurveChannel, CurvePoint } from '../../model/types'
@@ -165,7 +166,7 @@ export function CurvesEditor() {
   }, [points])
 
   const positionFromEvent = (event: React.PointerEvent): CurvePoint => {
-    const rect = svgRef.current?.getBoundingClientRect()
+    const rect = cachedRect(svgRef.current)
     if (!rect || rect.width === 0) return { x: 128, y: 128 }
     // The event maps onto the padded viewBox, not onto the 0..255 plot.
     const scale = VIEW / rect.width

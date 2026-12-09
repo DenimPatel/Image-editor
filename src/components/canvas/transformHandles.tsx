@@ -1,3 +1,4 @@
+import { cachedRect } from '../../lib/layoutRect'
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { usePointerDrag } from '../../hooks/usePointerDrag'
 import { assetStore } from '../../model/assetsSingleton'
@@ -107,9 +108,11 @@ const DEPS: HandleDeps = {
 type FrameRef = RefObject<HTMLDivElement | null>
 
 /**
- * The pointer's position in canvas pixels. `boxOf` is read at event time rather
- * than cached, because the frame moves with the viewport and a cached box would
- * be a stale one — the same reason the drag never accumulates its own delta.
+ * The pointer's position in canvas pixels. The frame's box comes from
+ * `cachedRect` (read once per gesture, invalidated on resize/scroll —
+ * IMP-098): the frame moves with the viewport, and resize/scroll are
+ * exactly the events the cache invalidates on, so the cached box cannot
+ * go stale mid-drag the way an uninvalidated one could.
  */
 function pointerInCanvas(
   event: { clientX: number; clientY: number },
@@ -117,7 +120,7 @@ function pointerInCanvas(
   size: Size,
 ): Point | null {
   const element = frame.current
-  const rect = element?.getBoundingClientRect()
+  const rect = cachedRect(element)
   if (!rect) return null
   return canvasPointFromClient(event.clientX, event.clientY, rect, size)
 }

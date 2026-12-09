@@ -114,6 +114,13 @@ function vectorFits(items: number[], sizes: number[], gap: number, available: nu
  * has already decided that a label is never cut to fit, so overflowing is the
  * documented answer and a control that silently loses an option is not.
  */
+/** Content equality for row layouts: `rowsFor` builds a fresh array per measure. */
+export function sameRows(a: readonly number[] | null, b: readonly number[] | null): boolean {
+  if (a === b) return true
+  if (a === null || b === null || a.length !== b.length) return false
+  return a.every((value, index) => value === b[index])
+}
+
 export function rowsFor({ items, gap, available }: SegmentedWidths): number[] {
   const n = items.length
   if (n === 0) return []

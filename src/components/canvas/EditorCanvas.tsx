@@ -1,3 +1,4 @@
+import { cachedRect } from '../../lib/layoutRect'
 import { useGesture } from '@use-gesture/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { SHEET_HEIGHTS } from '../controls/sheetHeights'
@@ -62,7 +63,7 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
 
   const pointFromEvent = useCallback(
     (clientX: number, clientY: number) => {
-      const rect = canvas?.getBoundingClientRect()
+      const rect = cachedRect(canvas)
       if (!rect || rect.width === 0 || rect.height === 0) return null
       return {
         x: clamp((clientX - rect.left) / rect.width, 0, 1),
