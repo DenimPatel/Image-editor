@@ -124,7 +124,7 @@ function losslessSize(bytes: Uint8Array, dataStart: number): Size | null {
   }
 }
 
-function canvasSize(chunks: readonly RiffChunk[], bytes: Uint8Array): Size | null {
+export function canvasSize(chunks: readonly RiffChunk[], bytes: Uint8Array): Size | null {
   for (const chunk of chunks) {
     if (chunk.type === 'VP8X') return vp8xSize(bytes, chunk.dataStart)
   }

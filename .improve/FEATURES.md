@@ -1862,7 +1862,7 @@ or puts a colour-management claim in a comment.
 
 ### IMP-116 — Prove the export: a strip that reads dimensions and DPI back out of the bytes
 
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** feature
 - **Type:** new-feature
 - **Area / files:** `src/lib/metadata/` (the readers `journey.export.spec.ts` already drives), `src/components/tools/ExportSheet.tsx:83-112` (the estimate and failure copy), new `src/components/tools/ExportProof.tsx`

@@ -808,3 +808,41 @@ test.describe('copy and paste edits through the clipboard (IMP-095)', () => {
     expect((await readDoc()).adjust.exposure).toBeCloseTo(0.3, 5)
   })
 })
+
+test.describe('the export proof strip reads the produced bytes (IMP-116)', () => {
+  test.beforeEach(async ({ goto, clearStorage, loadSample, settle }) => {
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await settle()
+  })
+
+  test('after download at a configured long edge, the strip prints the file dimensions', async ({
+    page,
+    openTool,
+    readDoc,
+    settle,
+  }) => {
+    const before = await readDoc()
+    const panel = await openTool('Export')
+    await panel.getByRole('button', { name: 'Long edge' }).click()
+    await panel.getByLabel('Long edge in pixels').fill('800')
+    await settle()
+
+    const downloadPromise = page.waitForEvent('download')
+    await panel.getByRole('button', { name: /^Download/ }).click()
+    await downloadPromise
+    await settle()
+
+    const strip = page.getByRole('status', { name: 'Export proof' })
+    await expect(strip).toBeVisible()
+    const sourceWidth = before.source?.width ?? 1
+    const sourceHeight = before.source?.height ?? 1
+    const expectedDims =
+      sourceWidth >= sourceHeight
+        ? `800 × ${Math.round((800 * sourceHeight) / sourceWidth)} px`
+        : `${Math.round((800 * sourceWidth) / sourceHeight)} × 800 px`
+    await expect(strip).toContainText(expectedDims)
+    await expect(strip).toContainText('DPI')
+  })
+})

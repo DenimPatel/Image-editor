@@ -78,6 +78,11 @@ export const UNTESTED_MODULES: UntestedModule[] = [
       'Presentational component with no sibling test; rendered and asserted through the consuming panel/page suites.',
   },
   {
+    module: 'src/components/tools/ExportProof.tsx',
+    reason:
+      'Proof strip presentational component with no sibling unit test; its byte-derived values are asserted by e2e/journey.export.spec.ts (IMP-116) and the proof reader units.',
+  },
+  {
     module: 'src/components/ui/Button.tsx',
     reason:
       'Presentational component with no sibling test; rendered and asserted through the consuming panel/page suites.',

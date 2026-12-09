@@ -50,3 +50,4 @@
 2026-12-09T23:55Z | IMP-113 | DONE attempt 1 (jumpTo engine step + describeEdit labels + HistoryPanel; e2e jump/undo round-trip mutation-verified) | pending
 2026-12-09T23:55Z | IMP-056 | DONE attempt 1 (measured: grid paints at 390 scrollY=0, below-fold opacity 1 pre-observer; capture artefact conclusion, no source change) | pending
 2026-12-10T00:05Z | IMP-117 | DONE attempt 1 (HEIC copy names browser limitation + both remedies; format label single-sourced w/ divergence guard; e2e drop case) | pending
+2026-12-10T00:15Z | IMP-116 | DONE attempt 1 (readExportProof from bytes w/ hand-built header tests; strip after real encode; e2e long-edge proof) | pending

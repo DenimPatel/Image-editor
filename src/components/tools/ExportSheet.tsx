@@ -29,6 +29,8 @@ import { Slider } from '../controls/Slider'
 import { Stepper } from '../controls/Stepper'
 import controls from '../controls/controls.module.css'
 import { ArchiveGlyph, CancelGlyph, CopyGlyph, DownloadGlyph, ShareGlyph } from '../ui/icons'
+import { readExportProof, type ExportProof } from '../../lib/metadata/proof'
+import { ExportProofStrip } from './ExportProof'
 import styles from './tools.module.css'
 import panel from './exportSheet.module.css'
 
@@ -141,6 +143,7 @@ export function ExportSheet({
   const exportOff = useFlagOff('export')
   const exportSource = useFlagSource('export')
   const [estimate, setEstimate] = useState<EstimateResult | null>(null)
+  const [lastProof, setLastProof] = useState<ExportProof | null>(null)
   const [running, setRunning] = useState<ExportAction | null>(null)
   const [failure, setFailure] = useState<PanelFailure | null>(null)
   const [widths, setWidths] = useState<number[]>(DEFAULT_MULTI_SIZE_WIDTHS)
@@ -297,9 +300,18 @@ export function ExportSheet({
       // Download, Share and Copy all render through here, so this is the one
       // place the Cancel button has to reach: without the signal the abort
       // only landed between stages, after every GPU pass had already run.
-      return renderExportCanvas(source, doc, undefined, { signal }).then((canvas) =>
-        encodeDocument(canvas, doc, { signal, onProgress }),
-      )
+      return renderExportCanvas(source, doc, undefined, { signal })
+        .then((canvas) => encodeDocument(canvas, doc, { signal, onProgress }))
+        .then(async (encoded) => {
+          // Read the proof back from the produced bytes (IMP-116): the strip
+          // shows what the file says, not what the settings asked for. The
+          // estimate path encodes through its own call and never lands here.
+          if (!signal.aborted) {
+            const bytes = new Uint8Array(await encoded.blob.arrayBuffer())
+            if (!signal.aborted) setLastProof(readExportProof(doc.output.format, bytes))
+          }
+          return encoded
+        })
     },
     [source, doc],
   )
@@ -913,6 +925,7 @@ export function ExportSheet({
           {estimateError} Downloading runs the same encode, so it would fail the same way.
         </p>
       )}
+      {lastProof && <ExportProofStrip proof={lastProof} />}
       {targetOverrun && lastEstimate && (
         <p role="alert" style={{ color: ERROR_INK, fontSize: '0.8125rem' }}>
           Over target: even the lowest quality this export can reach is{' '}
