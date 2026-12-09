@@ -1582,7 +1582,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** Risk med because the equality walk is a **correctness** mechanism, not only a cost: an over-eager short-circuit silently drops an edit. Criterion 3 is the anti-regression half and is not optional. Do not "fix" this by memoising `Doc` identity — the walk exists to detect a mutation of a shared object, which identity cannot.
 
 ### IMP-091 — Do not tell the user their photo is deleted when the session delete failed
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** error-handling
 - **Type:** bug-fix
 - **Area / files:** `src/pages/Editor.tsx:341` (`void clearSession()`); `src/components/ui/RouteError.tsx:39-41` (`.catch(() => undefined)`); `src/lib/persist/session.ts:304-313` (swallows internally); button label in `RouteError.tsx`
