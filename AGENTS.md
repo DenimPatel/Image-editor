@@ -41,7 +41,7 @@ on snapshots unless asked.
 | Format     | `npx prettier --check .` | green — repo-wide, and CI runs it repo-wide  |
 | Build      | `npm run build`          | green                                        |
 | Coverage   | `npm run test:coverage`  | **RED** — `src/pages/**` branches 37.4 vs 38 |
-| End-to-end | `npm run test:e2e`       | 623 cases in 38 spec files, 3 projects       |
+| End-to-end | `npm run test:e2e`       | 713 cases in 47 spec files, 3 projects       |
 
 `npm run test:coverage` fails, and it is not to be "fixed" by lowering the threshold in
 `vite.config.ts`. Add tests in `src/pages/`, or argue for the lower number in writing. See `D9-F02`.

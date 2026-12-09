@@ -1310,7 +1310,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** Do this in the same pass as IMP-075 and IMP-076 — `AGENTS.md` §Counting says to update all the count locations together, and a follow-up reader will not know which pass fixed which number. This item will need re-running whenever items that add unit tests land; do not let it go stale a second time.
 
 ### IMP-075 — Correct the stale end-to-end counts in AGENTS.md, README.md and docs/FEATURES.md
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** docs
 - **Type:** docs
 - **Area / files:** `AGENTS.md:44`, `README.md:196`, `README.md:243`, `docs/FEATURES.md:580`, `docs/FEATURES.md:600`, `docs/FEATURES.md:747`, `docs/FEATURES.md:930`, `docs/FEATURES.md:972`
