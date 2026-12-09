@@ -2025,7 +2025,7 @@ or puts a colour-management claim in a comment.
 
 ### IMP-113 — Show a labelled edit-history timeline from the pure history engine
 
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** feature
 - **Type:** new-feature
 - **Area / files:** `src/store/history.ts:13` (`MAX_HISTORY = 50`), `src/store/docStore.ts` (the `past`/`future` arrays it holds), `src/components/editor/EditorTopBar.tsx:121-127` (the More menu rows, where the entry point goes), new `src/components/editor/HistoryPanel.tsx`
