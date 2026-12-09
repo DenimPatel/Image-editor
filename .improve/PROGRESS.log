@@ -19,3 +19,4 @@
 2026-12-09T06:20Z | IMP-081 | DONE attempt 1 (conditional re-arm via requestFrame at all producers; module template for Compare; idle count test + compare e2e; mutations bite) | pending
 2026-12-09T06:35Z | IMP-083 | DONE attempt 1 (70-entry registry in src/testing/, both-direction walk test; __probe and reverse-sibling probes fail as designed) | pending
 2026-12-09T06:55Z | IMP-091 | DONE attempt 1 (clearSession boolean + persist.session diagnostic; Discard/Start-over branch on it; fake-IDB delete failures + flags.ts dual-project env cast drive-bys; mutation bites) | pending
+2026-12-09T07:10Z | SWEEP-1 | regression after 10 items: unit 3225/165 PASS, typecheck+lint+build green, independent verify-batch-1 all PASS | -

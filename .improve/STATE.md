@@ -145,3 +145,8 @@ dependency-free; do all four as a block so the headline lands whole rather than 
   same-tree work, compensated by per-item mutation checks and batch independent verification at
   every regression sweep (see `reports/verify-batch-*.md`).
 - Progress this run: SETUP-2 done; IMP-073 DONE. Counters refresh at each checkpoint below.
+- **Sweep 1 (10 items: IMP-073/079/080/081/082/083/084/085/086/091):** full unit suite
+  **3225 passed / 165 files** (baseline 3187/160); typecheck (both projects) + lint clean;
+  `npm run build` green incl. assets:check; independent batch verification
+  `.improve/reports/verify-batch-1-20261209.md` — all 10 PASS, no FAILs. DONE total now
+  22 (12 from the 2026-10-04 run + 10 here); TODO 100. Registry length 70.
