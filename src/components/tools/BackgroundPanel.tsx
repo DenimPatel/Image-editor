@@ -8,7 +8,7 @@ import { clearFlagState, describeDisabledFlag, useFlagOff, useFlagSource } from 
 import type { Background, Doc } from '../../model/types'
 import { BACKGROUND_FITS, backgroundBlockedReason } from '../../render/background'
 import { runAsyncEdit } from '../../store/asyncOps'
-import { setBackground, setOutput } from '../../store/actions'
+import { beginInteraction, endInteraction, setBackground, setOutput } from '../../store/actions'
 import { liveAssetIds, useDocStore } from '../../store/docStore'
 import { useUiStore } from '../../store/uiStore'
 import { ColorField } from '../controls/ColorField'
@@ -292,10 +292,10 @@ export function BackgroundPanel({ source }: { source: ImageBitmap | null }) {
             // already has an alpha channel keeps it; a photo that has none is
             // told the truth by the warning above, which is the only thing that
             // can honestly say it.
-            useDocStore.getState().beginInteraction('background:png')
+            beginInteraction('background:png')
             setOutput({ format: 'png', matte: 'transparent' }, { transient: false })
             setBackground({ mode: 'none' })
-            useDocStore.getState().endInteraction()
+            endInteraction()
           }}
         >
           Keep transparency (PNG)

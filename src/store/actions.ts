@@ -26,6 +26,8 @@ import {
   setLayerBlend,
   updateLayer,
 } from '../features/layers/layerOps'
+import { orientedFrame, type FrameOrientation } from '../features/passport/orientation'
+import { specBackgroundColor, type PassportSpec } from '../features/passport/specs'
 import { remapPerspective, transformCropUnderOrientation } from '../lib/crop/geometry'
 import { useDocStore } from './docStore'
 import type { EditOptions } from './history'
@@ -323,6 +325,95 @@ export function clearDrawStrokes(id: string): void {
       layer.id === id && layer.kind === 'draw' ? { ...layer, strokes: [] } : layer,
     ),
   }))
+}
+
+/**
+ * Interaction brackets and whole-document replacement (IMP-104).
+ *
+ * These were the two store verbs components called directly —
+ * `beginInteraction`/`endInteraction` from every drag surface and
+ * `load()` from the editor and the crash screen. Routing them here keeps
+ * invariant 6 mechanical: components and pages hold no mutating store
+ * reference at all (enforced by the source scan in `ToolSurface.test.tsx`).
+ */
+export function beginInteraction(key: string): void {
+  useDocStore.getState().beginInteraction(key)
+}
+
+export function endInteraction(): void {
+  useDocStore.getState().endInteraction()
+}
+
+export function replaceDocument(doc: Doc): void {
+  useDocStore.getState().load(doc)
+}
+
+export function loadUnknownDocument(doc: unknown): boolean {
+  return useDocStore.getState().loadUnknown(doc)
+}
+
+/** Land a fully-computed next document (paste / preset apply) as one edit. */
+export function applyComputedDocument(next: Doc): void {
+  useDocStore.getState().update(() => next, { key: 'paste' })
+}
+
+/** The first point of a new stroke, appended inside the open interaction. */
+export function startDrawStroke(layerId: string, point: Point | null): void {
+  useDocStore.getState().update((current) => ({
+    ...current,
+    layers: current.layers.map((candidate) =>
+      candidate.id === layerId && candidate.kind === 'draw'
+        ? {
+            ...candidate,
+            strokes: [
+              ...candidate.strokes,
+              { points: point ? [point] : [], radius: candidate.size, hardness: 1 },
+            ],
+          }
+        : candidate,
+    ),
+  }))
+}
+
+/** A drag point appended to the stroke in progress. */
+export function extendDrawStroke(layerId: string, point: Point): void {
+  useDocStore.getState().update((current) => ({
+    ...current,
+    layers: current.layers.map((candidate) => {
+      if (candidate.id !== layerId || candidate.kind !== 'draw' || candidate.strokes.length === 0) {
+        return candidate
+      }
+      const strokes = candidate.strokes.slice()
+      const last = strokes[strokes.length - 1]
+      strokes[strokes.length - 1] = { ...last, points: [...last.points, point] }
+      return { ...candidate, strokes }
+    }),
+  }))
+}
+
+/** Apply a passport spec: frame, output and background in one undoable edit. */
+export function applyPassportSpec(spec: PassportSpec, orientation: FrameOrientation): void {
+  useDocStore.getState().update((current) => {
+    const frame = orientedFrame(current, spec, orientation)
+    const background = specBackgroundColor(spec)
+    return {
+      ...current,
+      passport: { specId: spec.id, backgroundApplied: background !== null },
+      output: frame.output,
+      geometry: frame.geometry,
+      background: background
+        ? { ...current.background, mode: 'color' as const, color: background }
+        : current.background,
+    }
+  })
+}
+
+/** Re-frame an applied spec between portrait and landscape, keeping its crop. */
+export function applyPassportOrientation(spec: PassportSpec, orientation: FrameOrientation): void {
+  useDocStore.getState().update((current) => {
+    const frame = orientedFrame(current, spec, orientation)
+    return { ...current, output: frame.output, geometry: frame.geometry }
+  })
 }
 
 // --- masks and local adjustments (D1-F14) -------------------------------------

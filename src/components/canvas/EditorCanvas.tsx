@@ -5,8 +5,15 @@ import { useIsInspector } from '../ui/useMediaQuery'
 import { createDrawLayer, defaultTransform, isDraggableLayer } from '../../features/layers/factory'
 import { useRenderLoop } from '../../hooks/useRenderLoop'
 import type { DrawLayer, Layer } from '../../model/types'
-import { addLayerToDoc, updateLayerPatch } from '../../store/actions'
-import { getDoc, useDocStore } from '../../store/docStore'
+import {
+  addLayerToDoc,
+  beginInteraction,
+  endInteraction,
+  extendDrawStroke,
+  startDrawStroke,
+  updateLayerPatch,
+} from '../../store/actions'
+import { getDoc } from '../../store/docStore'
 import { useUiStore } from '../../store/uiStore'
 import { CompareGlyph } from '../ui/icons'
 import { CompareBadge } from './CompareBadge'
@@ -85,7 +92,7 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
                 dx: point.x - layer.transform.x,
                 dy: point.y - layer.transform.y,
               }
-              useDocStore.getState().beginInteraction('move-layer')
+              beginInteraction('move-layer')
             }
           }
           return
@@ -102,30 +109,17 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
           // drawing layer and the first stroke are one undo step: a first
           // stroke used to cost two (D2-F05).
           layer = createDrawLayer()
-          useDocStore.getState().beginInteraction('draw')
+          beginInteraction('draw')
           addLayerToDoc(layer)
         } else {
-          useDocStore.getState().beginInteraction('draw')
+          beginInteraction('draw')
         }
         drawLayerId.current = layer.id
         const point = pointFromEvent(
           (event as PointerEvent).clientX,
           (event as PointerEvent).clientY,
         )
-        useDocStore.getState().update((current) => ({
-          ...current,
-          layers: current.layers.map((candidate) =>
-            candidate.id === layer?.id && candidate.kind === 'draw'
-              ? {
-                  ...candidate,
-                  strokes: [
-                    ...candidate.strokes,
-                    { points: point ? [point] : [], radius: candidate.size, hardness: 1 },
-                  ],
-                }
-              : candidate,
-          ),
-        }))
+        startDrawStroke(layer.id, point)
       },
       onDrag: ({ event, offset: [x, y] }) => {
         if (activeTool === 'draw') {
@@ -135,21 +129,7 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
             (event as PointerEvent).clientY,
           )
           if (!id || !point) return
-          useDocStore.getState().update((current) => ({
-            ...current,
-            layers: current.layers.map((candidate) => {
-              if (
-                candidate.id !== id ||
-                candidate.kind !== 'draw' ||
-                candidate.strokes.length === 0
-              )
-                return candidate
-              const strokes = candidate.strokes.slice()
-              const last = strokes[strokes.length - 1]
-              strokes[strokes.length - 1] = { ...last, points: [...last.points, point] }
-              return { ...candidate, strokes }
-            }),
-          }))
+          extendDrawStroke(id, point)
           return
         }
         if (movingLayerId.current && moveGrabOffset.current) {
@@ -177,11 +157,11 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
       },
       onDragEnd: () => {
         if (activeTool === 'draw') {
-          useDocStore.getState().endInteraction()
+          endInteraction()
           drawLayerId.current = null
         }
         if (movingLayerId.current) {
-          useDocStore.getState().endInteraction()
+          endInteraction()
           movingLayerId.current = null
           moveGrabOffset.current = null
         }

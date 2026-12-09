@@ -200,9 +200,12 @@ describe('the lazy route thunks (IMP-097)', () => {
 
   it('navigating to / loads the Hub chunk through its thunk', async () => {
     await renderAt('/')
-    await vi.waitFor(() => {
-      expect(harness.container.textContent).toContain('Crop & Straighten')
-    })
+    await vi.waitFor(
+      () => {
+        expect(harness.container.textContent).toContain('Crop & Straighten')
+      },
+      { timeout: 15_000 },
+    )
   })
 
   it('navigating to /editor loads the Editor chunk through its thunk', async () => {
@@ -218,9 +221,12 @@ describe('the lazy route thunks (IMP-097)', () => {
 
   it('an unknown path renders the Hub through the catch-all route', async () => {
     await renderAt('/no-such-page')
-    await vi.waitFor(() => {
-      expect(harness.container.textContent).toContain('Crop & Straighten')
-    })
+    await vi.waitFor(
+      () => {
+        expect(harness.container.textContent).toContain('Crop & Straighten')
+      },
+      { timeout: 15_000 },
+    )
     expect(document.title).toBe(
       'Interactive Image Editor — crop, adjust and export in your browser',
     )

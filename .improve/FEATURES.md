@@ -1752,7 +1752,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** None of these changes a pass into a fail or a fail into a pass; every change makes an existing state **visible**. That is why this item can be green on its branch while the underlying coverage gaps stay open — and it is why it is the companion to IMP-088 rather than a substitute for it. Do not "fix" the WebKit keyboard gap by removing the `FULL_TAB_NAVIGATION` guard.
 
 ### IMP-104 — Make invariant 6 mechanical: no component may write the doc outside actions.ts
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** tooling
 - **Type:** tooling
 - **Area / files:** invariant text `AGENTS.md:145-146`; `src/store/docStore.ts:80` (the raw zustand hook is exported); existing violations `src/components/canvas/EditorCanvas.tsx:102` and `:125`

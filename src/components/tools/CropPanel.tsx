@@ -22,6 +22,8 @@ import {
 import { constrainToAspect, cropFrameSize, fillFrameCrop } from '../../lib/crop/geometry'
 import { cropPixelReadout } from '../../lib/crop/readout'
 import {
+  beginInteraction,
+  endInteraction,
   rotateBy,
   setAspectLock,
   setCrop,
@@ -168,11 +170,11 @@ export function CropPanel() {
   const applyAspect = (aspect: number | null, presetId = '') => {
     // One chip tap is one undo step: aspect lock, crop and the safe-area
     // preset are a single edit, so the whole write set runs inside one span.
-    useDocStore.getState().beginInteraction('crop:preset')
+    beginInteraction('crop:preset')
     setAspectLock(aspect)
     setCrop(aspect ? constrainToAspect(FULL, aspect, { frame }) : FULL)
     setSafeArea(safeAreaFor(presetId))
-    useDocStore.getState().endInteraction()
+    endInteraction()
   }
 
   const swapSides = (text: string) => {
@@ -185,13 +187,13 @@ export function CropPanel() {
     const dpi = doc.output.dpi
     // Three fields, one undo step: the physical resize is a real edit here, so
     // it opts out of the transient default `setOutput` carries.
-    useDocStore.getState().beginInteraction('print:size')
+    beginInteraction('print:size')
     setOutput(
       { resize: { mode: 'physical', widthMm: size.widthMm, heightMm: size.heightMm, dpi } },
       { transient: false },
     )
     applyAspect(size.widthMm / size.heightMm, size.id)
-    useDocStore.getState().endInteraction()
+    endInteraction()
   }
 
   const activeGeneric = activeRatio?.id ?? (readout.pixelAspect > 0 ? 'free' : null)
@@ -367,8 +369,8 @@ export function CropPanel() {
         <StraightenDial
           value={doc.geometry.straighten}
           onChange={setStraighten}
-          onInteractionStart={() => useDocStore.getState().beginInteraction('straighten')}
-          onInteractionEnd={() => useDocStore.getState().endInteraction()}
+          onInteractionStart={() => beginInteraction('straighten')}
+          onInteractionEnd={() => endInteraction()}
         />
       </div>
 

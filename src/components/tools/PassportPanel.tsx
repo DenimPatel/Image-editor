@@ -6,7 +6,16 @@ import { parseRatio } from '../../lib/format'
 import { effectiveOutputSize } from '../../model/selectors'
 import type { Doc, NormRect } from '../../model/types'
 import { renderExportCanvas } from '../../render/exportCanvas'
-import { setAspectLock, setCrop, setOutput } from '../../store/actions'
+import {
+  applyPassportOrientation,
+  applyPassportSpec,
+  beginInteraction,
+  endInteraction,
+  setAspectLock,
+  setBackground,
+  setCrop,
+  setOutput,
+} from '../../store/actions'
 import { useDocStore } from '../../store/docStore'
 import { useUiStore } from '../../store/uiStore'
 import { RatioChipRow, proportionChip, type RatioChipOption } from '../controls/RatioChip'
@@ -23,11 +32,7 @@ import {
 import { guideLayout, type GuideLayout } from '../../features/passport/guides'
 import { complianceInputFor, docFrameMm } from '../../features/passport/measure'
 import { measureCanvas, type PhotoMeasurement } from '../../features/passport/measureFace'
-import {
-  orientedFrame,
-  specFrameMm,
-  type FrameOrientation,
-} from '../../features/passport/orientation'
+import { specFrameMm, type FrameOrientation } from '../../features/passport/orientation'
 import {
   isSheetName,
   planSheet,
@@ -38,12 +43,7 @@ import {
   type SheetLayout,
 } from '../../features/passport/sheet'
 import { exportPassportSheetPdf } from '../../features/passport/sheetExport'
-import {
-  getSpec,
-  PASSPORT_SPECS,
-  specBackgroundColor,
-  type PassportSpec,
-} from '../../features/passport/specs'
+import { getSpec, PASSPORT_SPECS, type PassportSpec } from '../../features/passport/specs'
 import panel from './passportPanel.module.css'
 import styles from './tools.module.css'
 
@@ -564,19 +564,7 @@ export function PassportPanel({ source }: { source: ImageBitmap | null }) {
   const applySpec = (id: string) => {
     const next = getSpec(id)
     if (!next) return
-    useDocStore.getState().update((current) => {
-      const frame = orientedFrame(current, next, orientation)
-      const background = specBackgroundColor(next)
-      return {
-        ...current,
-        passport: { specId: id, backgroundApplied: background !== null },
-        output: frame.output,
-        geometry: frame.geometry,
-        background: background
-          ? { ...current.background, mode: 'color' as const, color: background }
-          : current.background,
-      }
-    })
+    applyPassportSpec(next, orientation)
     void measure()
   }
 
@@ -592,7 +580,7 @@ export function PassportPanel({ source }: { source: ImageBitmap | null }) {
     const cropFrame = doc.source
       ? cropFrameSize(doc.source, doc.geometry.orientation, doc.geometry.straighten)
       : undefined
-    useDocStore.getState().beginInteraction('passport:size')
+    beginInteraction('passport:size')
     setOutput(
       {
         resize: {
@@ -606,7 +594,7 @@ export function PassportPanel({ source }: { source: ImageBitmap | null }) {
     )
     setAspectLock(aspect)
     setCrop(constrainToAspect(FULL, aspect, { frame: cropFrame }))
-    useDocStore.getState().endInteraction()
+    endInteraction()
     void measure()
   }
 
@@ -782,12 +770,7 @@ export function PassportPanel({ source }: { source: ImageBitmap | null }) {
         <button
           type="button"
           className={styles.textButton}
-          onClick={() =>
-            useDocStore.getState().update((current) => ({
-              ...current,
-              background: { ...current.background, mode: 'color', color: '#ffffff' },
-            }))
-          }
+          onClick={() => setBackground({ mode: 'color', color: '#ffffff' })}
         >
           Plain white background
         </button>
@@ -801,7 +784,7 @@ export function PassportPanel({ source }: { source: ImageBitmap | null }) {
           { value: 'landscape', label: 'Landscape' },
         ]}
         value={orientation}
-        onChange={(next) => applyOrientation(next as FrameOrientation, spec, orientation)}
+        onChange={(next) => applyOrientation(next as FrameOrientation, spec)}
       />
       <p className={styles.hint}>{orientationCaption}</p>
 
@@ -994,14 +977,6 @@ export function PassportPanel({ source }: { source: ImageBitmap | null }) {
 }
 
 /** Swap the frame between portrait and landscape, keeping the spec's crop. */
-function applyOrientation(
-  next: FrameOrientation,
-  spec: PassportSpec,
-  previous: FrameOrientation,
-): void {
-  if (next === previous) return
-  useDocStore.getState().update((current) => {
-    const frame = orientedFrame(current, spec, next)
-    return { ...current, output: frame.output, geometry: frame.geometry }
-  })
+function applyOrientation(next: FrameOrientation, spec: PassportSpec): void {
+  applyPassportOrientation(spec, next)
 }

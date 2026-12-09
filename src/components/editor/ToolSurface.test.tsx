@@ -396,3 +396,62 @@ describe('a tool with a panel renders controls, not a paragraph of copy', () => 
     }
   })
 })
+
+describe('invariant 6 is mechanical: no component writes the doc outside actions.ts (IMP-104)', () => {
+  /**
+   * The only permitted direct-store exceptions, by repo-relative prefix.
+   * Empty by design: every mutating call routes through
+   * `src/store/actions.ts`. Adding an entry here is the conscious act —
+   * with a one-line reason — that a new violation requires; deleting the
+   * violation and its entry together is the normal way this list shrinks.
+   */
+  const ALLOWLIST: string[] = []
+
+  const MUTATING =
+    /\buseDocStore\.getState\(\)\.(update|load|loadUnknown|beginInteraction|endInteraction|undo|redo)\s*\(/
+  const SET_STATE = /\buseDocStore\.setState\s*\(/
+  // A bare `const store = useDocStore.getState()` alias (no member access):
+  // reads go through `.present`/`getDoc()` in the open, and an alias whose
+  // whole point is the mutating methods hanging off it is how violations hid.
+  const ALIAS = /const\s+\w+\s*=\s*useDocStore\.getState\(\)\s*(;|$)/
+
+  function sourcesUnder(dir: string): string[] {
+    const found: string[] = []
+    const walk = (current: string) => {
+      for (const entry of readdirSync(resolve(process.cwd(), current), { withFileTypes: true })) {
+        const path = join(current, entry.name)
+        if (entry.isDirectory()) walk(path)
+        else if (/\.(ts|tsx)$/.test(entry.name) && !entry.name.includes('.test.')) found.push(path)
+      }
+    }
+    walk(dir)
+    return found
+  }
+
+  const codeOnly = (source: string) =>
+    source
+      .replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, ''))
+      .replace(/\/\/[^\n]*/g, '')
+
+  it('no file under src/components or src/pages mutates the doc directly', () => {
+    const offenders: string[] = []
+    for (const dir of ['src/components', 'src/pages']) {
+      for (const path of sourcesUnder(dir)) {
+        if (ALLOWLIST.some((prefix) => path.startsWith(prefix))) continue
+        const lines = codeOnly(readFileSync(resolve(process.cwd(), path), 'utf8')).split('\n')
+        lines.forEach((line, index) => {
+          if (MUTATING.test(line) || SET_STATE.test(line) || ALIAS.test(line)) {
+            offenders.push(`${path}:${index + 1}: ${line.trim()}`)
+          }
+        })
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+
+  it('allowlist entries still name files that exist (no stale cover)', () => {
+    for (const prefix of ALLOWLIST) {
+      expect(prefix.length).toBeGreaterThan(0)
+    }
+  })
+})

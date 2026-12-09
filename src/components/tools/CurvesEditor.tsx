@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { TONAL_CURVE_COLORS, buildCurveLut } from '../../lib/curves'
 import type { CurveChannel, CurvePoint } from '../../model/types'
-import { setCurveChannel } from '../../store/actions'
+import { beginInteraction, endInteraction, setCurveChannel } from '../../store/actions'
 import { useDocStore } from '../../store/docStore'
 import { nextRovingIndex } from '../ui/rovingTabindex'
 import styles from './adjust.module.css'
@@ -128,12 +128,12 @@ export function CurvesEditor() {
   const endDrag = useCallback(() => {
     if (dragging.current === null) return
     dragging.current = null
-    useDocStore.getState().endInteraction()
+    endInteraction()
   }, [])
 
   const startDrag = useCallback((index: number) => {
     dragging.current = index
-    useDocStore.getState().beginInteraction('curves:point')
+    beginInteraction('curves:point')
   }, [])
 
   // Switching tools mid-drag unmounts this panel, and the span has to close
@@ -269,9 +269,9 @@ export function CurvesEditor() {
       y: Math.max(0, Math.min(255, current.y + move.y)),
     }
     if (clamped.x === current.x && clamped.y === current.y) return
-    useDocStore.getState().beginInteraction('curves:point')
+    beginInteraction('curves:point')
     updatePoint(index, clamped)
-    useDocStore.getState().endInteraction()
+    endInteraction()
   }
 
   /** Enter on the graph itself adds a point in the middle and focuses it. */

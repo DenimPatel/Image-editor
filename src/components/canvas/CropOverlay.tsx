@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { usePointerDrag } from '../../hooks/usePointerDrag'
-import { nudgePerspectiveCorner, resetPerspective, setCrop } from '../../store/actions'
+import {
+  beginInteraction,
+  endInteraction,
+  nudgePerspectiveCorner,
+  resetPerspective,
+  setCrop,
+} from '../../store/actions'
 import { getDoc, useDocStore } from '../../store/docStore'
 import { useUiStore } from '../../store/uiStore'
 import { effectiveOutputSize } from '../../model/selectors'
@@ -173,7 +179,7 @@ function CropHandleView({
     onStart: () => {
       startRect.current = getDoc().geometry.crop
       moved.reset()
-      useDocStore.getState().beginInteraction(`crop:${id}`)
+      beginInteraction(`crop:${id}`)
     },
     onMove: (dx, dy) => {
       const total = moved.add(dx / Math.max(1, displayW * zoom), dy / Math.max(1, displayH * zoom))
@@ -184,22 +190,22 @@ function CropHandleView({
         }),
       )
     },
-    onEnd: () => useDocStore.getState().endInteraction(),
+    onEnd: () => endInteraction(),
   })
 
   const axes = HANDLE_AXES[id]
   const nudge = (dx: number, dy: number) => {
-    const store = useDocStore.getState()
     // One key press is one undo step: the span is opened and closed per press,
     // so a nudge is undoable on its own rather than merging into the drag
     // before it.
-    store.beginInteraction(`crop:${id}:key`)
+    const present = getDoc()
+    beginInteraction(`crop:${id}:key`)
     setCrop(
-      rectForHandleDrag(store.present.geometry.crop, id, dx, dy, aspectLock, {
-        frame: frameFor(store.present),
+      rectForHandleDrag(present.geometry.crop, id, dx, dy, aspectLock, {
+        frame: frameFor(present),
       }),
     )
-    store.endInteraction()
+    endInteraction()
   }
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLSpanElement>) => {
@@ -290,7 +296,7 @@ function PerspectiveCorner({
     onStart: () => {
       startOffset.current = getDoc().geometry.perspective[corner]
       moved.reset()
-      useDocStore.getState().beginInteraction('perspective')
+      beginInteraction('perspective')
     },
     onMove: (dx, dy) => {
       const total = moved.add(dx / Math.max(1, displayW * zoom), dy / Math.max(1, displayH * zoom))
@@ -299,18 +305,18 @@ function PerspectiveCorner({
         y: startOffset.current.y + total.y,
       })
     },
-    onEnd: () => useDocStore.getState().endInteraction(),
+    onEnd: () => endInteraction(),
   })
 
   const nudge = (dx: number, dy: number) => {
-    const store = useDocStore.getState()
     // One key press is one undo step, exactly like the crop handles.
-    store.beginInteraction('perspective:key')
+    const present = getDoc()
+    beginInteraction('perspective:key')
     nudgePerspectiveCorner(corner, {
-      x: store.present.geometry.perspective[corner].x + dx,
-      y: store.present.geometry.perspective[corner].y + dy,
+      x: present.geometry.perspective[corner].x + dx,
+      y: present.geometry.perspective[corner].y + dy,
     })
-    store.endInteraction()
+    endInteraction()
   }
 
   return (
@@ -504,7 +510,7 @@ export function CropOverlay({ perspectiveOn }: { perspectiveOn: boolean }) {
     onStart: () => {
       startMove.current = getDoc().geometry.crop
       moved.reset()
-      useDocStore.getState().beginInteraction('crop:move')
+      beginInteraction('crop:move')
     },
     onMove: (dx, dy) => {
       const total = moved.add(dx / Math.max(1, displayW * zoom), dy / Math.max(1, displayH * zoom))
@@ -515,7 +521,7 @@ export function CropOverlay({ perspectiveOn }: { perspectiveOn: boolean }) {
         }),
       )
     },
-    onEnd: () => useDocStore.getState().endInteraction(),
+    onEnd: () => endInteraction(),
   })
 
   return (

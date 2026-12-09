@@ -74,11 +74,11 @@ export function RouteError() {
       // `RouteError` is in the entry chunk's graph, so a static import of the store
       // would make the crash screen unable to load because of the crash. It also
       // keeps the entry chunk from growing by whatever `docStore` pulls in.
-      const [{ useDocStore }, { createDoc }] = await Promise.all([
-        import('../../store/docStore'),
+      const [{ replaceDocument }, { createDoc }] = await Promise.all([
+        import('../../store/actions'),
         import('../../model/defaults'),
       ])
-      useDocStore.getState().load(createDoc())
+      replaceDocument(createDoc())
       navigate('/editor', { replace: true })
     })
   }, [navigate])

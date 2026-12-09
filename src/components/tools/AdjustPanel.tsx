@@ -6,7 +6,7 @@ import { displayUnit } from '../../lib/format'
 import { DialSlider } from '../controls/DialSlider'
 import { ParameterRow } from '../controls/ParameterRow'
 import { SegmentedControl } from '../controls/SegmentedControl'
-import { setAdjust } from '../../store/actions'
+import { beginInteraction, endInteraction, setAdjust } from '../../store/actions'
 import { useDocStore } from '../../store/docStore'
 import { useUiStore } from '../../store/uiStore'
 import { CurvesEditor } from './CurvesEditor'
@@ -99,8 +99,8 @@ export function AdjustPanel({
             neutral={spec.neutral}
             unit={displayUnit(spec.unit)}
             onChange={(value) => setAdjust(spec.key, value)}
-            onInteractionStart={() => useDocStore.getState().beginInteraction(`adjust:${spec.key}`)}
-            onInteractionEnd={() => useDocStore.getState().endInteraction()}
+            onInteractionStart={() => beginInteraction(`adjust:${spec.key}`)}
+            onInteractionEnd={() => endInteraction()}
           />
           {EXPLAINED[spec.key] && (
             <p className={styles.hint} data-adjust-explanation={spec.key}>

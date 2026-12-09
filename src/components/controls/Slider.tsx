@@ -1,5 +1,5 @@
+import { beginInteraction, endInteraction } from '../../store/actions'
 import { useCallback, useEffect, useRef } from 'react'
-import { useDocStore } from '../../store/docStore'
 import styles from './controls.module.css'
 
 export type SliderProps = {
@@ -50,13 +50,13 @@ export function Slider({
   const begin = useCallback(() => {
     if (open.current) return
     open.current = true
-    useDocStore.getState().beginInteraction(key)
+    beginInteraction(key)
   }, [key])
 
   const end = useCallback(() => {
     if (!open.current) return
     open.current = false
-    useDocStore.getState().endInteraction()
+    endInteraction()
   }, [])
 
   const endRef = useRef(end)

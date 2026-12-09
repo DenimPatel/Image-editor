@@ -3,7 +3,7 @@ import { usePointerDrag } from '../../hooks/usePointerDrag'
 import { assetStore } from '../../model/assetsSingleton'
 import { effectiveOutputSize } from '../../model/selectors'
 import type { Layer, Point, Size } from '../../model/types'
-import { setLayerTransformInDoc } from '../../store/actions'
+import { beginInteraction, endInteraction, setLayerTransformInDoc } from '../../store/actions'
 import { useDocStore } from '../../store/docStore'
 import { useUiStore } from '../../store/uiStore'
 import {
@@ -183,7 +183,7 @@ function CornerGrip({
       // move the pivot under the pointer, which is the jump this all exists to
       // avoid.
       free.current = event.shiftKey
-      useDocStore.getState().beginInteraction(`layer-transform:${layer.id}`)
+      beginInteraction(`layer-transform:${layer.id}`)
     },
     onMove: (_dx, _dy, event) => {
       const start = basis.current
@@ -194,20 +194,21 @@ function CornerGrip({
     },
     onEnd: () => {
       basis.current = null
-      useDocStore.getState().endInteraction()
+      endInteraction()
     },
   })
 
   const nudge = (steps: number) => {
-    const store = useDocStore.getState()
-    const current = store.present.layers.find((candidate) => candidate.id === layer.id)
+    const current = useDocStore
+      .getState()
+      .present.layers.find((candidate) => candidate.id === layer.id)
     if (!current) return
-    store.beginInteraction(`layer-transform:${layer.id}:key`)
+    beginInteraction(`layer-transform:${layer.id}:key`)
     setLayerTransformInDoc(layer.id, {
       ...current.transform,
       scale: clampScale(current.transform.scale + steps * KEY_STEP_PERCENT),
     })
-    store.endInteraction()
+    endInteraction()
   }
 
   const percent = Math.round(layer.transform.scale * 100)
@@ -271,7 +272,7 @@ function RotateGrip({
       if (!point) return
       basis.current = transformBasis(layer, size, DEPS)
       grabbed.current = point
-      useDocStore.getState().beginInteraction(`layer-transform:${layer.id}`)
+      beginInteraction(`layer-transform:${layer.id}`)
     },
     onMove: (_dx, _dy, event) => {
       const start = basis.current
@@ -287,20 +288,21 @@ function RotateGrip({
     onEnd: () => {
       basis.current = null
       grabbed.current = null
-      useDocStore.getState().endInteraction()
+      endInteraction()
     },
   })
 
   const nudge = (steps: number) => {
-    const store = useDocStore.getState()
-    const current = store.present.layers.find((candidate) => candidate.id === layer.id)
+    const current = useDocStore
+      .getState()
+      .present.layers.find((candidate) => candidate.id === layer.id)
     if (!current) return
-    store.beginInteraction(`layer-transform:${layer.id}:key`)
+    beginInteraction(`layer-transform:${layer.id}:key`)
     setLayerTransformInDoc(current.id, {
       ...current.transform,
       rotation: normalizeDegrees(current.transform.rotation + steps),
     })
-    store.endInteraction()
+    endInteraction()
   }
 
   const degrees = Math.round(layer.transform.rotation * 10) / 10

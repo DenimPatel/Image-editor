@@ -63,6 +63,7 @@ import { assetStore } from '../model/assetsSingleton'
 import { croppedSize } from '../model/selectors'
 import { renderExportCanvas } from '../render/exportCanvas'
 import { liveAssetIds, useDocStore } from '../store/docStore'
+import { applyComputedDocument, loadUnknownDocument, replaceDocument } from '../store/actions'
 import { TOOL_IDS, useUiStore } from '../store/uiStore'
 import styles from '../components/editor/editor.module.css'
 
@@ -284,7 +285,7 @@ export default function Editor() {
   const loadBitmap = useCallback(
     (bitmap: ImageBitmap, name: string, mime: string, blob: Blob | null) => {
       const assetId = assetStore.add(bitmap)
-      useDocStore.getState().load(
+      replaceDocument(
         createDoc({
           source: { assetId, width: bitmap.width, height: bitmap.height, name, mime },
         }),
@@ -366,7 +367,7 @@ export default function Editor() {
       const bitmap = await decodeImageBlob(session.source)
       // A stored row is untrusted input: it becomes a Doc again only through
       // the migration chain, which is what `loadUnknown` runs.
-      if (!useDocStore.getState().loadUnknown(session.doc)) {
+      if (!loadUnknownDocument(session.doc)) {
         setError('That session was saved by a version of the editor that cannot read it.')
         return
       }
@@ -374,7 +375,7 @@ export default function Editor() {
       if (doc.source) {
         const assetId = assetStore.add(bitmap, doc.source.assetId)
         if (doc.source.width !== bitmap.width || doc.source.height !== bitmap.height) {
-          useDocStore.getState().load({
+          replaceDocument({
             ...doc,
             source: { ...doc.source, assetId, width: bitmap.width, height: bitmap.height },
           })
@@ -491,10 +492,10 @@ export default function Editor() {
    * in the same frame the user pressed the button, or the editor would still be
    * showing the old photograph while the delete ran.
    */
-  const replaceDocument = useCallback(async () => {
+  const startBlankDocument = useCallback(async () => {
     autosaveRef.current?.cancel()
     focusAfterReplace.current = true
-    useDocStore.getState().load(createDoc())
+    replaceDocument(createDoc())
     assetStore.prune(liveAssetIds())
     thumbRef.current = null
     bytesRef.current = null
@@ -529,11 +530,11 @@ export default function Editor() {
   const handleNewImage = useCallback(async () => {
     const request = newImageRequest(useDocStore.getState().past.length)
     if (!request) {
-      await replaceDocument()
+      await startBlankDocument()
       return
     }
-    if (await confirmDestructive(request)) await replaceDocument()
-  }, [replaceDocument])
+    if (await confirmDestructive(request)) await startBlankDocument()
+  }, [startBlankDocument])
 
   /**
    * "Reset all edits" — one press, no question.
@@ -610,7 +611,7 @@ export default function Editor() {
       pushToast('Nothing to paste', 'error')
       return
     }
-    useDocStore.getState().update(() => next, { key: 'paste' })
+    applyComputedDocument(next)
     pushToast('Edits pasted', 'success')
   }, [pushToast])
 
@@ -647,7 +648,7 @@ export default function Editor() {
         pushToast(`“${name}” could not be applied`, 'error')
         return
       }
-      useDocStore.getState().update(() => next, { key: 'paste' })
+      applyComputedDocument(next)
       setPresetOpen(false)
       pushToast(`Applied “${name}”`, 'success')
     },
