@@ -870,6 +870,12 @@ can trust:
 them are not scheduled at all, and both say why in the row itself: `D7-F12` is a format
 limitation and `D9-F05` is this document.
 
+Modules under `src/` with no sibling test file are recorded, with a reason each, in the
+machine-checked registry `src/testing/testRegistry.ts` — **70 entries** at 2026-12-09, read by
+`npx vitest run src/testing/testRegistry.test.ts` (its failure messages print the registry
+length). Adding a module without a test fails that suite until the module gains a test or a
+registry entry with its reason, so this number is read from the registry, never maintained here.
+
 | Pri  | Rows     | Why it is still open                                                                                                                                                                                                                                                                             |
 | ---- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `P1` | `D4-F11` | The histogram panel is still `aria-hidden` with no text alternative, and still reads pixels back through a 2D `getImageData` over a 160 px render. The proxy/abort discipline is proven (`Histogram.test.ts`); the accessibility half is not, and `D4-F14`'s scaling fix does not touch it.      |

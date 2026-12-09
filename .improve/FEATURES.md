@@ -1446,7 +1446,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** This item deliberately does **not** edit `AGPL_DECISION`, `NOTICE` or the licences panel — it only makes an existing version-range decision fail loudly if reversed. The open owner decision is IMP-109; do not let this test imply it has been made.
 
 ### IMP-083 — Make the untested-module list a machine-checked registry, starting with src/gl
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** test
 - **Type:** tooling
 - **Area / files:** registry to add: `src/testing/testRegistry.ts` + `src/testing/testRegistry.test.ts`; the registry's first entries are `src/gl/context.ts`, `src/gl/texture.ts`, `src/gl/framebuffer.ts`, `src/gl/program.ts`, `src/gl/limits.ts`, `src/gl/luts.ts`, `src/gl/pass-colors.ts`, `src/gl/pixel-scale.ts`, `src/gl/quad.ts`; precedent `src/lib/licenses.test.ts:62-101`; existing GL siblings `src/gl/caps.test.ts`, `src/gl/geometry.test.ts`, `src/gl/mask.test.ts`, `src/gl/passes.test.ts`, `src/gl/tiling.test.ts`

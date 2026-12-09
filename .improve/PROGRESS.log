@@ -17,3 +17,4 @@
 2026-12-09T05:45Z | IMP-085 | DONE attempt 1 (404 stores path+query+hash; reader validates app base; shipped script executed in test, mutation bites; assets:check 0) | pending
 2026-12-09T06:05Z | IMP-086 | DONE attempt 1 (GlyphRow on useScrollEdges; unit wiring + hook disconnect spy + chromium e2e fade case; old impl fails both tests) | pending
 2026-12-09T06:20Z | IMP-081 | DONE attempt 1 (conditional re-arm via requestFrame at all producers; module template for Compare; idle count test + compare e2e; mutations bite) | pending
+2026-12-09T06:35Z | IMP-083 | DONE attempt 1 (70-entry registry in src/testing/, both-direction walk test; __probe and reverse-sibling probes fail as designed) | pending
