@@ -234,42 +234,12 @@ export const UNTESTED_MODULES: UntestedModule[] = [
     reason: 'Test double for the WebGL2 context; the suites that install it are its coverage.',
   },
   {
-    module: 'src/gl/framebuffer.ts',
-    reason:
-      'Framebuffer pools; exercised by the renderer suites against the fake GL \u2014 direct unit tests are IMP-100.',
-  },
-  {
-    module: 'src/gl/luts.ts',
-    reason:
-      'LUT strip loading/caching; exercised by the prepare/LUT renderer tests \u2014 direct unit tests are IMP-100.',
-  },
-  {
-    module: 'src/gl/pass-colors.ts',
-    reason:
-      'Pass tint constants; consumed by the pass pipeline suites \u2014 direct unit tests are IMP-100.',
-  },
-  {
-    module: 'src/gl/pixel-scale.ts',
-    reason:
-      'Half-float pixel-scale choice; consumed by the pipeline suites \u2014 direct unit tests are IMP-100.',
-  },
-  {
-    module: 'src/gl/quad.ts',
-    reason:
-      'Fullscreen-quad VAO setup; exercised by every fake-GL renderer suite \u2014 direct unit tests are IMP-100.',
-  },
-  {
     module: 'src/gl/renderer.ts',
     reason: 'Covered by renderer.passes/pipeline/matrix suites; no exact-name sibling test file.',
   },
   {
     module: 'src/gl/shaders/index.ts',
     reason: 'Shader source barrel; each shader is compiled by e2e/shader-compile.spec.ts.',
-  },
-  {
-    module: 'src/gl/texture.ts',
-    reason:
-      'GPU texture upload/disposal; exercised by the renderer suites against the fake GL \u2014 direct unit tests are IMP-100.',
   },
   {
     module: 'src/hooks/useHaptics.ts',

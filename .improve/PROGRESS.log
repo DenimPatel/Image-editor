@@ -28,3 +28,4 @@
 2026-12-09T08:35Z | IMP-015 | DONE attempt 1 (tiles aria-disabled offline w/ banner description, click swallowed, auto re-enable; unit+e2e mutation-verified) | pending
 2026-12-09T08:50Z | IMP-043 | DONE attempt 1 (visible-by-default reveal; observer adds keyframe entrance; pre-observer opacity e2e at 2 viewports + reduced-motion; opacity-0 mutation fails both) | pending
 2026-12-09T08:55Z | IMP-099 | DONE attempt 1 (context/program/limits direct tests 36; fake gains compile/link failure controls; registry 69->66) | pending
+2026-12-09T09:05Z | IMP-100 | DONE attempt 1 (six GL suites 54 tests; fake gains call recordings; registry 66->60, GL fully graduated) | pending

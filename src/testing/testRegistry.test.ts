@@ -86,18 +86,19 @@ describe('the untested-module registry', () => {
     expect(missing, `${lengthNote}; unregistered untested modules`).toEqual([])
   })
 
-  it('contains the src/gl modules not yet directly tested', () => {
-    // IMP-099 graduated context/program/limits out of the registry; the
-    // remaining six leave with IMP-100.
+  it('contains no src/gl module — all nine graduated to direct tests (IMP-099/100)', () => {
     for (const name of [
+      'src/gl/context.ts',
       'src/gl/texture.ts',
       'src/gl/framebuffer.ts',
+      'src/gl/program.ts',
+      'src/gl/limits.ts',
       'src/gl/luts.ts',
       'src/gl/pass-colors.ts',
       'src/gl/pixel-scale.ts',
       'src/gl/quad.ts',
     ]) {
-      expect(registered, `${name}: ${lengthNote}`).toContain(name)
+      expect(registered, `${name}: ${lengthNote}`).not.toContain(name)
     }
   })
 

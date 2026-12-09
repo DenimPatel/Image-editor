@@ -1718,7 +1718,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** jsdom has no WebGL, which is why `fakegl.ts` exists and why this is a unit-test item rather than a Playwright one. The **real driver** gate for these three is `e2e/shader-compile.spec.ts`, which already exists and is green; this item does not replace it and must not be described as if it does.
 
 ### IMP-100 — Add unit tests for src/gl/texture.ts, framebuffer.ts, luts.ts, pass-colors.ts, pixel-scale.ts and quad.ts
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** test
 - **Type:** test
 - **Area / files:** `src/gl/texture.ts` (149), `src/gl/framebuffer.ts` (156), `src/gl/luts.ts` (131), `src/gl/pass-colors.ts`, `src/gl/pixel-scale.ts`, `src/gl/quad.ts`; existing siblings `src/gl/mask.test.ts`, `src/gl/passes.test.ts`, `src/gl/tiling.test.ts`

@@ -278,15 +278,35 @@ export class FakeGl2 {
     return {}
   }
 
-  bindVertexArray(): void {}
+  /** Every `bindVertexArray` argument, in order (IMP-100). */
+  readonly vaoBinds: (object | null)[] = []
+
+  bindVertexArray(vao: object | null): void {
+    this.vaoBinds.push(vao)
+  }
 
   bindBuffer(): void {}
 
-  bufferData(): void {}
+  /** Every `bufferData` argument list (IMP-100). */
+  readonly bufferDataCalls: unknown[][] = []
 
-  enableVertexAttribArray(): void {}
+  bufferData(...args: unknown[]): void {
+    this.bufferDataCalls.push(args)
+  }
 
-  vertexAttribPointer(): void {}
+  /** Every `enableVertexAttribArray` index (IMP-100). */
+  readonly enabledAttribs: number[] = []
+
+  enableVertexAttribArray(index: number): void {
+    this.enabledAttribs.push(index)
+  }
+
+  /** Every `vertexAttribPointer` argument list (IMP-100). */
+  readonly attribPointers: unknown[][] = []
+
+  vertexAttribPointer(...args: unknown[]): void {
+    this.attribPointers.push(args)
+  }
 
   createTexture(): object {
     return {}
@@ -294,11 +314,26 @@ export class FakeGl2 {
 
   bindTexture(): void {}
 
-  activeTexture(): void {}
+  /** Every `activeTexture` unit, in order (IMP-100). */
+  readonly activeTextures: number[] = []
 
-  pixelStorei(): void {}
+  activeTexture(unit: number): void {
+    this.activeTextures.push(unit)
+  }
 
-  texParameteri(): void {}
+  /** Every `pixelStorei` [pname, value] pair (IMP-100). */
+  readonly pixelStores: [number, number][] = []
+
+  pixelStorei(pname: number, value: number): void {
+    this.pixelStores.push([pname, value])
+  }
+
+  /** Every `texParameteri` [pname, value] pair — target dropped (IMP-100). */
+  readonly texParams: [number, number][] = []
+
+  texParameteri(_target: number, pname: number, value: number): void {
+    this.texParams.push([pname, value])
+  }
 
   /**
    * Recorded by argument count: a 6-argument call is a `TexImageSource` upload
@@ -308,6 +343,7 @@ export class FakeGl2 {
    */
   texImage2D(...args: unknown[]): void {
     this.textureUploads.push(args.length)
+    this.texImageCalls.push(args)
     if (args.length === 9) {
       this.sizedUploads.push(args)
       const width = args[3]
@@ -322,7 +358,15 @@ export class FakeGl2 {
     return this.textureUploads.filter((argc) => argc === 6).length
   }
 
-  deleteTexture(): void {}
+  /** Every `texImage2D` argument list, in order (IMP-100). */
+  readonly texImageCalls: unknown[][] = []
+
+  /** Textures passed to `deleteTexture`, in call order (IMP-100). */
+  readonly deletedTextures: object[] = []
+
+  deleteTexture(texture: object): void {
+    this.deletedTextures.push(texture)
+  }
 
   createFramebuffer(): object {
     return {}
@@ -330,9 +374,19 @@ export class FakeGl2 {
 
   bindFramebuffer(): void {}
 
-  framebufferTexture2D(): void {}
+  /** Every `framebufferTexture2D` argument list (IMP-100). */
+  readonly framebufferAttachments: unknown[][] = []
 
-  deleteFramebuffer(): void {}
+  framebufferTexture2D(...args: unknown[]): void {
+    this.framebufferAttachments.push(args)
+  }
+
+  /** Framebuffers passed to `deleteFramebuffer`, in call order (IMP-100). */
+  readonly deletedFramebuffers: object[] = []
+
+  deleteFramebuffer(framebuffer: object): void {
+    this.deletedFramebuffers.push(framebuffer)
+  }
 
   generateMipmap(): void {
     this.mipmapRequests += 1
@@ -425,6 +479,17 @@ export class FakeGl2 {
     this.mipmapRequests = 0
     this.loseContextCalls = 0
     this.deletedShaders.length = 0
+    this.vaoBinds.length = 0
+    this.bufferDataCalls.length = 0
+    this.enabledAttribs.length = 0
+    this.attribPointers.length = 0
+    this.activeTextures.length = 0
+    this.pixelStores.length = 0
+    this.texParams.length = 0
+    this.texImageCalls.length = 0
+    this.deletedTextures.length = 0
+    this.framebufferAttachments.length = 0
+    this.deletedFramebuffers.length = 0
     this.pending = []
   }
 }
