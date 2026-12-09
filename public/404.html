@@ -10,7 +10,9 @@
       ;(function () {
         var segmentCount = 1 // matches the "/Image-editor/" base path
         var l = window.location
-        sessionStorage.redirect = l.href
+        // Store only the path+query+fragment: a navigation target the reader
+        // in index.html can validate against the app base before trusting it.
+        sessionStorage.redirect = l.pathname + l.search + l.hash
         var pathSegments = l.pathname
           .split('/')
           .slice(0, 1 + segmentCount)

@@ -155,10 +155,30 @@
       // throws a SecurityError on any sessionStorage access, and an uncaught
       // throw here would abort before the module below ever runs.
       ;(function () {
+        var BASE = '/Image-editor/'
+        // sessionStorage is same-origin data this app wrote, but it is still
+        // a navigation target: accept it only as a path under the app base
+        // (or, for values written by the older whole-URL format, an absolute
+        // same-origin URL under the base). Anything else is discarded.
+        function acceptableRedirect(value) {
+          if (!value) return false
+          if (value.charAt(0) === '/') {
+            return value.indexOf(BASE) === 0 || value === BASE.slice(0, -1)
+          }
+          try {
+            var url = new URL(value)
+            return (
+              url.origin === location.origin &&
+              (url.pathname.indexOf(BASE) === 0 || url.pathname === BASE.slice(0, -1))
+            )
+          } catch (e) {
+            return false
+          }
+        }
         try {
           var redirect = sessionStorage.redirect
           delete sessionStorage.redirect
-          if (redirect && redirect !== location.href) {
+          if (redirect && acceptableRedirect(redirect) && redirect !== location.href) {
             history.replaceState(null, '', redirect)
           }
         } catch (e) {}

@@ -1480,7 +1480,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** Two small sites in one item because both fixes are the same shape — attach the existing `recordDiagnostic` to a swallowed failure — and both are verified the same way. Split if the passport button's terminal state turns out to need a design decision.
 
 ### IMP-085 — Validate the SPA-redirect target read from sessionStorage
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** correctness
 - **Type:** bug-fix
 - **Area / files:** `index.html:157-166`; `public/404.html:13`
