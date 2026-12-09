@@ -12,3 +12,4 @@
 2026-12-09T04:55Z | IMP-073 | DONE attempt 1 (render.backend diagnostic on WebGL2 construction failure + test; mutation bites) | pending
 2026-12-09T05:05Z | IMP-079 | DONE attempt 1 (abort.test.ts, 6 raceAbort cases incl. listener removal; mutation removing removeEventListener fails listener test) | pending
 2026-12-09T05:15Z | IMP-080 | DONE attempt 1 (crc32.test.ts standard vectors incl. UTF-8; dpi.test.ts imports module, duplicate deleted; polynomial mutation fails 4/5) | pending
+2026-12-09T05:25Z | IMP-082 | DONE attempt 1 (exact-pin set pinned to imgly+onnxruntime-web in ui/licenses.test.ts; caret mutation fails both new tests) | pending

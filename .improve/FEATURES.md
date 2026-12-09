@@ -1429,7 +1429,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** Risk med because stopping the re-arm is a real behaviour change: one producer that sets a flag without setting `dirty` loses its frame. Do criterion 2 by enumerating every `dirty = true` site first, and add the frame-count assertion before removing the unconditional re-arm. Split criterion 4 out if the compare journey case proves to need its own item. Path corrected: the render loop is `src/hooks/useRenderLoop.ts` (the sibling test is `src/hooks/useRenderLoop.test.ts`); `src/gl/useRenderLoop.ts` does not exist. Line numbers moved with it: the per-frame `createDoc()` is at `src/hooks/useRenderLoop.ts:338` and the unconditional re-arm at `:369-371`.
 
 ### IMP-082 — Pin why @imgly/background-removal is pinned to an exact version
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** test
 - **Type:** test
 - **Area / files:** `package.json:39`, `package.json:45`; `src/lib/licenses.ts` licence row for the dependency; sibling test `src/lib/licenses.test.ts:62-101`

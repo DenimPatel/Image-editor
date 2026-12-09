@@ -100,6 +100,36 @@ describe('every runtime dependency is attributed', () => {
   })
 })
 
+describe('version ranges: the exact pins are deliberate, and there are only two', () => {
+  const EXACT_PIN = /^\d+\.\d+\.\d+$/
+  const CARET_RANGE = /^\^.+/
+  // The complete set of dependencies allowed an exact pin. Adding a third, or
+  // caret-ing either of these, must be a conscious edit to this list — which
+  // is the point: the failure message then has to explain itself.
+  const EXACT_PINNED = ['@imgly/background-removal', 'onnxruntime-web']
+
+  it('@imgly/background-removal is exact-pinned because the CDN chunks the matting build fetches must match the wasm', () => {
+    expect(pkg.dependencies['@imgly/background-removal']).toMatch(EXACT_PIN)
+  })
+
+  it('the only exact pins are @imgly/background-removal and onnxruntime-web; every other range is a caret range', () => {
+    const allRanges = { ...pkg.dependencies, ...pkg.devDependencies }
+    for (const [name, range] of Object.entries(allRanges)) {
+      if (EXACT_PINNED.includes(name)) {
+        expect(range, name).toMatch(EXACT_PIN)
+      } else {
+        expect(range, name).toMatch(CARET_RANGE)
+      }
+    }
+    expect(
+      Object.entries(pkg.dependencies)
+        .filter(([, range]) => EXACT_PIN.test(range))
+        .map(([name]) => name)
+        .sort(),
+    ).toEqual([...EXACT_PINNED].sort())
+  })
+})
+
 describe('every font licence comes from the lock, not from a second list', () => {
   it('has an entry for every font models.lock.json pins', () => {
     expect(fontLicenceProblems(lock.fonts)).toEqual([])
