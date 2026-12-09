@@ -393,3 +393,77 @@ describe('a fresh source replaces rather than merges', () => {
     expect([...liveAssetIds()]).toEqual(['asset_b'])
   })
 })
+
+describe('the draw path does not deep-walk per pointermove (IMP-090)', () => {
+  it('500 stroke appends inside one interaction never run the equality walk', async () => {
+    const { equalityWalkCount } = await import('./docStore')
+    const { beginInteraction, endInteraction, extendDrawStroke, startDrawStroke } =
+      await import('./actions')
+    const { createDrawLayer } = await import('../features/layers/factory')
+    const layer = createDrawLayer()
+    state().load(createDoc({ layers: [layer] }))
+
+    beginInteraction('draw')
+    startDrawStroke(layer.id, { x: 0, y: 0 })
+    const walksBefore = equalityWalkCount()
+    for (let i = 1; i <= 500; i += 1) {
+      extendDrawStroke(layer.id, { x: i / 500, y: 0 })
+    }
+    const walksAfter = equalityWalkCount()
+    endInteraction()
+
+    // Zero walks for 500 appends (criterion: at most one per coalesced commit).
+    expect(walksAfter - walksBefore).toBe(0)
+    const strokes = state().present.layers.find((l) => l.id === layer.id)
+    expect(strokes?.kind).toBe('draw')
+    if (strokes?.kind === 'draw') {
+      expect(strokes.strokes).toHaveLength(1)
+      expect(strokes.strokes[0]?.points).toHaveLength(501)
+    }
+    // One interaction, one undo step.
+    expect(state().past).toHaveLength(1)
+  })
+
+  it('the hint does not suppress a real change bundled with an append', async () => {
+    const { extendDrawStroke, startDrawStroke, beginInteraction, endInteraction } =
+      await import('./actions')
+    const { createDrawLayer } = await import('../features/layers/factory')
+    const layer = createDrawLayer()
+    state().load(createDoc({ layers: [layer] }))
+    beginInteraction('draw')
+    startDrawStroke(layer.id, { x: 0, y: 0 })
+    endInteraction()
+
+    // One update that appends a point AND changes exposure, under the hint:
+    // both must be visible afterwards (the anti-regression half).
+    extendDrawStroke(layer.id, { x: 0.5, y: 0.5 })
+    state().update((doc) => ({ ...doc, adjust: { ...doc.adjust, exposure: 0.5 } }), {
+      assumesChanged: true,
+    })
+    expect(state().present.adjust.exposure).toBe(0.5)
+    const strokes = state().present.layers.find((l) => l.id === layer.id)
+    if (strokes?.kind === 'draw') {
+      expect(strokes.strokes[0]?.points).toHaveLength(2)
+    } else {
+      throw new Error('draw layer missing')
+    }
+  })
+
+  it('non-drag updates still walk exactly once (the default is unchanged)', async () => {
+    const { equalityWalkCount } = await import('./docStore')
+    const before = equalityWalkCount()
+    state().update((doc) => ({ ...doc, adjust: { ...doc.adjust, exposure: 1 } }))
+    expect(equalityWalkCount() - before).toBe(1)
+    expect(state().present.adjust.exposure).toBe(1)
+  })
+
+  it('extending a missing stroke is a no-op that neither walks nor revises', async () => {
+    const { equalityWalkCount } = await import('./docStore')
+    const { extendDrawStroke } = await import('./actions')
+    const before = equalityWalkCount()
+    const revision = state().revision
+    extendDrawStroke('no-such-layer', { x: 0, y: 0 })
+    expect(equalityWalkCount() - before).toBe(0)
+    expect(state().revision).toBe(revision)
+  })
+})

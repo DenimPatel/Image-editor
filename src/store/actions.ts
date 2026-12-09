@@ -359,36 +359,61 @@ export function applyComputedDocument(next: Doc): void {
 
 /** The first point of a new stroke, appended inside the open interaction. */
 export function startDrawStroke(layerId: string, point: Point | null): void {
-  useDocStore.getState().update((current) => ({
-    ...current,
-    layers: current.layers.map((candidate) =>
-      candidate.id === layerId && candidate.kind === 'draw'
-        ? {
-            ...candidate,
-            strokes: [
-              ...candidate.strokes,
-              { points: point ? [point] : [], radius: candidate.size, hardness: 1 },
-            ],
-          }
-        : candidate,
-    ),
-  }))
+  // Pre-checked so the `assumesChanged` hint below is honest: a missing layer
+  // would otherwise record an empty edit (IMP-090).
+  if (!useDocStore.getState().present.layers.some((l) => l.id === layerId && l.kind === 'draw')) {
+    return
+  }
+  useDocStore.getState().update(
+    (current) => ({
+      ...current,
+      layers: current.layers.map((candidate) =>
+        candidate.id === layerId && candidate.kind === 'draw'
+          ? {
+              ...candidate,
+              strokes: [
+                ...candidate.strokes,
+                { points: point ? [point] : [], radius: candidate.size, hardness: 1 },
+              ],
+            }
+          : candidate,
+      ),
+    }),
+    { assumesChanged: true },
+  )
 }
 
 /** A drag point appended to the stroke in progress. */
 export function extendDrawStroke(layerId: string, point: Point): void {
-  useDocStore.getState().update((current) => ({
-    ...current,
-    layers: current.layers.map((candidate) => {
-      if (candidate.id !== layerId || candidate.kind !== 'draw' || candidate.strokes.length === 0) {
-        return candidate
-      }
-      const strokes = candidate.strokes.slice()
-      const last = strokes[strokes.length - 1]
-      strokes[strokes.length - 1] = { ...last, points: [...last.points, point] }
-      return { ...candidate, strokes }
+  // Pre-checked for the same reason: appending walks nothing when the layer
+  // or its stroke is gone, and the caller (every pointermove) must not pay
+  // the equality walk to learn that (IMP-090).
+  const layer = useDocStore
+    .getState()
+    .present.layers.find(
+      (l): l is Extract<Doc['layers'][number], { kind: 'draw' }> =>
+        l.id === layerId && l.kind === 'draw',
+    )
+  if (!layer || layer.strokes.length === 0) return
+  useDocStore.getState().update(
+    (current) => ({
+      ...current,
+      layers: current.layers.map((candidate) => {
+        if (
+          candidate.id !== layerId ||
+          candidate.kind !== 'draw' ||
+          candidate.strokes.length === 0
+        ) {
+          return candidate
+        }
+        const strokes = candidate.strokes.slice()
+        const last = strokes[strokes.length - 1]
+        strokes[strokes.length - 1] = { ...last, points: [...last.points, point] }
+        return { ...candidate, strokes }
+      }),
     }),
-  }))
+    { assumesChanged: true },
+  )
 }
 
 /** Apply a passport spec: frame, output and background in one undoable edit. */

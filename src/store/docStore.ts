@@ -41,6 +41,20 @@ export type DocStore = History<Doc> & {
 const initialHistory = createHistory(createDoc())
 
 /**
+ * How many times `update()` has run the full structural-equality walk.
+ *
+ * The walk is O(doc) and the draw path used to pay it per pointermove
+ * (IMP-090). This counter is the regression tripwire the store tests assert
+ * against — a new hot path that walks per event shows up here immediately.
+ * Monotonic for the page's life; tests assert deltas.
+ */
+let equalityWalkTotal = 0
+
+export function equalityWalkCount(): number {
+  return equalityWalkTotal
+}
+
+/**
  * Structural equality for the JSON-serializable `Doc`. Every action rebuilds
  * the object graph, so `Object.is` on the root never sees a no-op — tapping the
  * active aspect chip, resetting a neutral slider or `rotateBy(0)` all produce a
@@ -85,7 +99,15 @@ export const useDocStore = create<DocStore>((set, get) => ({
   update: (recipe, options = {}) => {
     const state = get()
     const next = recipe(state.present)
-    if (structurallyEqual(next, state.present)) return
+    // The draw path passes `assumesChanged` (IMP-090): its recipe appends a
+    // point it has just verified exists, on every pointermove, inside an
+    // open interaction — the O(doc) equality walk there made a stroke cost
+    // O(n^2). Every other caller still walks, and the walk remains the
+    // no-op guard they depend on.
+    if (!options.assumesChanged) {
+      equalityWalkTotal += 1
+      if (structurallyEqual(next, state.present)) return
+    }
     const result = applyEdit(
       { past: state.past, present: state.present, future: state.future },
       state.interaction,

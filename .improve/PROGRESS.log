@@ -38,3 +38,4 @@
 2026-12-09T10:00Z | IMP-097 | DONE attempt 1 (six doubles excluded; router 100% functions via real navigations, threshold 33->100; gl/render/lib floors raised; coverage exit 0 at maxWorkers=3 under load) | pending
 2026-12-09T10:10Z | IMP-104 | DONE attempt 1 (35 mutating sites routed through actions; source-scan guard in ToolSurface.test with empty allowlist; probe fails with file:line) | pending
 2026-12-09T10:20Z | IMP-089 | DONE attempt 1 (asset-guard step greps its own sentinel; deploy gates on test:coverage with honest job name; three-case dry run) | pending
+2026-12-09T10:30Z | IMP-090 | DONE attempt 1 (assumesChanged hint on draw appends after pre-checks; 500 appends = 0 equality walks, bundled-change anti-regression case) | pending

@@ -44,6 +44,15 @@ export type EditOptions = {
    * would evict the user's actual work.
    */
   transient?: boolean
+  /**
+   * The caller guarantees the recipe changed the document, so the store
+   * skips its `structurallyEqual` walk (IMP-090). Only for hot paths whose
+   * recipe constructs the change by construction — the draw stroke appends
+   * pre-check existence, then appends. A wrong hint here does not lose the
+   * edit (applyEdit still records it); it can only record a no-op step, so
+   * callers must pre-check the precondition the recipe relies on.
+   */
+  assumesChanged?: boolean
   now?: number
 }
 

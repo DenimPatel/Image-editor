@@ -1565,7 +1565,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** Two steps in two files, grouped because they are one finding — *a CI step that proves less than its name says*. A repo's own `AGENTS.md:65-69` calls "a gate that no workflow selects is worse than no gate"; a gate that cannot distinguish its own pass from an unrelated failure is the same defect one level down.
 
 ### IMP-090 — Stop deep-walking the whole Doc on every pointermove
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** performance
 - **Type:** improvement
 - **Area / files:** `src/store/docStore.ts:88` (`structurallyEqual(next, state.present)`); `src/components/canvas/EditorCanvas.tsx:125-139` (`onDrag` calls `update()` per pointermove); coalescing at `src/store/history.ts:102-104`
