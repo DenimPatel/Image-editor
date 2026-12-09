@@ -1932,7 +1932,7 @@ or puts a colour-management claim in a comment.
 
 ### IMP-114 — Save a recipe to a shareable file and import one from a dropped file
 
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** feature
 - **Type:** new-feature
 - **Area / files:** `src/lib/persist/recipes.ts:9,96,132` (`writeClipboardRecipe`/`readClipboardRecipe`/`listPresets` — the only transports today), new `src/lib/persist/recipeFile.ts`, `src/components/editor/ImportScreen.tsx:112-113` (the paste listener, where a `recipe+json` drop branch goes), `src/components/editor/EditorTopBar.tsx:92-104` (the Copy/Paste-edits rows, where _Save recipe to file…_ goes)
