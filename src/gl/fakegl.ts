@@ -132,15 +132,31 @@ export class FakeGl2 {
 
   compileShader(): void {}
 
+  /**
+   * Verses the success-only defaults: a suite can set `shaderCompileOk` /
+   * `programLinkOk` false (with the matching info log) to drive the failure
+   * paths in `program.ts`, which a real driver reaches only with bad GLSL
+   * (IMP-099). Defaults keep every existing suite on the happy path.
+   */
+  shaderCompileOk = true
+  programLinkOk = true
+  shaderInfoLogValue: string | null = ''
+  programInfoLogValue: string | null = ''
+
   getShaderParameter(): boolean {
-    return true
+    return this.shaderCompileOk
   }
 
   getShaderInfoLog(): string | null {
-    return ''
+    return this.shaderInfoLogValue
   }
 
-  deleteShader(): void {}
+  /** Shaders passed to `deleteShader`, in call order. */
+  readonly deletedShaders: object[] = []
+
+  deleteShader(shader: object): void {
+    this.deletedShaders.push(shader)
+  }
 
   createProgram(): object {
     return { fragment: '' }
@@ -167,11 +183,11 @@ export class FakeGl2 {
   }
 
   getProgramParameter(): boolean {
-    return true
+    return this.programLinkOk
   }
 
   getProgramInfoLog(): string | null {
-    return ''
+    return this.programInfoLogValue
   }
 
   /**
@@ -408,6 +424,7 @@ export class FakeGl2 {
     this.sizedUploads.length = 0
     this.mipmapRequests = 0
     this.loseContextCalls = 0
+    this.deletedShaders.length = 0
     this.pending = []
   }
 }

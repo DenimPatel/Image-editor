@@ -1701,7 +1701,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** Four sites, one item, because they are one mechanism ("read layout once per gesture, re-render only on a real change") and one measurement plan. Criterion 3 is the whole risk: a stale cached box is an invisible drag-offset bug that jsdom cannot see. If criterion 4 turns out to need a spec that does not exist, split this item per file rather than weakening the cache invalidation.
 
 ### IMP-099 — Add unit tests for src/gl/context.ts, program.ts and limits.ts
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** test
 - **Type:** test
 - **Area / files:** `src/gl/context.ts` (69), `src/gl/program.ts` (75), `src/gl/limits.ts` (106); existing double `src/gl/fakegl.ts`; existing siblings `src/gl/caps.test.ts`, `src/gl/geometry.test.ts`

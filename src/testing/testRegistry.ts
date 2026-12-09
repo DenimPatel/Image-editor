@@ -230,11 +230,6 @@ export const UNTESTED_MODULES: UntestedModule[] = [
     reason: 'Layer operations; asserted through the layer panels/store suites.',
   },
   {
-    module: 'src/gl/context.ts',
-    reason:
-      'WebGL2 context creation and loss handling; driven through the renderer suites against the fake GL \u2014 direct unit tests are IMP-099.',
-  },
-  {
     module: 'src/gl/fakegl.ts',
     reason: 'Test double for the WebGL2 context; the suites that install it are its coverage.',
   },
@@ -242,11 +237,6 @@ export const UNTESTED_MODULES: UntestedModule[] = [
     module: 'src/gl/framebuffer.ts',
     reason:
       'Framebuffer pools; exercised by the renderer suites against the fake GL \u2014 direct unit tests are IMP-100.',
-  },
-  {
-    module: 'src/gl/limits.ts',
-    reason:
-      'Render-limit probing/planning; exercised by the renderer suites \u2014 direct unit tests are IMP-099.',
   },
   {
     module: 'src/gl/luts.ts',
@@ -262,11 +252,6 @@ export const UNTESTED_MODULES: UntestedModule[] = [
     module: 'src/gl/pixel-scale.ts',
     reason:
       'Half-float pixel-scale choice; consumed by the pipeline suites \u2014 direct unit tests are IMP-100.',
-  },
-  {
-    module: 'src/gl/program.ts',
-    reason:
-      'Shader program cache; exercised by the renderer suites against the fake GL \u2014 direct unit tests are IMP-099.',
   },
   {
     module: 'src/gl/quad.ts',
