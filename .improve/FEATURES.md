@@ -1769,7 +1769,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** A source-scanning test, not an eslint rule, because the repo already has the pattern and `eslint.config.js` has no restricted-syntax rule for store access today. Criterion 1 must land **before** the guard or the guard is red on its own branch — that ordering is the whole reason this item is effort M and not S.
 
 ### IMP-105 — Make invariant 4 mechanical: a new Doc field needs a default and a migration
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** tooling
 - **Type:** test
 - **Area / files:** invariant text `AGENTS.md:140-142`; `src/model/types.ts:22` (`DOC_SCHEMA = 3`), `:373`; `src/model/defaults.ts:192` (`createDoc`); `src/model/migrate.ts:680` (`migrateDoc`, 829 lines) — both line numbers verified in the tree; `src/model/migrate.test.ts`

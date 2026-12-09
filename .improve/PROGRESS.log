@@ -31,3 +31,4 @@
 2026-12-09T09:05Z | IMP-100 | DONE attempt 1 (six GL suites 54 tests; fake gains call recordings; registry 66->60, GL fully graduated) | pending
 2026-12-09T09:10Z | IMP-077 | DONE attempt 1 (invariants 10/11 corrected to tracked-clean public/ and lock-pin models policy; phantom .task removed from AGENTS) | pending
 2026-12-09T09:20Z | SWEEP-2 | regression after 20 items total: unit 3341/175 PASS, coverage+build green, verify-batch-2 all PASS (pixel-scale count corrected 10->8) | -
+2026-12-09T09:15Z | IMP-105 | DONE attempt 1 (SCHEMA_ONE_FIELDS + CARRIED_BY_VERSION completeness equations in migrate tests; stray-entry and bare-bump probes fail) | pending

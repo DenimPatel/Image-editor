@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createDoc, DEFAULT_MULTI_WIDTHS, DOC_SCHEMA } from './defaults'
-import { migrateDoc } from './migrate'
+import { CARRIED_BY_VERSION, SCHEMA_ONE_FIELDS, migrateDoc } from './migrate'
 import { resolveOutputSize } from '../lib/sizing'
 import { areCurvesIdentity } from '../gl/passes'
 import { buildCurveLut } from '../lib/curves'
@@ -932,5 +932,38 @@ describe('D1-F04 a legacy session row keeps its source', () => {
     expect(migrateDoc({ brightness: 100, source: 7 })?.source).toBeNull()
     expect(migrateDoc({ brightness: 100, source: { name: 'x' } })?.source).toBeNull()
     expect(migrateDoc({ brightness: 100 })?.source).toBeNull()
+  })
+})
+
+describe('invariant 4 is mechanical: every Doc field has a default and a migration decision (IMP-105)', () => {
+  const docKeys = () => Object.keys(createDoc()).sort()
+
+  it('covers createDoc() exactly: schema-1 fields plus CARRIED_BY_VERSION, disjoint', () => {
+    const carried = Object.keys(CARRIED_BY_VERSION)
+    expect(docKeys()).toEqual([...SCHEMA_ONE_FIELDS, ...carried].sort())
+    expect(SCHEMA_ONE_FIELDS.filter((field) => carried.includes(field))).toEqual([])
+  })
+
+  it('materialises every field from both previous-schema fixtures', () => {
+    for (const legacy of [LEGACY_V1, LEGACY_V2]) {
+      const migrated = migrateDoc(legacy)
+      expect(migrated).not.toBeNull()
+      expect(Object.keys(migrated as Doc).sort()).toEqual(docKeys())
+    }
+  })
+
+  it('the carried map is complete for the current schema: versions within 2..DOC_SCHEMA, max at DOC_SCHEMA', () => {
+    const versions = Object.values(CARRIED_BY_VERSION)
+    expect(versions.length).toBeGreaterThan(0)
+    for (const version of versions) {
+      expect(version).toBeGreaterThanOrEqual(2)
+      expect(version).toBeLessThanOrEqual(DOC_SCHEMA)
+    }
+    // Bumping DOC_SCHEMA without adding entries here fails this line.
+    expect(Math.max(...versions)).toBe(DOC_SCHEMA)
+    // And every entry names a field the defaults actually produce.
+    for (const field of Object.keys(CARRIED_BY_VERSION)) {
+      expect(docKeys()).toContain(field)
+    }
   })
 })

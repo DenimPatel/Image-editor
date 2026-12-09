@@ -669,6 +669,54 @@ function remapV1Background(raw: unknown): unknown {
 /* -------------------------------------------------------------------------- */
 
 /**
+ * Which top-level `Doc` fields schema 1 already had (IMP-105).
+ *
+ * `remapV1` above produces exactly these from a v1 payload — flat rotation/
+ * crop/aspect fields folded into `geometry`, the bare asset id into
+ * `source`, the hex string into `background`. Every other top-level field
+ * arrived after schema 1 and reaches an old document only because
+ * `normalizeCurrent` fills it from `createDoc()` defaults; those are
+ * `CARRIED_BY_VERSION` below. The pair is the mechanical form of
+ * architecture invariant 4: `migrate.test.ts` asserts the two sets are
+ * disjoint and together exactly cover `createDoc()`'s keys, so a field
+ * added without a default (absent from `createDoc()`) or without a
+ * migration decision (absent from both sets) fails the suite.
+ */
+export const SCHEMA_ONE_FIELDS: readonly string[] = [
+  'schema',
+  'source',
+  'geometry',
+  'adjust',
+  'output',
+  'background',
+]
+
+/**
+ * Fields added after schema 1, by the schema version that added them.
+ *
+ * `curves` is versioned 3 on evidence: schema 2 stored one composite
+ * `curve`, and the four-channel record is the v3 shape `remapV2` builds.
+ * The rest predate recoverable per-field history (the tree's history is
+ * squashed into large commits), so they are recorded at the current
+ * schema: the number is a floor for the bump rule in the test — a future
+ * schema bump must add its fields here at the new version, and bumping
+ * `DOC_SCHEMA` without doing so fails because the maximum recorded
+ * version no longer equals it.
+ */
+export const CARRIED_BY_VERSION: Readonly<Record<string, number>> = {
+  curves: 3,
+  hsl: 3,
+  look: 3,
+  effects: 3,
+  masks: 3,
+  localAdjusts: 3,
+  retouch: 3,
+  layers: 3,
+  passport: 3,
+  identity: 3,
+}
+
+/**
  * Migrate any persisted/unknown document into the current `Doc` schema.
  * Returns null only when the input is not recognizably a document at all.
  *
