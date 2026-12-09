@@ -1,5 +1,6 @@
 import type { Caps } from '../gl/caps'
 import { GlRenderer } from '../gl/renderer'
+import { recordDiagnostic } from '../lib/diagnostics'
 import {
   flagOff,
   resolveFlagState,
@@ -47,8 +48,16 @@ export function createBackend(preference: EnginePreference, caps: Caps): RenderB
   if (backendKind(preference, caps) === 'gl') {
     try {
       return new GlRenderer()
-    } catch {
-      // Fall through to Canvas2D.
+    } catch (error) {
+      // Canvas2D is a complete backend, so falling through here is still a
+      // working editor — just a slower one, which is why this is recorded
+      // rather than announced.
+      recordDiagnostic({
+        level: 'warn',
+        tag: 'render.backend',
+        message: 'WebGL2 construction failed; using Canvas2D.',
+        error,
+      })
     }
   }
   return new Canvas2dRenderer()

@@ -1275,7 +1275,7 @@ earlier in this file. Verified baselines: all gates green at `676b733`; unit 306
 e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 
 ### IMP-073 — Record a diagnostic when the WebGL backend fails to construct
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** error-handling
 - **Type:** bug-fix
 - **Area / files:** `src/render/selectBackend.ts:48-52`; consumers `src/hooks/useRenderLoop.ts:401-418`, `src/gl/renderer.ts:258-261`; report surface `src/components/editor/HelpOverlay.tsx`, `src/components/ui/RouteError.tsx`
@@ -1290,6 +1290,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Depends on:** none
 - **Priority score:** 25 (impact 5 x confidence 5 / S)
 - **Notes:** Highest impact-per-effort item in the tier: a four-line change plus one new test file, on the one code path that silently degrades the whole application. `recordDiagnostic` already exists and already has a no-transport guard test in `diagnostics.test.ts`, so no new plumbing.
+- **Notes (2026-12-09 run):** DONE attempt 1. Deviation: `render.backend` did not exist in the closed `DIAGNOSTIC_TAGS` union, so it was added there (distinct from `render.fallback`). `getWebgl2` swallows getContext throws, so the recorded error is `Error('WebGL2 unavailable')` from the GlRenderer constructor, asserted by value in the test. Mutation (removing the record call) makes the new test fail. See `.improve/reports/impl-IMP-073.md`.
 
 ### IMP-074 — Correct the stale unit-test counts in AGENTS.md, README.md and docs/FEATURES.md
 - **Status:** TODO

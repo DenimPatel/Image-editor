@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { FLAGS_STORAGE_KEY, clearAllFlags, initFlags, resetFlags, setFlagState } from '../lib/flags'
 import type { Caps } from '../gl/caps'
-import { backendKind, enginePreferenceFromState, readEnginePreference } from './selectBackend'
+import { clearDiagnostics, diagnosticEntries } from '../lib/diagnostics'
+import { installFake2d } from './fake2d'
+import {
+  backendKind,
+  createBackend,
+  enginePreferenceFromState,
+  readEnginePreference,
+} from './selectBackend'
 
 /**
  * The engine decision, away from the browser.
@@ -119,5 +126,30 @@ describe('backendKind', () => {
     backendKind('auto', CAPS_WITH_WEBGL)
     clearAllFlags()
     expect(backendKind('auto', CAPS_WITH_WEBGL)).toBe('gl')
+  })
+})
+
+describe('createBackend', () => {
+  it('records exactly one render.backend diagnostic when WebGL2 construction fails', () => {
+    // The fake 2D context answers '2d' and returns null for everything else,
+    // which is the getContext('webgl2') === null case: GlRenderer throws
+    // 'WebGL2 unavailable' and createBackend must fall back *and* record.
+    installFake2d()
+    clearDiagnostics()
+    const backend = createBackend('auto', CAPS_WITH_WEBGL)
+    expect(backend.kind).toBe('canvas2d')
+    const entries = diagnosticEntries().filter((entry) => entry.tag === 'render.backend')
+    expect(entries).toHaveLength(1)
+    expect(entries[0]?.level).toBe('warn')
+    expect(entries[0]?.message).toBe('WebGL2 construction failed; using Canvas2D.')
+    expect(entries[0]?.error?.message).toBe('WebGL2 unavailable')
+  })
+
+  it('records nothing when Canvas2D was the asked-for backend', () => {
+    installFake2d()
+    clearDiagnostics()
+    const backend = createBackend('canvas2d', CAPS_WITH_WEBGL)
+    expect(backend.kind).toBe('canvas2d')
+    expect(diagnosticEntries().filter((entry) => entry.tag === 'render.backend')).toHaveLength(0)
   })
 })

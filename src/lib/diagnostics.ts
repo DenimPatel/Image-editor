@@ -65,6 +65,7 @@ export const DIAGNOSTIC_TAGS = [
   'console.error',
   'react.boundary',
   'render.fallback',
+  'render.backend',
   'clipboard',
   'storage',
   'manual',

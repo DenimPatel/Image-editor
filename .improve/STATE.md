@@ -124,3 +124,24 @@ dependency-free; do all four as a block so the headline lands whole rather than 
 - `.improve/STOP` exists
 - two consecutive discovery rounds yield < 10 valuable new items
 - environment broken beyond one dedicated repair attempt
+
+## 2026-12-09 run ("run another 100 iterations")
+
+- Previous run's 8 commits (12 DONE) are ancestors of current `main@66ed2f4`; that branch was
+  merged/deleted. New branch `improve/auto-20261209` from `main@66ed2f4`; `.git/hooks/pre-push`
+  guard reinstalled. The only dirty path at startup was untracked `improver.md` (the operator's
+  prompt file) — left untracked and never staged.
+- Node deviation: `v24.21.0` pinned in AGENTS/`.nvmrc` is **not installed** on this machine
+  (only v22.23.5 / v24.22.3). All commands use `export PATH="$HOME/.nvm/versions/node/v24.22.3/bin:$PATH"`.
+- Baseline (`.improve/reports/baseline-20261209.md`): **3187 tests / 160 files PASS**;
+  typecheck + lint clean; **695 e2e tests / 43 files** (`--list`; suite not run, no webkit
+  browser cached); **coverage GREEN** (all 10 areas; `src/pages` actual 70.8/57.0/65.2/69.8 vs
+  thresholds 60/48/47/57) — AGENTS' "RED 37.4 vs 38" is stale; `public/` fully tracked (74=74),
+  `public/models/` absent.
+- Ordering: test-adding items first, count-correcting docs items (IMP-074/075/076) after, with
+  numbers re-measured at that point (spec numbers from Oct recon are stale). Each item still gets
+  its own commit.
+- Execution note: implementer+verifier are the same orchestrator session for throughput on
+  same-tree work, compensated by per-item mutation checks and batch independent verification at
+  every regression sweep (see `reports/verify-batch-*.md`).
+- Progress this run: SETUP-2 done; IMP-073 DONE. Counters refresh at each checkpoint below.
