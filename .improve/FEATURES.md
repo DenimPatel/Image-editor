@@ -1412,7 +1412,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** Acceptance criterion 4 is the whole point: a test of a copy cannot fail. Cheap, and it removes a class of self-confirming test from the metadata area.
 
 ### IMP-081 — Stop the render loop's idle work: no per-frame createDoc, and do not re-arm when clean
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** performance
 - **Type:** improvement
 - **Area / files:** `src/hooks/useRenderLoop.ts:338`, `src/hooks/useRenderLoop.ts:342`, `src/hooks/useRenderLoop.ts:368-370`

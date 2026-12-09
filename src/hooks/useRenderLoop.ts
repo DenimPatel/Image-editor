@@ -167,6 +167,28 @@ const compositorAssets = {
     assetStore.get(id) as (CanvasImageSource & { width: number; height: number }) | undefined,
 }
 
+/**
+ * The unedited document Compare paints, built once at module scope.
+ *
+ * Holding Compare used to allocate a full document graph (`createDoc`) on
+ * every rendered frame — up to 60 a second for as long as the button was
+ * down — to obtain a handful of neutral defaults. The template is read-only
+ * in the frame path (the crop branch spreads a fresh geometry over a fresh
+ * shallow copy), so sharing its nested defaults between frames is safe;
+ * only `source` and `output` come from the live document, per frame.
+ */
+const UNEDITED_TEMPLATE: Doc = createDoc()
+
+/**
+ * The document Compare paints: the template's neutral everything, the live
+ * document's source and output. A fresh shallow copy per call (the crop
+ * branch spreads over it again), but no fresh nested graphs — that sharing
+ * is the saving, and `useRenderLoop.idle.test.tsx` pins it.
+ */
+export function compareDoc(doc: Doc): Doc {
+  return { ...UNEDITED_TEMPLATE, source: doc.source, output: doc.output }
+}
+
 function computeProxySize(output: Size, display: Size, dpr: number): Size {
   const longEdgeRaw = Math.max(display.width, display.height) * dpr * 2
   const longEdge = Math.min(MAX_PROXY, Math.max(MIN_PROXY, longEdgeRaw))
@@ -243,8 +265,20 @@ export function useRenderLoop(
     let lossAttempts = 0
     let lossTimer = 0
 
+    /**
+     * Ask for exactly one frame. The loop does not spin: it requests a frame
+     * when a producer dirties it and stops when a frame leaves it clean, so
+     * an idle editor costs the browser no wakeups at all. Every producer
+     * that sets `dirty` must come through here (or `invalidate`) — a flag
+     * set without a request is a frame that never arrives.
+     */
+    const requestFrame = () => {
+      if (!disposed && raf === 0) raf = window.requestAnimationFrame(loop)
+    }
+
     const schedule = () => {
       dirty = true
+      requestFrame()
     }
 
     /**
@@ -257,6 +291,7 @@ export function useRenderLoop(
     const invalidate = () => {
       dirty = true
       lastFrame.revision = -1
+      requestFrame()
     }
 
     /**
@@ -304,7 +339,7 @@ export function useRenderLoop(
       const rect = entries[0]?.contentRect
       if (rect && rect.width > 0 && rect.height > 0) {
         containerSize = { width: rect.width, height: rect.height }
-        dirty = true
+        schedule()
       }
     })
     resizeObserver.observe(container)
@@ -336,7 +371,7 @@ export function useRenderLoop(
     const renderOnce = (inputs: FrameInputs) => {
       const doc = getDoc()
       const { compareHeld, editingCrop, viewport, dpr } = inputs
-      let activeDoc: Doc = compareHeld ? createDoc({ source: doc.source, output: doc.output }) : doc
+      let activeDoc: Doc = compareHeld ? compareDoc(doc) : doc
       if (editingCrop) {
         activeDoc = {
           ...activeDoc,
@@ -367,8 +402,8 @@ export function useRenderLoop(
     }
 
     const loop = () => {
-      raf = window.requestAnimationFrame(loop)
-      if (!dirty) return
+      raf = 0
+      if (disposed || !dirty) return
       const ui = useUiStore.getState()
       // One snapshot, one object: the key and the frame are two readings of the
       // same values, taken in the same tick, so there is no window in which the
@@ -418,6 +453,11 @@ export function useRenderLoop(
           useUiStore.getState().pushToast(RENDER_FALLBACK_MESSAGE, 'info')
         }
       }
+      // A producer that dirtied the loop mid-frame — the fallback swap above
+      // is the standing example — has already requested its frame through
+      // `requestFrame` if it came through `invalidate`; this covers a bare
+      // `dirty = true` and does nothing when a request is already pending.
+      if (dirty) requestFrame()
     }
 
     const lookId = getDoc().look.id

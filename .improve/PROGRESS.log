@@ -16,3 +16,4 @@
 2026-12-09T05:35Z | IMP-084 | DONE attempt 1 (passport.frame + render.lut diagnostics at 4 sites; both new tests bite under mutation) | pending
 2026-12-09T05:45Z | IMP-085 | DONE attempt 1 (404 stores path+query+hash; reader validates app base; shipped script executed in test, mutation bites; assets:check 0) | pending
 2026-12-09T06:05Z | IMP-086 | DONE attempt 1 (GlyphRow on useScrollEdges; unit wiring + hook disconnect spy + chromium e2e fade case; old impl fails both tests) | pending
+2026-12-09T06:20Z | IMP-081 | DONE attempt 1 (conditional re-arm via requestFrame at all producers; module template for Compare; idle count test + compare e2e; mutations bite) | pending
