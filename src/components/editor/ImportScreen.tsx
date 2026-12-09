@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { ACCEPT_ATTR, MAX_INPUT_BYTES, SAMPLE_IMAGES } from '../../lib/accept'
+import { ACCEPT_ATTR, MAX_INPUT_BYTES, SAMPLE_IMAGES, acceptedFormatsLabel } from '../../lib/accept'
 import { convertBytes } from '../../lib/format'
 import { describeOffline, isOnline, observeNetwork } from '../../lib/assets/network'
 import { useIsTouchDevice } from '../ui/useMediaQuery'
@@ -194,7 +194,7 @@ export function ImportScreen({
             no browser can decode. It belongs next to the list it is an exception
             to, and the sentence says why: the browser, not this app. */}
         <p className={styles.importHint}>
-          JPEG · PNG · WebP · AVIF · GIF · BMP · TIFF, up to {convertBytes(MAX_INPUT_BYTES)}
+          {acceptedFormatsLabel().replace(/, /g, ' · ')}, up to {convertBytes(MAX_INPUT_BYTES)}
         </p>
         <p className={styles.importHint}>
           A HEIC/HEIF photo? No browser can open one — save it as JPEG and try again.

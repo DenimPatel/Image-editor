@@ -257,3 +257,27 @@ test.describe('the tool bar and the sheets it opens say the same thing', () => {
     await expect(sheet.getByRole('button', { name: /^Red-eye$/ })).toBeVisible()
   })
 })
+
+test.describe('a HEIC dropped on the import screen (IMP-117)', () => {
+  test('is still refused, with the browser limitation and both remedies named', async ({
+    page,
+    goto,
+  }) => {
+    await goto('/editor')
+    await expect(page.getByRole('heading', { name: /edit an image/i })).toBeVisible()
+    await page.getByRole('button', { name: /Drop an image here/ }).evaluate((zone) => {
+      const transfer = new DataTransfer()
+      transfer.items.add(new File(['not really heic'], 'IMG_0042.heic', { type: 'image/heic' }))
+      zone.dispatchEvent(
+        new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }),
+      )
+    })
+    const alert = page.getByRole('alert')
+    await expect(alert).toContainText('can’t decode HEIC/HEIF')
+    await expect(alert).toContainText('iPhone Photos')
+    await expect(alert).toContainText('Preview')
+    await expect(alert).toContainText('JPEG')
+    // Refused means refused: still on the import screen, nothing loaded.
+    await expect(page.getByRole('heading', { name: /edit an image/i })).toBeVisible()
+  })
+})

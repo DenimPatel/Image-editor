@@ -1880,7 +1880,7 @@ or puts a colour-management claim in a comment.
 
 ### IMP-117 — Make HEIC rejection actionable instead of terminal
 
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** feature
 - **Type:** improvement
 - **Area / files:** `src/lib/accept.ts:29` (`isHeic`) and `:33` (`describeUnsupported`'s HEIC branch), `src/components/editor/ImportScreen.tsx:149-154` (where the accepted formats are printed and the drop zone lives)
