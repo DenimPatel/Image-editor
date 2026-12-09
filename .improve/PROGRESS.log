@@ -11,3 +11,4 @@
 2026-12-09T04:50Z | SETUP-2 | branch improve/auto-20261209 from main@66ed2f4, pre-push guard, baseline 3187 tests/160 files, 695 e2e/43, coverage GREEN | -
 2026-12-09T04:55Z | IMP-073 | DONE attempt 1 (render.backend diagnostic on WebGL2 construction failure + test; mutation bites) | pending
 2026-12-09T05:05Z | IMP-079 | DONE attempt 1 (abort.test.ts, 6 raceAbort cases incl. listener removal; mutation removing removeEventListener fails listener test) | pending
+2026-12-09T05:15Z | IMP-080 | DONE attempt 1 (crc32.test.ts standard vectors incl. UTF-8; dpi.test.ts imports module, duplicate deleted; polynomial mutation fails 4/5) | pending

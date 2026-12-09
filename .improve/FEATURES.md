@@ -1395,7 +1395,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** Pure logic with no DOM and no timer dependency, so this is a `jsdom` unit test, not a Playwright case. Do not reach for fake timers unless `abort.ts` actually uses them.
 
 ### IMP-080 — Test src/lib/metadata/crc32.ts and delete the duplicate inside dpi.test.ts
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** test
 - **Type:** bug-fix
 - **Area / files:** `src/lib/metadata/crc32.ts:14`; duplicate at `src/lib/metadata/dpi.test.ts:4-22`; sole production consumer `src/lib/metadata/png.ts:1`
