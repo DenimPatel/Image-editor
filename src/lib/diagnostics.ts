@@ -66,6 +66,8 @@ export const DIAGNOSTIC_TAGS = [
   'react.boundary',
   'render.fallback',
   'render.backend',
+  'render.lut',
+  'passport.frame',
   'clipboard',
   'storage',
   'manual',

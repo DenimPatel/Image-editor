@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { clearDiagnostics, diagnosticEntries } from '../lib/diagnostics'
 import { createDoc } from '../model/defaults'
 import type { Doc, Size } from '../model/types'
 import { installFakeGl2, type FakeGl2 } from './fakegl'
@@ -172,6 +173,26 @@ describe('D3-F05: the LUT texture is prepared and a failure is visible', () => {
       // `prepare` fails honestly when the file is missing instead of swallowing
       // the 404 the way the old bare `catch` did.
       await expect(renderer.prepare(doc)).rejects.toThrow()
+    } finally {
+      harness.restore()
+    }
+  })
+
+  it('records a render.lut diagnostic when the render-time prepare rejects', async () => {
+    const doc: Doc = { ...createDoc(), look: { id: 'kodak-portra', amount: 1 } }
+    const harness = installFakeGl2()
+    try {
+      clearDiagnostics()
+      const renderer = new GlRenderer()
+      // The render-time consumer: needsPrepare kicks off prepare and the
+      // rejection used to land in a bare `catch(() => {})`.
+      renderer.render({ doc, size: SIZE, source: bitmap(), sourceSize: SOURCE_SIZE })
+      await vi.waitFor(() => {
+        expect(diagnosticEntries().filter((entry) => entry.tag === 'render.lut')).toHaveLength(1)
+      })
+      const entry = diagnosticEntries().find((candidate) => candidate.tag === 'render.lut')
+      expect(entry?.level).toBe('warn')
+      expect(entry?.error).toBeDefined()
     } finally {
       harness.restore()
     }

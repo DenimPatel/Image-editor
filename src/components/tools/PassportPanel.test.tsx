@@ -5,6 +5,7 @@ import { createDoc } from '../../model/defaults'
 import { setCrop } from '../../store/actions'
 import { useDocStore } from '../../store/docStore'
 import { setNativeValue } from '../../store/testHarness'
+import { clearDiagnostics, diagnosticEntries } from '../../lib/diagnostics'
 import { checkCompliance } from '../../features/passport/compliance'
 import { complianceInputFor } from '../../features/passport/measure'
 import type { PhotoMeasurement } from '../../features/passport/measureFace'
@@ -909,6 +910,25 @@ describe('a failing check says what to change', () => {
       lines.some((line) => /^\d+ of 8 checks fail/.test(line)),
       `no headline among ${JSON.stringify(lines)}`,
     ).toBe(true)
+    unmount()
+  })
+})
+
+describe('auto-frame with no source document (IMP-084)', () => {
+  it('records a passport.frame diagnostic instead of returning silently', async () => {
+    // The button is enabled by the `source` prop, but the document in the
+    // store holds no source (the panel's beforeEach loads an empty doc): the
+    // exact mismatch the silent `return` used to swallow with the spinner
+    // cleared by `finally` and nothing said.
+    const { container, unmount } = mount(photo)
+    clearDiagnostics()
+    click(button(container, 'Auto-frame the head'))
+    await waitFor(() => diagnosticEntries().some((entry) => entry.tag === 'passport.frame'))
+    const entries = diagnosticEntries().filter((entry) => entry.tag === 'passport.frame')
+    expect(entries).toHaveLength(1)
+    expect(entries[0]?.level).toBe('warn')
+    // The control is usable again afterwards: busy cleared, not stuck framing.
+    expect(button(container, 'Auto-frame the head').disabled).toBe(false)
     unmount()
   })
 })

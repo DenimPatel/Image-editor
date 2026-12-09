@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { constrainToAspect, cropFrameSize, pxToMm } from '../../lib/crop/geometry'
 import { downloadBlob } from '../../lib/encode'
+import { recordDiagnostic } from '../../lib/diagnostics'
 import { parseRatio } from '../../lib/format'
 import { effectiveOutputSize } from '../../model/selectors'
 import type { Doc, NormRect } from '../../model/types'
@@ -625,7 +626,18 @@ export function PassportPanel({ source }: { source: ImageBitmap | null }) {
     setBusy('framing')
     try {
       const present = useDocStore.getState().present
-      if (!present.source) return
+      if (!present.source) {
+        // The button was enabled by a `source` prop the document no longer
+        // holds. Returning silently here — with the `finally` clearing the
+        // spinner — read as an inert control; record it and say it instead.
+        recordDiagnostic({
+          level: 'warn',
+          tag: 'passport.frame',
+          message: 'Auto-frame requested with no source document available.',
+        })
+        pushToast('No photo is loaded, so the head cannot be auto-framed', 'error')
+        return
+      }
       const frame = cropFrameSize(
         present.source,
         present.geometry.orientation,

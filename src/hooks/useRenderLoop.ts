@@ -428,9 +428,15 @@ export function useRenderLoop(
       void gl
         .prepare?.(getDoc())
         .then(invalidate)
-        .catch(() => {
+        .catch((error: unknown) => {
           const id = getDoc().look.id
           if (!id) return
+          recordDiagnostic({
+            level: 'warn',
+            tag: 'render.lut',
+            message: 'LUT preparation failed; the look is not applied.',
+            error,
+          })
           useUiStore
             .getState()
             .pushToast(`The "${id}" look could not be loaded, so it is not applied.`, 'error')
@@ -452,7 +458,13 @@ export function useRenderLoop(
       void gl
         .prepare?.(getDoc())
         .then(invalidate)
-        .catch(() => {
+        .catch((error: unknown) => {
+          recordDiagnostic({
+            level: 'warn',
+            tag: 'render.lut',
+            message: 'LUT preparation failed; the look is not applied.',
+            error,
+          })
           useUiStore
             .getState()
             .pushToast(`The "${id}" look could not be loaded, so it is not applied.`, 'error')

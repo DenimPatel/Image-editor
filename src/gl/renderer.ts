@@ -1,4 +1,5 @@
 import { buildChannelLuts } from '../lib/curves'
+import { recordDiagnostic } from '../lib/diagnostics'
 import { definitionRadius, sharpenRadius } from '../lib/detail-kernels'
 import { parseHexColor, type Rgb } from '../lib/hex-color'
 import { assetStore } from '../model/assetsSingleton'
@@ -278,7 +279,19 @@ export class GlRenderer implements RenderBackend {
     // A look the user just picked has no texture yet. Start the load here rather
     // than waiting for somebody upstream to remember: the first frame ships
     // ungraded, and every frame after the load settles carries the look.
-    if (this.needsPrepare(doc)) void this.prepare(doc).catch(() => {})
+    if (this.needsPrepare(doc)) {
+      void this.prepare(doc).catch((error: unknown) => {
+        // Recorded, not rethrown: this frame ships ungraded by design and the
+        // load's other consumers (useRenderLoop) announce it. Dropping the
+        // rejection here would leave this consumer the one silent path.
+        recordDiagnostic({
+          level: 'warn',
+          tag: 'render.lut',
+          message: 'LUT preparation failed during render; the look is not applied to this frame.',
+          error,
+        })
+      })
+    }
 
     const matrix = computeOutputToSource(doc, sourceSize, size)
     const passes = withLeadingGeometry(planPasses(doc, size, matrix), matrix)

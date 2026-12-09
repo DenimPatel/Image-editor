@@ -1463,7 +1463,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** This is green on its branch because it asserts the registry is **accurate**, not that it is empty. IMP-099 and IMP-100 remove entries; they do not gate this item. Reuses the shape of `licenses.test.ts:62-101`, which `recon-architecture` records as the repo's existing "a table that cannot rot silently" pattern.
 
 ### IMP-084 — Record a diagnostic where PassportPanel's auto-frame and renderer.ts's LUT prepare fail silently
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** error-handling
 - **Type:** bug-fix
 - **Area / files:** `src/components/tools/PassportPanel.tsx:628`; `src/gl/renderer.ts:281` (`void this.prepare(doc).catch(() => {})`); the independent toast at `src/hooks/useRenderLoop.ts:430-436,454-458`
