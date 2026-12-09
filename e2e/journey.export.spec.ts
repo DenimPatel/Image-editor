@@ -743,3 +743,68 @@ test.describe('the export sheet is operable, not just documented', () => {
     }
   })
 })
+
+test.describe('copy and paste edits through the clipboard (IMP-095)', () => {
+  test.beforeEach(async ({ page, goto, clearStorage, loadSample, settle }) => {
+    // Count real clipboard reads from the first navigation: the contract is
+    // that mounting reads nothing and only the Paste click may read.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __clipReads?: number; __clipWrapped?: boolean }
+      w.__clipReads = 0
+      if (!w.__clipWrapped && navigator.clipboard) {
+        w.__clipWrapped = true
+        const clip = navigator.clipboard
+        const original = clip.readText.bind(clip)
+        Object.defineProperty(clip, 'readText', {
+          value: async () => {
+            w.__clipReads = (w.__clipReads ?? 0) + 1
+            return original()
+          },
+        })
+      }
+    })
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await settle()
+  })
+
+  test('mount reads no clipboard; Paste reads it exactly once, inside the click', async ({
+    page,
+    context,
+    openTool,
+    readDoc,
+    settle,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    const clipReads = () =>
+      page.evaluate(() => (window as unknown as { __clipReads: number }).__clipReads)
+    await expect(clipReads()).resolves.toBe(0)
+
+    const panel = await openTool('Adjust')
+    const exposure = panel.getByRole('slider', { name: 'Exposure' })
+    await exposure.focus()
+    for (let i = 0; i < 3; i += 1) await page.keyboard.press('PageUp')
+    await settle()
+    expect((await readDoc()).adjust.exposure).toBeCloseTo(0.3, 5)
+
+    await page.getByRole('button', { name: 'More options' }).click()
+    await page.getByRole('menuitem', { name: /Copy edits/ }).click()
+    await settle()
+    await expect(clipReads()).resolves.toBe(0)
+
+    await exposure.focus()
+    for (let i = 0; i < 3; i += 1) await page.keyboard.press('PageDown')
+    await settle()
+    expect((await readDoc()).adjust.exposure).toBeCloseTo(0, 5)
+
+    await page.getByRole('button', { name: 'More options' }).click()
+    const paste = page.getByRole('menuitem', { name: /Paste edits/ })
+    await expect(paste).toBeEnabled()
+    await paste.click()
+    await settle()
+
+    await expect(clipReads()).resolves.toBe(1)
+    expect((await readDoc()).adjust.exposure).toBeCloseTo(0.3, 5)
+  })
+})

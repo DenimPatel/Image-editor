@@ -41,7 +41,7 @@ import {
   applyPreset,
   applyRecipe,
   deletePreset,
-  hasClipboardRecipe,
+  hasMirroredRecipe,
   listPresets,
   readClipboardRecipe,
   savePreset,
@@ -141,7 +141,10 @@ export default function Editor() {
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [resume, setResume] = useState<ResumeState | null>(null)
-  const [canPaste, setCanPaste] = useState(false)
+  // Mount availability comes from the localStorage mirror only: reading
+  // the real clipboard on mount would prompt before any user gesture
+  // (IMP-095). The Paste click reads it inside the handler.
+  const [canPaste, setCanPaste] = useState(() => hasMirroredRecipe())
   const [presetNames, setPresetNames] = useState<string[]>([])
   const [presetName, setPresetName] = useState('')
   const [presetOpen, setPresetOpen] = useState(false)
@@ -276,7 +279,6 @@ export default function Editor() {
       const session = resolveResumableSession(stored, readMirror())
       if (session) setResume(session)
     })
-    void hasClipboardRecipe().then(setCanPaste)
   }, [])
 
   const loadBitmap = useCallback(

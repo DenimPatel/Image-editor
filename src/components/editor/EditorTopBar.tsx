@@ -121,6 +121,10 @@ export function EditorTopBar({
         label: 'Paste edits',
         onSelect: onPasteEdits,
         disabled: !canPaste,
+        // Availability comes from the in-app mirror until the first click
+        // reads the real clipboard (IMP-095), so the description says which
+        // state the reader is in instead of leaving a bare disabled row.
+        description: canPaste ? 'A recipe is available to paste' : 'Nothing to paste',
         icon: PasteGlyph,
         group: 'edits',
       },

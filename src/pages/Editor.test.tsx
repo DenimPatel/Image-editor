@@ -7,6 +7,7 @@ import { createDoc } from '../model/defaults'
 import { installFakeIndexedDb, type FakeIndexedDb } from '../lib/persist/fakeIndexedDb'
 import { clearSession, saveSession, type StoredSession } from '../lib/persist/session'
 import { createHarness, resetStores, stubCanvas, stubResizeObserver } from '../store/testHarness'
+import { useDocStore } from '../store/docStore'
 import Editor from './Editor'
 
 const harness = createHarness()
@@ -179,12 +180,51 @@ describe('Editor import', () => {
     expect(busy()).toBeNull()
   })
 
-  it('D2-F14: the system clipboard is read on mount, not a localStorage key', async () => {
-    clipboardMock.text = JSON.stringify({ schema: 3, adjust: { exposure: 1 } })
+  it('D2-F14: mount derives paste availability from the mirror; the Paste click is the first clipboard read (IMP-095)', async () => {
+    localStorage.setItem(
+      'ie-clipboard-recipe',
+      JSON.stringify({ schema: 3, adjust: { exposure: 1 } }),
+    )
+    clipboardMock.text = JSON.stringify({ schema: 3, adjust: { exposure: 2 } })
     renderEditor()
     await flush()
-    expect(clipboardMock.readText).toHaveBeenCalled()
+    // Retained from the old contract: merely opening the page prompts for
+    // nothing and reads nothing from the system clipboard.
+    expect(clipboardMock.readText).not.toHaveBeenCalled()
     expect(harness.container.textContent).toContain('Edit an image')
+
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async () => new FakeImageBitmap(400, 300)),
+    )
+    stubResizeObserver()
+    stubCanvas()
+    await act(async () => {
+      sampleButtons()[0].click()
+    })
+    await waitFor(() => !!harness.container.querySelector('nav[aria-label="Editor tools"]'))
+    expect(clipboardMock.readText).not.toHaveBeenCalled()
+
+    const more = harness.container.querySelector('[aria-label="More options"]') as HTMLButtonElement
+    await act(async () => more.click())
+    const item = Array.from(harness.container.querySelectorAll('[role="menuitem"]')).find(
+      (node) => node.textContent === 'Paste edits',
+    ) as HTMLButtonElement
+    expect(item).toBeDefined()
+    // Enabled from the mirror alone, with the availability stated in its
+    // accessible description (a sibling span, per useMenuPopover).
+    expect(item.disabled).toBe(false)
+    const descriptionId = item.getAttribute('aria-describedby')
+    expect(document.getElementById(descriptionId ?? '')?.textContent).toBe(
+      'A recipe is available to paste',
+    )
+
+    await act(async () => item.click())
+    await flush()
+    // Exactly one clipboard read, inside the click — and it is the
+    // clipboard's recipe (exposure 2) that lands, not the mirror's (1).
+    expect(clipboardMock.readText).toHaveBeenCalledTimes(1)
+    expect(useDocStore.getState().present.adjust.exposure).toBe(2)
   })
 })
 

@@ -84,6 +84,21 @@ describe('D8-F11: the overflow menu is a real popover', () => {
     const paste = items().find((item) => item.textContent === 'Paste edits')
     expect(paste?.disabled).toBe(true)
     expect(paste?.getAttribute('aria-disabled')).toBe('true')
+    // Its accessible description says why (IMP-095).
+    const noneId = paste?.getAttribute('aria-describedby')
+    expect(document.getElementById(noneId ?? '')?.textContent).toBe('Nothing to paste')
+  })
+
+  it('distinguishes paste availability in its description (IMP-095)', () => {
+    render({ canPaste: true })
+    open()
+    const paste = items().find((item) => item.textContent === 'Paste edits')
+    expect(paste?.disabled).toBe(false)
+    const descriptionId = paste?.getAttribute('aria-describedby')
+    expect(descriptionId).toBeTruthy()
+    expect(document.getElementById(descriptionId ?? '')?.textContent).toBe(
+      'A recipe is available to paste',
+    )
   })
 
   it('offers New image, in its own group, with a reason when it cannot be pressed', () => {

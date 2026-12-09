@@ -1633,7 +1633,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** Criterion 2 is what keeps this from becoming a new defect: an unguarded toast on every failed mirror write is a toast storm, and a debounced autosave runs every few seconds. The distinction between `'unavailable'` and `'error'` already exists in `mirror.ts` and is what makes this cheap.
 
 ### IMP-095 — Stop reading the clipboard on page mount; read it inside the Paste click
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** correctness
 - **Type:** improvement
 - **Area / files:** `src/pages/Editor.tsx:223` (`void hasClipboardRecipe().then(setCanPaste)` on mount); `src/lib/recipes.ts:117-119` (`navigator.clipboard.readText()`); `looksLikeRecipe` filter in `recipes.ts`; existing test `src/pages/Editor.test.tsx:182`

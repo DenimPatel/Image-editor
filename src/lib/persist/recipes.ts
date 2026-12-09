@@ -125,8 +125,20 @@ export async function readClipboardRecipe(): Promise<string | null> {
   return readLocal(CLIPBOARD_KEY)
 }
 
-export async function hasClipboardRecipe(): Promise<boolean> {
-  return (await readClipboardRecipe()) !== null
+/**
+ * Whether the localStorage mirror holds a recipe — the only clipboard
+ * question the app may ask without a user gesture (IMP-095).
+ *
+ * Availability on mount used to come from `readText()`, which prompts for
+ * clipboard permission on a page the user merely opened and cannot
+ * distinguish "nothing copied" from "permission denied". The mirror is
+ * written by every Copy edits in this app and is readable silently; a
+ * recipe copied in another tab becomes pasteable on the first Paste click,
+ * which is the moment `readClipboardRecipe` may touch the real clipboard.
+ */
+export function hasMirroredRecipe(): boolean {
+  const raw = readLocal(CLIPBOARD_KEY)
+  return raw !== null && looksLikeRecipe(raw)
 }
 
 export function presetKey(name: string): string {
