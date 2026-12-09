@@ -150,3 +150,10 @@ dependency-free; do all four as a block so the headline lands whole rather than 
   `npm run build` green incl. assets:check; independent batch verification
   `.improve/reports/verify-batch-1-20261209.md` — all 10 PASS, no FAILs. DONE total now
   22 (12 from the 2026-10-04 run + 10 here); TODO 100. Registry length 70.
+- **Sweep 2 (next 10: IMP-094/096/107/004/013/015/043/099/100/077 + IMP-081 timeout
+  drive-by):** full unit suite **3341 passed / 175 files**; coverage exit 0 (components
+  thresholds raised for IMP-107); `npm run build` green; independent verification
+  `.improve/reports/verify-batch-2-20261209.md` — all PASS (one nit corrected:
+  pixel-scale test count 8, not 10). DONE total now 32; TODO 90. Registry length 60
+  (`src/gl` fully graduated). Docs-count items IMP-074/075/076/078 deliberately
+  deferred to the end of the run so counts measure the final tree once.

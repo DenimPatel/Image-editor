@@ -30,3 +30,4 @@
 2026-12-09T08:55Z | IMP-099 | DONE attempt 1 (context/program/limits direct tests 36; fake gains compile/link failure controls; registry 69->66) | pending
 2026-12-09T09:05Z | IMP-100 | DONE attempt 1 (six GL suites 54 tests; fake gains call recordings; registry 66->60, GL fully graduated) | pending
 2026-12-09T09:10Z | IMP-077 | DONE attempt 1 (invariants 10/11 corrected to tracked-clean public/ and lock-pin models policy; phantom .task removed from AGENTS) | pending
+2026-12-09T09:20Z | SWEEP-2 | regression after 20 items total: unit 3341/175 PASS, coverage+build green, verify-batch-2 all PASS (pixel-scale count corrected 10->8) | -

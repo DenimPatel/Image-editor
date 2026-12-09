@@ -23,7 +23,7 @@ Outcome: DONE attempt 1.
 - `pass-colors.test.ts` (16): hex table (#rgb, #rrggbb, no-#, mixed
   case) and neutral fallback for named/transparent/invalid, custom
   fallback honoured.
-- `pixel-scale.test.ts` (10): longEdge, scale 1 at/below cap, 1.5/2/3
+- `pixel-scale.test.ts` (8): longEdge, scale 1 at/below cap, 1.5/2/3
   above, save-data edge.
 - `quad.test.ts` (3): triangle upload bytes, attrib setup, VAO
   bind/unbind sequencing, uncreatable VAO throws, draw binds/draws/
