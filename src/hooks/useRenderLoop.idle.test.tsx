@@ -97,7 +97,9 @@ describe('the render loop at rest (IMP-081)', () => {
     expect(requests).toBe(1)
     // Mounting the loop in jsdom is seconds-scale under coverage load; the
     // 20 s default timeout is for assertions, not for environment creation.
-  }, 60_000)
+    // 180 s because on a heavily loaded machine (the parity suites document
+    // the same effect) mount+paint alone has taken over a minute.
+  }, 180_000)
 
   it('coalesces a burst of store updates into one requested frame', () => {
     flushFrames()
@@ -120,7 +122,7 @@ describe('the render loop at rest (IMP-081)', () => {
     expect(flushFrames()).toBe(1)
     expect(requests).toBe(3)
     expect(pending.size).toBe(0)
-  }, 60_000)
+  }, 180_000)
 })
 
 describe('compareDoc (IMP-081)', () => {

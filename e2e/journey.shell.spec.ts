@@ -667,7 +667,6 @@ test.describe('hub cards are content, not an observer side effect (IMP-043)', ()
     await expect(last).toBeVisible()
     await expect.poll(() => opacityOf(/Open Full Editor/), { timeout: 5000 }).toBe('1')
     expect(await last.evaluate((el) => getComputedStyle(el).transform)).toBe('none')
-    const crop = page.getByRole('link', { name: /Crop & Straighten/ })
     await expect.poll(() => opacityOf(/Crop & Straighten/), { timeout: 5000 }).toBe('1')
 
     const shot = await page.screenshot({ fullPage: true })

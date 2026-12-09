@@ -422,7 +422,7 @@ describe('the hub footer is a contentinfo landmark, not a div', () => {
     expect(link?.textContent).toBe('Licences and attribution')
     // A crash screen is exactly when a route-based page is unavailable, and the
     // crash screen links here too.
-    expect(footer?.textContent).toMatch(/14 fonts and 19 software packages/)
+    expect(footer?.textContent).toMatch(/14 fonts and 18 software packages/)
     expect(link?.getAttribute('href')).not.toBe('#licenses')
   })
 })

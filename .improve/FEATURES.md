@@ -1667,7 +1667,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** Criterion 3 is the constraint that makes this safe to do at all: `diagnostics.ts` has no transport, but a report that can be screenshotted and shared is still a disclosure surface. IMP-097's coverage change also touches these files' denominators, so run `npm run test:coverage` once both land.
 
 ### IMP-097 — Take test doubles out of the coverage denominators and stop a threshold from encoding a gap
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** test
 - **Type:** tooling
 - **Area / files:** `vite.config.ts:126-207`; `vite.config.ts:136` (the `exclude` list), `:158`, `:196-206` (the `src/router.tsx` entry); the doubles `src/gl/fakegl.ts` (446), `src/gl/glsl-eval.ts` (1041), `src/render/gl-replay.ts` (273), `src/render/fake2d.ts` (224), `src/features/export/fakeCanvas.ts` (287), `src/lib/persist/fakeIndexeddb.ts` (401)

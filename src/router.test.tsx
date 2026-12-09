@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { act } from 'react'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_TITLE, RouteTitle } from './components/ui/RouteTitle'
 import { createHarness } from './store/testHarness'
 import { routes } from './router'
@@ -162,5 +162,67 @@ describe('D8-F06: the route table', () => {
     expect(harness.container.querySelector('[role="alert"]')).not.toBeNull()
     expect(harness.container.textContent).toContain('Page not found')
     expect(harness.container.textContent).toContain('Not Found')
+  })
+})
+
+describe('the lazy route thunks (IMP-097)', () => {
+  beforeAll(() => {
+    // The Hub's reveal effect needs both; jsdom has neither. The stubs only
+    // have to let the chunk mount — the observer's behaviour is Hub.test's.
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }))
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
+  })
+
+  afterAll(() => {
+    vi.unstubAllGlobals()
+  })
+
+  async function renderAt(path: string) {
+    const memory = createMemoryRouter(routes, { initialEntries: [path] })
+    await act(async () => {
+      harness.render(<RouterProvider router={memory} />)
+      await memory.state.initialized
+    })
+    return memory
+  }
+
+  it('navigating to / loads the Hub chunk through its thunk', async () => {
+    await renderAt('/')
+    await vi.waitFor(() => {
+      expect(harness.container.textContent).toContain('Crop & Straighten')
+    })
+  })
+
+  it('navigating to /editor loads the Editor chunk through its thunk', async () => {
+    await renderAt('/editor')
+    // First-load transform of the editor chunk is seconds-scale in jsdom.
+    await vi.waitFor(
+      () => {
+        expect(harness.container.textContent).toContain('Edit an image')
+      },
+      { timeout: 15_000 },
+    )
+  })
+
+  it('an unknown path renders the Hub through the catch-all route', async () => {
+    await renderAt('/no-such-page')
+    await vi.waitFor(() => {
+      expect(harness.container.textContent).toContain('Crop & Straighten')
+    })
+    expect(document.title).toBe(
+      'Interactive Image Editor — crop, adjust and export in your browser',
+    )
   })
 })

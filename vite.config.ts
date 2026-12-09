@@ -133,7 +133,24 @@ export default defineConfig({
       reportsDirectory: './coverage',
       reporter: ['text-summary', 'json-summary', 'html'],
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.{ts,tsx}', 'src/**/*.d.ts', 'src/main.tsx', 'src/vite-env.d.ts'],
+      // Test doubles are not shipped source (IMP-097): counting their lines
+      // as uncovered production code made the denominators lie — most of
+      // `src/gl`'s "uncovered functions" were the fake GL and the GLSL
+      // interpreter the parity suite runs on. They are exercised by the
+      // suites that install them; that is their coverage, not percentage
+      // points in a shipped-area budget.
+      exclude: [
+        'src/**/*.test.{ts,tsx}',
+        'src/**/*.d.ts',
+        'src/main.tsx',
+        'src/vite-env.d.ts',
+        'src/gl/fakegl.ts',
+        'src/gl/glsl-eval.ts',
+        'src/render/gl-replay.ts',
+        'src/render/fake2d.ts',
+        'src/features/export/fakeCanvas.ts',
+        'src/lib/persist/fakeIndexedDb.ts',
+      ],
       /**
        * Per-area thresholds, grouped the way the code is actually shaped.
        *
@@ -149,15 +166,19 @@ export default defineConfig({
        *
        *   area          lines  branches  funcs  stmts
        *   src/model       95.7     88.6   99.0   93.3
-       *   src/lib         95.9     86.7   96.6   92.8
+       *   src/lib         96.7     87.5   98.5   93.8
        *   src/store       97.2     90.0   95.3   96.2
        *   src/features    98.0     87.0   95.7   95.0
-       *   src/gl          93.2     74.5   92.0   89.2
-       *   src/render      95.5     80.5   87.5   93.7
+       *   src/gl          96.6     83.4   96.2   94.0
+       *   src/render      97.2     82.5   94.9   95.7
        *   src/components  87.9     80.2   82.9   85.6
        *   src/pages       63.0     51.3   50.9   60.9
        *   src/hooks       83.9     72.6   83.9   82.2
-       *   src/router.tsx 100.0       n/a   33.3   77.8
+       *   src/router.tsx 100.0     100.0  100.0  100.0
+       *
+       * (IMP-097 re-measured lib/gl/render/router after excluding the six
+       * test doubles from the denominators; pages/hooks rows predate that
+       * exclusion and their thresholds were left where they were.)
        *
        * A threshold is only raised when the area clears measured-minus-three
        * under that rule. `src/model`, `src/lib`, `src/features`, `src/gl`,
@@ -190,20 +211,21 @@ export default defineConfig({
        */
       thresholds: {
         'src/model/**': { lines: 94, branches: 86, functions: 96, statements: 91 },
-        'src/lib/**': { lines: 93, branches: 84, functions: 93, statements: 90 },
+        'src/lib/**': { lines: 93, branches: 84, functions: 95, statements: 90 },
         'src/store/**': { lines: 94, branches: 88, functions: 92, statements: 93 },
         'src/features/**': { lines: 96, branches: 85, functions: 93, statements: 93 },
-        'src/gl/**': { lines: 91, branches: 72, functions: 89, statements: 87 },
-        'src/render/**': { lines: 94, branches: 78, functions: 86, statements: 92 },
+        'src/gl/**': { lines: 93, branches: 80, functions: 93, statements: 91 },
+        'src/render/**': { lines: 94, branches: 79, functions: 91, statements: 92 },
         'src/components/**': { lines: 84, branches: 77, functions: 79, statements: 82 },
         'src/pages/**': { lines: 60, branches: 48, functions: 47, statements: 57 },
         'src/hooks/**': { lines: 80, branches: 69, functions: 80, statements: 79 },
-        // `src/router.tsx` builds four lazy routes, and a `lazy()` callback only
-        // runs when a route is navigated to — which jsdom never does. Lines and
-        // branches are fully covered by the module-level `routes` array; the
-        // two uncovered functions are the dynamic-import thunks the e2e suite
-        // exercises instead. Measured 100 / 100 / 33 / 78.
-        'src/router.tsx': { lines: 100, branches: 100, functions: 33, statements: 77 },
+        // `src/router.tsx` has exactly two lazy routes (Hub, Editor — the
+        // catch-all reuses the Hub thunk), and `router.test.tsx` now navigates
+        // to `/`, `/editor` and an unknown path for real, so both thunks run
+        // in jsdom. Measured (IMP-097): 100 / 100 / 100 / 100 — the old
+        // "four lazy routes" comment and its 33% functions floor were a
+        // coincidence of 2-of-6, not a measurement.
+        'src/router.tsx': { lines: 100, branches: 100, functions: 100, statements: 100 },
       },
     },
   },

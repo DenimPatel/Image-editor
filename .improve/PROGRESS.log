@@ -35,3 +35,4 @@
 2026-12-09T09:25Z | IMP-093 | DONE attempt 1 (comlink removed pkg+lock+licence row+page; onnxruntime allowlisted with pin reason; importer gate mutation-verified; build green) | pending
 2026-12-09T09:35Z | IMP-095 | DONE attempt 1 (mirror-seeded canPaste, clipboard read only in Paste click; unit+e2e read-count proofs, mutation bites both) | pending
 2026-12-09T09:45Z | IMP-102 | DONE attempt 1 (annotatedSkip at 35 sites; retry annotation + on-first-retry trace; FULL_TAB inventory names 5 cases; hub poll drive-by) | pending
+2026-12-09T10:00Z | IMP-097 | DONE attempt 1 (six doubles excluded; router 100% functions via real navigations, threshold 33->100; gl/render/lib floors raised; coverage exit 0 at maxWorkers=3 under load) | pending
