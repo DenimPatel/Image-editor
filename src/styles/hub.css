@@ -184,19 +184,35 @@
   }
 }
 
-/* ---------- Scroll reveal ---------- */
+/* ---------- Scroll reveal ----------
+ *
+ * The default is visible, full stop: a card the observer has not reached
+ * yet — below the fold, in a full-page screenshot, in print — measures
+ * `opacity: 1` at rest, because the entrance is a one-shot animation the
+ * observer *adds* (`.is-visible` below), not a hidden state JS removes.
+ * The old pattern hid every card behind `opacity: 0` until an
+ * IntersectionObserver fired, which made the primary content of the hub a
+ * blank void whenever that callback never ran (IMP-043).
+ */
 
 .reveal {
-  opacity: 0;
-  transform: translateY(16px);
-  transition:
-    opacity calc(var(--dur-slow) * var(--motion-factor)) var(--ease-standard),
-    transform calc(var(--dur-slow) * var(--motion-factor)) var(--ease-standard);
+  opacity: 1;
+  transform: none;
 }
 
 .reveal.is-visible {
-  opacity: 1;
-  transform: translateY(0);
+  animation: hub-reveal calc(var(--dur-slow) * var(--motion-factor)) var(--ease-standard);
+}
+
+@keyframes hub-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ---------- Footer ---------- */

@@ -10,10 +10,10 @@ import Hub from './Hub'
 
 /**
  * The reveal effect is the one thing in the Hub that only exists at runtime: the
- * cards start hidden and an `IntersectionObserver` un-hides each one as it
- * scrolls in. `smoke.test.tsx` renders the page to a string, so it never ran,
- * and the observer stub there made a permanent no-op — every card would have
- * stayed invisible with no test failing. These drive it for real.
+ * cards are visible by default and an `IntersectionObserver` adds a one-shot
+ * entrance animation (`.is-visible`) as each scrolls in (IMP-043).
+ * `smoke.test.tsx` renders the page to a string, so it never ran,
+ * and the observer stub there made a permanent no-op. These drive it for real.
  */
 class RecordingObserver {
   static instances: RecordingObserver[] = []
@@ -193,7 +193,7 @@ describe('the hub reveals its cards as they scroll in', () => {
     ).length
   const all = () => harness.container.querySelectorAll('.reveal').length
 
-  it('starts with every card hidden, so a card that never reveals is a visible bug', () => {
+  it('starts unrevealed — visibility is the stylesheet default, the observer only adds the entrance (IMP-043)', () => {
     renderHub()
     // One section head and eight tool cards.
     expect(all()).toBe(9)
@@ -231,13 +231,15 @@ describe('the hub reveals its cards as they scroll in', () => {
     ).toBe(false)
   })
 
-  it('reveals everything at once when the visitor asked for reduced motion', () => {
+  it('adds no entrance and creates no observer under reduced motion (IMP-043)', () => {
     // With reduced motion the page must not depend on a scroll event to become
-    // readable, and it must not create an observer at all.
+    // readable, and it must not create an observer at all. Visibility is the
+    // stylesheet default now, so "no observer" *is* the visible state — the
+    // computed-style proof is the e2e case in journey.shell.
     reduceMotion = true
     renderHub()
     expect(RecordingObserver.instances).toHaveLength(0)
-    expect(revealed()).toBe(all())
+    expect(revealed()).toBe(0)
   })
 
   it('disconnects the observer when the page unmounts', () => {

@@ -136,11 +136,11 @@ export default function Hub() {
   useEffect(() => {
     const root = revealRef.current
     if (!root) return
+    // Reduced motion: no observer, no entrance animation. The cards are
+    // visible by default — the observer only *adds* the one-shot animation
+    // (IMP-043) — so skipping it leaves static, readable content.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const targets = root.querySelectorAll('.reveal')
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      targets.forEach((el) => el.classList.add('is-visible'))
-      return
-    }
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {

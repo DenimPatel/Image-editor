@@ -636,3 +636,46 @@ test.describe('forced colours', () => {
     expect(Number.parseFloat(painted!.trackBorder)).toBeGreaterThan(0)
   })
 })
+
+test.describe('hub cards are content, not an observer side effect (IMP-043)', () => {
+  test('a card the observer has not reached yet already measures opacity 1', async ({
+    page,
+    goto,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await goto('/')
+    // Let in-view entrances finish, then measure at rest: every card —
+    // including ones still below the fold, whose observer callback has not
+    // fired — is at opacity 1 with no transform offset. (A JavaScript-
+    // disabled page renders nothing at all in this SPA, so the measurable
+    // form of the contract is pre-observer, not no-JS.)
+    await page.waitForTimeout(900)
+    const last = page.getByRole('link', { name: /Open Full Editor/ })
+    await expect(last).toBeVisible()
+    expect(await last.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+    expect(await last.evaluate((el) => getComputedStyle(el).transform)).toBe('none')
+    const crop = page.getByRole('link', { name: /Crop & Straighten/ })
+    expect(await crop.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+
+    const shot = await page.screenshot({ fullPage: true })
+    await testInfo.attach('hub-desktop', { body: shot, contentType: 'image/png' })
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.waitForTimeout(900)
+    expect(await crop.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+    const mobileShot = await page.screenshot({ fullPage: true })
+    await testInfo.attach('hub-mobile', { body: mobileShot, contentType: 'image/png' })
+  })
+})
+
+test.describe('hub cards under reduced motion (IMP-043)', () => {
+  test('reduced motion still shows the cards, with no entrance added', async ({ page, goto }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await goto('/')
+    const crop = page.getByRole('link', { name: /Crop & Straighten/ })
+    await expect(crop).toBeVisible()
+    expect(await crop.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+    expect(await crop.evaluate((el) => el.className)).not.toContain('is-visible')
+  })
+})

@@ -822,7 +822,7 @@ wrong. Every mobile-derived magnitude in this backlog was therefore measured at 
 setting. The defects are still real — roomy/xlarge is a supported appearance — but the *magnitude*
 of any visual claim must be re-measured at defaults before it is quoted. IMP-144 exists for this.
 ### IMP-043 — Render the Hub tool cards at opacity 1 by default and let the observer add the entrance
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** ux
 - **Type:** bug-fix
 - **Area / files:** `src/pages/Hub.tsx:124-142` (`.reveal` observer adds `.is-visible`), `src/pages/Hub.test.tsx`, evidence `.improve/artifacts/baseline/desktop-01-hub-hero.png`, `.improve/artifacts/baseline/mobile-01-hub-hero.png`
