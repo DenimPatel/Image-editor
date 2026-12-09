@@ -19,6 +19,7 @@ function render(props: Partial<Parameters<typeof EditorTopBar>[0]> = {}) {
       onReset={noop}
       onCopyEdits={noop}
       onPasteEdits={noop}
+      onSaveRecipeFile={noop}
       onSavePreset={noop}
       onInfo={noop}
       onShowHelp={noop}
@@ -76,6 +77,7 @@ describe('D8-F11: the overflow menu is a real popover', () => {
       'Reset all edits',
       'Copy edits',
       'Paste edits',
+      'Save recipe to file…',
       'Save preset…',
       'Photo details',
     ])
@@ -231,13 +233,15 @@ describe('D8-F11: the overflow menu is a real popover', () => {
     press(items()[6], 'ArrowDown')
     expect(document.activeElement).toBe(items()[7])
     press(items()[7], 'ArrowDown')
+    expect(document.activeElement).toBe(items()[8])
+    press(items()[8], 'ArrowDown')
     expect(document.activeElement).toBe(items()[0])
     press(items()[0], 'ArrowUp')
-    expect(document.activeElement).toBe(items()[7])
-    press(items()[7], 'Home')
+    expect(document.activeElement).toBe(items()[8])
+    press(items()[8], 'Home')
     expect(document.activeElement).toBe(items()[0])
     press(items()[0], 'End')
-    expect(document.activeElement).toBe(items()[7])
+    expect(document.activeElement).toBe(items()[8])
   })
 
   it('ArrowDown twice lands on New image', () => {

@@ -71,6 +71,8 @@ export function OfflineBanner({ online: controlled }: { online?: boolean } = {})
 
 export type ImportScreenProps = {
   onFile: (file: File) => void
+  /** A dropped `.ie-recipe.json`: handed raw text to the editor to parse (IMP-114). */
+  onRecipeDrop?: (text: string) => void
   onSample: (url: string, label: string) => void
   error: string | null
   pending?: boolean
@@ -92,6 +94,7 @@ export type ImportScreenProps = {
  */
 export function ImportScreen({
   onFile,
+  onRecipeDrop,
   onSample,
   error,
   pending = false,
@@ -156,6 +159,16 @@ export function ImportScreen({
         onDrop={(event) => {
           event.preventDefault()
           setIsDragging(false)
+          const file = event.dataTransfer.files[0]
+          const isRecipeFile =
+            file && (file.name.toLowerCase().endsWith('.json') || file.type.includes('json'))
+          if (file && isRecipeFile && onRecipeDrop) {
+            void file
+              .text()
+              .then(onRecipeDrop)
+              .catch(() => onRecipeDrop(''))
+            return
+          }
           handleFiles(event.dataTransfer.files)
         }}
         onClick={() => inputRef.current?.click()}

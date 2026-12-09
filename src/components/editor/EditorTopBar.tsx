@@ -27,6 +27,7 @@ export type EditorTopBarProps = {
   onReset: () => void
   onCopyEdits: () => void
   onPasteEdits: () => void
+  onSaveRecipeFile: () => void
   onSavePreset: () => void
   onInfo: () => void
   onShowHelp: () => void
@@ -42,6 +43,7 @@ export function EditorTopBar({
   onReset,
   onCopyEdits,
   onPasteEdits,
+  onSaveRecipeFile,
   onSavePreset,
   onInfo,
   onShowHelp,
@@ -126,6 +128,13 @@ export function EditorTopBar({
         // state the reader is in instead of leaving a bare disabled row.
         description: canPaste ? 'A recipe is available to paste' : 'Nothing to paste',
         icon: PasteGlyph,
+        group: 'edits',
+      },
+      {
+        id: 'save-recipe-file',
+        label: 'Save recipe to file…',
+        onSelect: onSaveRecipeFile,
+        icon: SaveGlyph,
         group: 'edits',
       },
       {

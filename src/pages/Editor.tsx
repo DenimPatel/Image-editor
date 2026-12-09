@@ -49,6 +49,8 @@ import {
   type PresetResult,
   type RecipeWrite,
 } from '../lib/persist/recipes'
+import { parseRecipeFileText, serializeRecipeFile } from '../lib/persist/recipeFile'
+import { downloadBlob } from '../lib/encode'
 import { bytesForSource } from '../lib/persist/sourceBytes'
 import {
   createThumbnail,
@@ -287,6 +289,11 @@ export default function Editor() {
     })
   }, [])
 
+  // A recipe dropped on the import screen, applied to the next photo opened
+  // (IMP-114). Held raw: parse/validation happened at drop time in the
+  // handler, so by here the text is known-good.
+  const pendingRecipeRef = useRef<string | null>(null)
+
   const loadBitmap = useCallback(
     (bitmap: ImageBitmap, name: string, mime: string, blob: Blob | null) => {
       const assetId = assetStore.add(bitmap)
@@ -295,6 +302,12 @@ export default function Editor() {
           source: { assetId, width: bitmap.width, height: bitmap.height, name, mime },
         }),
       )
+      const pendingRecipe = pendingRecipeRef.current
+      if (pendingRecipe) {
+        pendingRecipeRef.current = null
+        const next = applyRecipe(useDocStore.getState().present, pendingRecipe)
+        if (next) applyComputedDocument(next)
+      }
       assetStore.prune(liveAssetIds())
       thumbRef.current = createThumbnail(bitmap)
       setFileName(name)
@@ -609,6 +622,28 @@ export default function Editor() {
     else pushToast('Edits copied to the clipboard', 'success')
   }, [pushToast])
 
+  const handleRecipeDrop = useCallback(
+    (text: string) => {
+      const parsed = parseRecipeFileText(text)
+      if (!parsed.ok) {
+        pushToast(parsed.reason, 'error')
+        return
+      }
+      pendingRecipeRef.current = parsed.text
+      pushToast('Recipe received — it will apply when you open a photo', 'success')
+    },
+    [pushToast],
+  )
+
+  const handleSaveRecipeFile = useCallback(() => {
+    const { filename, text } = serializeRecipeFile(
+      useDocStore.getState().present,
+      presetName.trim() || fileName,
+    )
+    downloadBlob(new Blob([text], { type: 'application/json' }), filename)
+    pushToast(`Recipe saved as ${filename}`, 'success')
+  }, [presetName, fileName, pushToast])
+
   const handlePasteEdits = useCallback(async () => {
     const raw = await readClipboardRecipe()
     const next = raw ? applyRecipe(useDocStore.getState().present, raw) : null
@@ -712,6 +747,7 @@ export default function Editor() {
             <div aria-busy={pending}>
               <ImportScreen
                 onFile={handleFile}
+                onRecipeDrop={handleRecipeDrop}
                 onSample={handleSample}
                 error={error}
                 // The pending sentence is rendered by `ImportScreen`, next to the
@@ -745,6 +781,7 @@ export default function Editor() {
             onNewImage={() => void handleNewImage()}
             onCopyEdits={() => void handleCopyEdits()}
             onPasteEdits={() => void handlePasteEdits()}
+            onSaveRecipeFile={handleSaveRecipeFile}
             onSavePreset={handleOpenPresets}
             onInfo={() =>
               pushToast(
