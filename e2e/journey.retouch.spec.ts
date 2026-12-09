@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { test, expect } from './fixtures'
+import { annotatedSkip, test, expect } from './fixtures'
 import { waitForEstimate } from './scene'
 
 /**
@@ -248,7 +248,14 @@ test.describe('the Retouch panel writes the document', () => {
     page,
     persistedDoc,
   }) => {
-    test.skip(test.info().project.name === 'webkit', NO_BLOB_STORAGE)
+    test.skip(
+      annotatedSkip(
+        test.info().project.name === 'webkit',
+        'IndexedDB blob storage',
+        test.info().project.name,
+      ),
+      NO_BLOB_STORAGE,
+    )
     await setSlider(page, /^Smoothing/, 35)
     await page.getByRole('button', { name: /^Add heal spot$/ }).click()
     await expect

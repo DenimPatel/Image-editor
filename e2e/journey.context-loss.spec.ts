@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { readImageHeader, test, expect } from './fixtures'
+import { annotatedSkip, readImageHeader, test, expect } from './fixtures'
 import { setOutput } from './store'
 
 /**
@@ -117,7 +117,11 @@ test.describe('a real WebGL context loss', () => {
     downloadFrom,
     isWebGL2,
   }, testInfo) => {
-    test.skip(!(await isWebGL2()), 'no WebGL2 context in this browser')
+    const hasWebgl2 = await isWebGL2()
+    test.skip(
+      annotatedSkip(!hasWebgl2, 'WebGL2 context', String(hasWebgl2)),
+      'no WebGL2 context in this browser',
+    )
     await page.addInitScript(recordWebglContexts)
     // `?engine=gl` takes the capability probe out of the outcome: this test is
     // about the WebGL path, and on a machine that cannot do WebGL the honest
@@ -155,7 +159,10 @@ test.describe('a real WebGL context loss', () => {
     console.log(
       `context loss forced on renderer: ${loss.renderer} (preview canvas ${loss.width}x${loss.height})`,
     )
-    test.skip(!loss.lost, 'this browser has no WEBGL_lose_context')
+    test.skip(
+      annotatedSkip(!loss.lost, 'WEBGL_lose_context extension', 'unavailable'),
+      'this browser has no WEBGL_lose_context',
+    )
 
     // 480 px, as the export suite does: the claim is that the bytes survive a
     // context swap, not that a 24-megapixel frame re-encodes quickly.

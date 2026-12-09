@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import type { Page } from '@playwright/test'
-import { expect, test } from './fixtures'
+import { annotatedSkip, expect, test } from './fixtures'
 import { ACCENTS, ACCENT_IDS, DEFAULT_APPEARANCE } from '../src/lib/appearance'
 import { shortcutRows } from '../src/components/ui/shortcuts'
 import { licencesSummary } from '../src/lib/licenses'
@@ -219,7 +219,11 @@ test.describe('the appearance panel is operable with only a keyboard', () => {
     browserName,
   }) => {
     test.skip(
-      !FULL_TAB_NAVIGATION.test(browserName),
+      annotatedSkip(
+        !FULL_TAB_NAVIGATION.test(browserName),
+        'full keyboard Tab navigation',
+        browserName,
+      ),
       "WebKit only Tabs to form controls unless Safari's full keyboard access is on",
     )
     await goto('/')

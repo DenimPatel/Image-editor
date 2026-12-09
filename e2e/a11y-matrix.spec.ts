@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { ACCENTS } from '../src/lib/appearance'
-import { expect, test } from './fixtures'
+import { annotatedSkip, expect, test } from './fixtures'
 import { describeViolations, scanWholeSurface } from './axe'
 
 /** The engine this matrix is asserted on; see the note at the top of the file. */
@@ -201,9 +201,15 @@ async function scanEverySurface(page: Page, label: string, where: (name: string)
 }
 
 test.describe('the appearance matrix', () => {
-  test.skip(({ browserName }) => browserName !== MATRIX_ENGINE, 'see the file header')
-
-  test.beforeEach(async ({ goto, clearStorage }) => {
+  test.beforeEach(async ({ goto, clearStorage, browserName }) => {
+    test.skip(
+      annotatedSkip(
+        browserName !== MATRIX_ENGINE,
+        'appearance matrix engine (see file header)',
+        browserName,
+      ),
+      'see the file header',
+    )
     await goto('/')
     await clearStorage()
   })
@@ -267,9 +273,15 @@ test.describe('the appearance matrix', () => {
 })
 
 test.describe('forced colors and increased contrast', () => {
-  test.skip(({ browserName }) => browserName !== MATRIX_ENGINE, 'see the file header')
-
-  test.beforeEach(async ({ goto, clearStorage }) => {
+  test.beforeEach(async ({ goto, clearStorage, browserName }) => {
+    test.skip(
+      annotatedSkip(
+        browserName !== MATRIX_ENGINE,
+        'appearance matrix engine (see file header)',
+        browserName,
+      ),
+      'see the file header',
+    )
     await goto('/')
     await clearStorage()
   })

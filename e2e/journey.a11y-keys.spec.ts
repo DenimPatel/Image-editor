@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures'
+import { annotatedSkip, test, expect } from './fixtures'
 
 /**
  * D8 — the shell's keyboard and landmark contract.
@@ -46,6 +46,23 @@ async function tabUntil(
  * there no matter what the app does. Those assertions are scoped to the engine
  * that tab-reaches every control; the *behaviour* claims they make (focus is
  * not trapped, focus really moves) are asserted everywhere.
+ *
+ * IMP-102 — the complete inventory of cases dark on the WebKit leg because of
+ * this gate (each records a `skip-reason` annotation naming the engine).
+ * Do not remove the guard to make a leg pass; add new gated cases here.
+ *
+ * - `journey.shell.spec.ts` — "the Hub skip link moves focus to the main
+ *   landmark" tail (reload, then real Tab to the skip link).
+ * - `journey.a11y-keys.spec.ts` — "the hub skip link is the first tab stop
+ *   and moves focus into main" (Tab tail) and "on desktop a keyboard user
+ *   can Tab out of the inspector, then on to the top bar" (escape tail).
+ * - `journey.appearance.spec.ts` — "Tab reaches every setting, arrows
+ *   choose, Escape restores focus".
+ * - `journey.phone-extremes.spec.ts` — "the skip link is the first tab stop,
+ *   and it fits at xlarge".
+ *
+ * The `mobile` project (Pixel 7, Chromium) is not dark: its `browserName`
+ * matches. Only the WebKit project's Safari descriptor is.
  */
 const FULL_TAB_NAVIGATION = /^chromium$|Desktop Chrome/
 
@@ -70,7 +87,11 @@ test.describe('D8-F14: landmarks and a way past the chrome', () => {
     expect((await skip.boundingBox())!.x).toBeLessThan(-1000)
 
     test.skip(
-      !FULL_TAB_NAVIGATION.test(browserName),
+      annotatedSkip(
+        !FULL_TAB_NAVIGATION.test(browserName),
+        'full keyboard Tab navigation',
+        browserName,
+      ),
       "WebKit only Tabs to form controls unless Safari's full keyboard access is on",
     )
     // The very first Tab on a fresh document, before anything has been focused.
@@ -267,7 +288,11 @@ test.describe('D8-F05: the inspector focus trap', () => {
     )
 
     test.skip(
-      !FULL_TAB_NAVIGATION.test(browserName),
+      annotatedSkip(
+        !FULL_TAB_NAVIGATION.test(browserName),
+        'full keyboard Tab navigation',
+        browserName,
+      ),
       "WebKit only Tabs to form controls unless Safari's full keyboard access is on",
     )
     const escaped = await tabUntil(page, (active) => !active.inSheet)

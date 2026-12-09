@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures'
+import { annotatedSkip, test, expect } from './fixtures'
 
 /**
  * The first-run orientation, the privacy disclosure, and the two cards on the
@@ -270,7 +270,14 @@ test.describe('the resume card is a decision, not a prompt', () => {
     openTool,
     persistedDoc,
   }) => {
-    test.skip(test.info().project.name === 'webkit', 'WebKit aborts the IndexedDB blob write')
+    test.skip(
+      annotatedSkip(
+        test.info().project.name === 'webkit',
+        'IndexedDB blob storage',
+        test.info().project.name,
+      ),
+      'WebKit aborts the IndexedDB blob write',
+    )
     await goto('/editor')
     await clearFirstRun(page)
     await page.reload()

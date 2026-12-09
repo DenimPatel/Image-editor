@@ -1,5 +1,5 @@
 import { MIRROR_KEY } from '../src/lib/persist/mirror'
-import { test, expect } from './fixtures'
+import { annotatedSkip, test, expect } from './fixtures'
 
 /**
  * IMP-001 / IMP-006 — "if a user selects one stock image and starts editing, how to
@@ -255,7 +255,14 @@ test.describe('starting a new image from the editor', () => {
     // that destroys nothing is the dialog that teaches people to press through
     // dialogs. The row waits for the autosave to land so the "nothing to lose"
     // claim is about a *saved* document, not one that has not written yet.
-    test.skip(test.info().project.name === 'webkit', NO_BLOB_STORAGE)
+    test.skip(
+      annotatedSkip(
+        test.info().project.name === 'webkit',
+        'IndexedDB blob storage',
+        test.info().project.name,
+      ),
+      NO_BLOB_STORAGE,
+    )
     await expect.poll(async () => (await persistedDoc()).source?.assetId).toBeTruthy()
     await makeOneEdit(page)
     await page.getByRole('button', { name: 'Undo' }).click()
@@ -282,7 +289,14 @@ test.describe('starting a new image from the editor', () => {
     // IMP-006. The mirror alone was not enough: `resolveResumableSession` only
     // adopts a mirror when the row it shadows exists, so clearing one and keeping
     // the other left a reload offering the photograph that had just been replaced.
-    test.skip(test.info().project.name === 'webkit', NO_BLOB_STORAGE)
+    test.skip(
+      annotatedSkip(
+        test.info().project.name === 'webkit',
+        'IndexedDB blob storage',
+        test.info().project.name,
+      ),
+      NO_BLOB_STORAGE,
+    )
     await expect.poll(async () => (await persistedDoc()).source?.assetId).toBeTruthy()
     await makeOneEdit(page)
     expect(await page.evaluate((key) => localStorage.getItem(key), MIRROR_KEY)).not.toBeNull()
@@ -376,7 +390,14 @@ test.describe('starting a new image from the editor', () => {
     // The other half of the same property. Clearing the old row is only half the
     // story: if the replacement never saves, the user has replaced their photo with
     // nothing at all.
-    test.skip(test.info().project.name === 'webkit', NO_BLOB_STORAGE)
+    test.skip(
+      annotatedSkip(
+        test.info().project.name === 'webkit',
+        'IndexedDB blob storage',
+        test.info().project.name,
+      ),
+      NO_BLOB_STORAGE,
+    )
     await makeOneEdit(page)
     await openMore(page)
     await page.getByRole('menuitem', { name: 'New image' }).click()

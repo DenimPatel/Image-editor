@@ -1735,7 +1735,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** Six modules in one item because each is small (55–156 lines) and each needs the same three shapes: happy path, resize/no-op path, dispose path. If the six prove to need more than one pass, split into resource (`texture`, `framebuffer`) and value (`luts`, `pass-colors`, `pixel-scale`, `quad`) — do not weaken the ACs instead.
 
 ### IMP-102 — Make an e2e run unable to look greener than it is
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** ci
 - **Type:** tooling
 - **Area / files:** `playwright.config.ts:29` (`retries: CI ? 1 : 0`); `journey.perf-budget.spec.ts`; the dark assertions at `e2e/journey.shell.spec.ts:43`, `e2e/journey.a11y-keys.spec.ts:72,269`, `e2e/journey.appearance.spec.ts:221` (all gated on `FULL_TAB_NAVIGATION`); capability skips at `e2e/journey.context-loss.spec.ts:120,158`, `e2e/shader-compile.spec.ts:54,111`, `e2e/shader-parity.spec.ts:241`; `e2e/a11y-matrix.spec.ts:7` (`MATRIX_ENGINE = 'chromium'`)

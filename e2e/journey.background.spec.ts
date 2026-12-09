@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures'
+import { annotatedSkip, test, expect } from './fixtures'
 
 /**
  * D9-F01 — background removal, without the 42 MB download.
@@ -132,7 +132,7 @@ test.describe('background panel without the matting model', () => {
     // Opt in with E2E_MATTING=1. The default is a skip rather than a pass, and
     // the reason lands in the report so nobody mistakes it for coverage.
     test.skip(
-      !process.env.E2E_MATTING,
+      annotatedSkip(!process.env.E2E_MATTING, 'matting model download opt-in', 'E2E_MATTING unset'),
       'E2E_MATTING is unset: the real matte needs the ~42 MB imgly CDN fetch',
     )
     const panel = await openTool('Background')

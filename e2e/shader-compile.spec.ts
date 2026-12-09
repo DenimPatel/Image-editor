@@ -1,5 +1,5 @@
 import * as SHADERS from '../src/gl/shaders'
-import { expect, test } from './fixtures'
+import { annotatedSkip, expect, test } from './fixtures'
 
 /**
  * D3-F17/D4-F02 — every shader in `src/gl/shaders/index.ts` compiles on the
@@ -51,7 +51,11 @@ type CompileOutcome = { name: string; ok: boolean; log: string }
 
 test.describe('the GLSL compiles, on the real driver', () => {
   test('every exported fragment and vertex shader compiles', async ({ page, goto, isWebGL2 }) => {
-    test.skip(!(await isWebGL2()), 'no WebGL2 context in this browser')
+    const hasWebgl2 = await isWebGL2()
+    test.skip(
+      annotatedSkip(!hasWebgl2, 'WebGL2 context', String(hasWebgl2)),
+      'no WebGL2 context in this browser',
+    )
     await goto('/')
     // Read from the module under test, not from a copy: a fixture that restated
     // the sources would keep passing after the sources broke.
@@ -108,7 +112,11 @@ test.describe('a background reaches the exported pixels', () => {
     loadSample,
     isWebGL2,
   }) => {
-    test.skip(!(await isWebGL2()), 'no WebGL2 context in this browser')
+    const hasWebgl2 = await isWebGL2()
+    test.skip(
+      annotatedSkip(!hasWebgl2, 'WebGL2 context', String(hasWebgl2)),
+      'no WebGL2 context in this browser',
+    )
     await goto('/editor')
     await loadSample('Sample 1')
     const original = await page.evaluate(() => {

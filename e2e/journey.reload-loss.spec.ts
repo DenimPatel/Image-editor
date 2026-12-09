@@ -1,5 +1,5 @@
 import { MIRROR_KEY } from '../src/lib/persist/mirror'
-import { test, expect } from './fixtures'
+import { annotatedSkip, test, expect } from './fixtures'
 
 /**
  * D2-F11 — an edit made just before a hard reload is not lost.
@@ -42,7 +42,14 @@ const NO_BLOB_STORAGE =
 
 test.describe('an edit made just before a hard reload', () => {
   test.beforeEach(async ({ goto, clearStorage, loadSample, settle }) => {
-    test.skip(test.info().project.name === 'webkit', NO_BLOB_STORAGE)
+    test.skip(
+      annotatedSkip(
+        test.info().project.name === 'webkit',
+        'IndexedDB blob storage',
+        test.info().project.name,
+      ),
+      NO_BLOB_STORAGE,
+    )
     await goto('/editor')
     await clearStorage()
     await loadSample('Sample 1')

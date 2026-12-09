@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures'
+import { annotatedSkip, test, expect } from './fixtures'
 import type { Page } from '@playwright/test'
 
 /**
@@ -349,7 +349,11 @@ test.describe('xlarge text at 360px, which is the worst case', () => {
     browserName,
   }) => {
     test.skip(
-      !FULL_TAB_NAVIGATION.test(browserName),
+      annotatedSkip(
+        !FULL_TAB_NAVIGATION.test(browserName),
+        'full keyboard Tab navigation',
+        browserName,
+      ),
       'WebKit does not Tab to links unless the reader turns full keyboard access on',
     )
     await goto('/editor')

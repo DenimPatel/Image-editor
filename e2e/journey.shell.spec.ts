@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { annotatedSkip, expect, test } from './fixtures'
 
 /**
  * The shell a person actually operates: landmarks, the skip link, the tool tab
@@ -40,7 +40,14 @@ test.describe('landmarks and the skip link', () => {
     const main = page.locator('main#main')
     await expect(main).toBeFocused()
 
-    test.skip(!FULL_TAB_NAVIGATION.test(browserName), 'Safari does not Tab to links by default')
+    test.skip(
+      annotatedSkip(
+        !FULL_TAB_NAVIGATION.test(browserName),
+        'full keyboard Tab navigation',
+        browserName,
+      ),
+      'Safari does not Tab to links by default',
+    )
     await page.reload()
     await expect(page.getByRole('link', { name: 'Skip to content' })).toBeVisible()
     await page.keyboard.press('Tab')
@@ -648,21 +655,26 @@ test.describe('hub cards are content, not an observer side effect (IMP-043)', ()
     // including ones still below the fold, whose observer callback has not
     // fired — is at opacity 1 with no transform offset. (A JavaScript-
     // disabled page renders nothing at all in this SPA, so the measurable
-    // form of the contract is pre-observer, not no-JS.)
-    await page.waitForTimeout(900)
+    // form of the contract is pre-observer, not no-JS.) Polled, not slept:
+    // a fixed wait races the entrance animation under load (IMP-102 run
+    // caught one at opacity 0.996).
+    const opacityOf = (name: RegExp) =>
+      page
+        .getByRole('link', { name })
+        .first()
+        .evaluate((el) => getComputedStyle(el).opacity)
     const last = page.getByRole('link', { name: /Open Full Editor/ })
     await expect(last).toBeVisible()
-    expect(await last.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+    await expect.poll(() => opacityOf(/Open Full Editor/), { timeout: 5000 }).toBe('1')
     expect(await last.evaluate((el) => getComputedStyle(el).transform)).toBe('none')
     const crop = page.getByRole('link', { name: /Crop & Straighten/ })
-    expect(await crop.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+    await expect.poll(() => opacityOf(/Crop & Straighten/), { timeout: 5000 }).toBe('1')
 
     const shot = await page.screenshot({ fullPage: true })
     await testInfo.attach('hub-desktop', { body: shot, contentType: 'image/png' })
 
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.waitForTimeout(900)
-    expect(await crop.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
+    await expect.poll(() => opacityOf(/Crop & Straighten/), { timeout: 5000 }).toBe('1')
     const mobileShot = await page.screenshot({ fullPage: true })
     await testInfo.attach('hub-mobile', { body: mobileShot, contentType: 'image/png' })
   })

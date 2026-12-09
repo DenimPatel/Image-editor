@@ -46,6 +46,8 @@ const SHEET_TITLE: Partial<Record<ToolName, string>> = {
 }
 
 type Fixtures = {
+  /** Records a `retry` annotation whenever a test runs on a retry (IMP-102). */
+  retryNote: void
   /** Land on a route under the app base and wait for the app shell to mount. */
   goto: (path?: string) => Promise<void>
   /** Load a bundled sample by its visible label, e.g. `Sample 1`. */
@@ -157,6 +159,22 @@ const STORED_DOC = `(async () => {
 })()`
 
 export const test = base.extend<Fixtures>({
+  retryNote: [
+    async ({ page: _page }, use, testInfo) => {
+      void _page
+      // A retried pass must not read as a first-time pass in the report
+      // (IMP-102): the annotation names the retry count. Titles are fixed at
+      // declaration time, so this is the visible record Playwright offers.
+      if (testInfo.retry > 0) {
+        testInfo.annotations.push({
+          type: 'retry',
+          description: `passed on retry ${testInfo.retry}`,
+        })
+      }
+      await use(undefined)
+    },
+    { auto: true },
+  ],
   clearStorage: async ({ page }, use) => {
     await use(async () => {
       // The synchronous document mirror (D2-F11) is a second copy of the last
@@ -419,6 +437,26 @@ async function readAll(download: Download): Promise<Buffer> {
 }
 
 export { expect }
+
+/**
+ * A capability skip that reports what it observed (IMP-102).
+ *
+ * `test.skip(condition, message)` alone leaves the HTML report showing only
+ * "skipped": indistinguishable from a leg that ran the capability check and
+ * passed. Wrapping the condition records a `skip-reason` annotation naming
+ * the capability and the observed value, then returns the condition for the
+ * caller to hand to `test.skip`. The skip itself is unchanged — no gate was
+ * removed to make a leg pass.
+ */
+export function annotatedSkip(condition: boolean, capability: string, observed: string): boolean {
+  if (condition) {
+    base.info().annotations.push({
+      type: 'skip-reason',
+      description: `${capability} — observed: ${observed}`,
+    })
+  }
+  return condition
+}
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

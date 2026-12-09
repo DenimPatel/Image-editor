@@ -1,4 +1,4 @@
-import { test, expect, readImageHeader } from './fixtures'
+import { annotatedSkip, test, expect, readImageHeader } from './fixtures'
 
 /** The bundled sample the import journey uses, from `src/lib/accept.ts`. */
 const SAMPLE_FILE = 'pexels-cesar-o-neill-26650613-34630144.jpg'
@@ -152,7 +152,14 @@ test.describe('import → adjust → undo → redo → export', () => {
     readDoc,
     settle,
   }) => {
-    test.skip(test.info().project.name === 'webkit', NO_BLOB_STORAGE)
+    test.skip(
+      annotatedSkip(
+        test.info().project.name === 'webkit',
+        'IndexedDB blob storage',
+        test.info().project.name,
+      ),
+      NO_BLOB_STORAGE,
+    )
 
     await loadSample('Sample 1')
     await settle()
@@ -206,7 +213,14 @@ test.describe('import → adjust → undo → redo → export', () => {
     // Both persistence tests are blocked on the same browser limitation: the
     // app's autosave stores the source *bytes* alongside the document, and that
     // Blob write is what WebKit rejects. See NO_BLOB_STORAGE.
-    test.skip(test.info().project.name === 'webkit', NO_BLOB_STORAGE)
+    test.skip(
+      annotatedSkip(
+        test.info().project.name === 'webkit',
+        'IndexedDB blob storage',
+        test.info().project.name,
+      ),
+      NO_BLOB_STORAGE,
+    )
 
     await loadSample('Sample 1')
     await settle()

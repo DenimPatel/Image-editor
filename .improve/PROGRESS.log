@@ -34,3 +34,4 @@
 2026-12-09T09:15Z | IMP-105 | DONE attempt 1 (SCHEMA_ONE_FIELDS + CARRIED_BY_VERSION completeness equations in migrate tests; stray-entry and bare-bump probes fail) | pending
 2026-12-09T09:25Z | IMP-093 | DONE attempt 1 (comlink removed pkg+lock+licence row+page; onnxruntime allowlisted with pin reason; importer gate mutation-verified; build green) | pending
 2026-12-09T09:35Z | IMP-095 | DONE attempt 1 (mirror-seeded canPaste, clipboard read only in Paste click; unit+e2e read-count proofs, mutation bites both) | pending
+2026-12-09T09:45Z | IMP-102 | DONE attempt 1 (annotatedSkip at 35 sites; retry annotation + on-first-retry trace; FULL_TAB inventory names 5 cases; hub poll drive-by) | pending

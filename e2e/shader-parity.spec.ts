@@ -1,5 +1,5 @@
 import { writeFileSync } from 'node:fs'
-import { test, expect, meanAbsDiff } from './fixtures'
+import { annotatedSkip, test, expect, meanAbsDiff } from './fixtures'
 import { diffStrip } from './diff-image'
 
 /**
@@ -238,7 +238,14 @@ test.describe('WebGL2 shader parity on a real GPU', () => {
 
     // A machine with no GPU is not a failing test, it is an absent one — but the
     // annotation above records it, so a skip can never be read as a pass.
-    test.skip(!result.ok, `no real GPU available: ${result.reason}`)
+    test.skip(
+      annotatedSkip(
+        !result.ok,
+        'real GPU (non-software rasteriser)',
+        result.reason || result.renderer || 'unknown',
+      ),
+      `no real GPU available: ${result.reason}`,
+    )
 
     const gpu = Buffer.from(result.gpu)
     const reference = Buffer.from(result.cpu)
