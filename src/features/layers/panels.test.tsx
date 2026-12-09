@@ -1,6 +1,6 @@
 import { act, type ReactElement } from 'react'
 import { createRoot } from 'react-dom/client'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   DrawPanel,
   FramePanel,
@@ -245,6 +245,47 @@ describe('blend control (D6-F08)', () => {
     // the name; the name is the word and only the word.
     for (const chip of chipsIn(container, 'Blend mode')) {
       expect(chip.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true')
+    }
+  })
+
+  it('drives the overflow fade from a ResizeObserver on the row, not window resize (IMP-086)', () => {
+    const callbacks: (() => void)[] = []
+    class StubObserver {
+      constructor(callback: () => void) {
+        callbacks.push(callback)
+      }
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('ResizeObserver', StubObserver)
+    try {
+      show(createTextLayer('Poster'))
+      const container = panel(<TextPanel />)
+      const group = container.querySelector('[role="group"][aria-label="Blend mode"]')
+      if (!group) throw new Error('no Blend mode group')
+      const lay = (client: number, scroll: number) => {
+        Object.defineProperty(group, 'clientWidth', { value: client, configurable: true })
+        Object.defineProperty(group, 'scrollWidth', { value: scroll, configurable: true })
+        Object.defineProperty(group, 'scrollLeft', { value: 0, configurable: true })
+        act(() => {
+          for (const fire of callbacks) fire()
+        })
+      }
+      expect(group.getAttribute('data-more')).toBe('false')
+      lay(360, 800)
+      expect(group.getAttribute('data-more')).toBe('true')
+      // A window resize alone no longer re-measures: shrinking the row's
+      // geometry without an observer notification leaves the fade as it was,
+      // and the observer's next notification is what clears it.
+      Object.defineProperty(group, 'scrollWidth', { value: 360, configurable: true })
+      act(() => {
+        window.dispatchEvent(new Event('resize'))
+      })
+      expect(group.getAttribute('data-more')).toBe('true')
+      lay(360, 360)
+      expect(group.getAttribute('data-more')).toBe('false')
+    } finally {
+      vi.unstubAllGlobals()
     }
   })
 

@@ -1,5 +1,5 @@
 import { act, useRef } from 'react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createHarness } from '../store/testHarness'
 import { measureScrollEdges, useScrollEdges, type ScrollEdges } from './useScrollEdges'
 
@@ -153,5 +153,30 @@ describe('the measurement inside a mounted scroller', () => {
     // would have re-run the measurement onto a component that is gone.
     expect(el.dataset.overflowing).toBe('true')
     expect(harness.container.querySelector('div')).toBeNull()
+  })
+})
+
+describe('the observer wiring (IMP-086)', () => {
+  it('observes the row through a ResizeObserver and disconnects it on unmount', () => {
+    const instances: { observe: ReturnType<typeof vi.fn>; disconnect: ReturnType<typeof vi.fn> }[] =
+      []
+    class StubObserver {
+      observe = vi.fn()
+      disconnect = vi.fn()
+      constructor() {
+        instances.push(this)
+      }
+    }
+    vi.stubGlobal('ResizeObserver', StubObserver)
+    try {
+      harness.unmount()
+      harness.render(<Probe />)
+      expect(instances).toHaveLength(1)
+      expect(instances[0]?.observe).toHaveBeenCalledWith(row())
+      harness.unmount()
+      expect(instances[0]?.disconnect).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

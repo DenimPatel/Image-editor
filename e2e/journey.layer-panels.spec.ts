@@ -1,5 +1,4 @@
-import { expect } from '@playwright/test'
-import { test, type ToolName } from './fixtures'
+import { expect, test, type ToolName } from './fixtures'
 
 /**
  * The layer panels read as instructions, not as a wall of identifiers.
@@ -206,5 +205,39 @@ test.describe('layer panels', () => {
     // Nothing in the list still prints an identifier as the prefix.
     await expect(list.getByRole('button', { name: /^shape / })).toHaveCount(0)
     await expect(list.getByRole('button', { name: /^sticker / })).toHaveCount(0)
+  })
+
+  test('the blend row fade follows the row width with no window resize in between', async ({
+    openTool,
+    settle,
+  }) => {
+    const text = await openTool('Text')
+    await text.getByRole('button', { name: 'Add text' }).click()
+    await settle()
+    const blend = text.getByRole('group', { name: 'Blend mode' })
+    await expect(blend).toBeVisible()
+    // Wrapped, the eight chips fit the column and there is nothing to fade to.
+    await expect(blend).toHaveAttribute('data-more', 'false')
+
+    // Change only the row's own geometry — the same thing a sheet detent, a
+    // scrollbar appearing or the inspector breakpoint does to it — with the
+    // viewport untouched, so no window resize event can be what answers. A
+    // ResizeObserver on the row is the only measurement that can follow.
+    await blend.evaluate((el) => {
+      el.style.flexWrap = 'nowrap'
+    })
+    await expect.poll(() => blend.evaluate((el) => el.getAttribute('data-more'))).toBe('true')
+    // The attribute is honest against the live geometry, not just present.
+    const geometry = await blend.evaluate((el) => ({
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+      scrollLeft: el.scrollLeft,
+    }))
+    expect(geometry.scrollWidth).toBeGreaterThan(geometry.clientWidth + 1)
+
+    await blend.evaluate((el) => {
+      el.style.flexWrap = ''
+    })
+    await expect.poll(() => blend.evaluate((el) => el.getAttribute('data-more'))).toBe('false')
   })
 })

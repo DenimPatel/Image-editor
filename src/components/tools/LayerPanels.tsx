@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { useScrollEdges } from '../../hooks/useScrollEdges'
 import { ColorField } from '../controls/ColorField'
 import { IconButton } from '../controls/IconButton'
 import { SegmentedControl } from '../controls/SegmentedControl'
@@ -175,24 +176,14 @@ function GlyphRow<T extends string>({
   onChange: (value: T) => void
 }) {
   const rowRef = useRef<HTMLDivElement>(null)
-  const [overflowing, setOverflowing] = useState(false)
   // The row scrolls sideways with no scrollbar, so it needs the same
-  // "there is more this way" fade `ChipRow` draws — a mask on the trailing edge,
-  // applied only while there is genuinely something past it. The blend row is
-  // nine chips and the panel is 360 px wide, so this is the normal case, not an
-  // edge case.
-  useEffect(() => {
-    const el = rowRef.current
-    if (!el) return
-    const measure = () => setOverflowing(el.scrollWidth > el.clientWidth + 2)
-    measure()
-    // A window listener rather than a `ResizeObserver`, for two reasons that
-    // point the same way: the one thing the panel's width depends on is the
-    // viewport, and jsdom — where these panels are unit-tested — has no
-    // observer at all, so the fade would have thrown in every render.
-    window.addEventListener('resize', measure)
-    return () => window.removeEventListener('resize', measure)
-  }, [options.length])
+  // "there is more this way" fade `ChipRow` draws — a mask on the trailing
+  // edge, applied only while there is genuinely something past it. The
+  // blend row is eight chips and the panel is 360 px wide, so this is the
+  // normal case, not an edge case. Measured by `useScrollEdges`, whose
+  // ResizeObserver watches the row itself: detent, breakpoint and scrollbar
+  // changes resize the row without ever resizing the window.
+  const { overflowing, afterEnd } = useScrollEdges(rowRef, options.length)
   const selectedIndex = Math.max(
     0,
     options.findIndex((option) => option.value === value),
@@ -206,7 +197,7 @@ function GlyphRow<T extends string>({
       className={visuals.glyphRow}
       role="group"
       aria-label={ariaLabel}
-      data-more={overflowing ? 'true' : 'false'}
+      data-more={overflowing && !afterEnd ? 'true' : 'false'}
     >
       {options.map((option, index) => {
         const selected = option.value === value

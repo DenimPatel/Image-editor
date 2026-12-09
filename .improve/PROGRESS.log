@@ -15,3 +15,4 @@
 2026-12-09T05:25Z | IMP-082 | DONE attempt 1 (exact-pin set pinned to imgly+onnxruntime-web in ui/licenses.test.ts; caret mutation fails both new tests) | pending
 2026-12-09T05:35Z | IMP-084 | DONE attempt 1 (passport.frame + render.lut diagnostics at 4 sites; both new tests bite under mutation) | pending
 2026-12-09T05:45Z | IMP-085 | DONE attempt 1 (404 stores path+query+hash; reader validates app base; shipped script executed in test, mutation bites; assets:check 0) | pending
+2026-12-09T06:05Z | IMP-086 | DONE attempt 1 (GlyphRow on useScrollEdges; unit wiring + hook disconnect spy + chromium e2e fade case; old impl fails both tests) | pending
