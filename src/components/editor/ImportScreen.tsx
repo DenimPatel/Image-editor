@@ -40,13 +40,30 @@ const SAMPLE_NOTES: Record<string, string> = {
   'pexels-lucasrvimieiro-16216147.jpg': 'Warm light and deep shade — try a film Look.',
 }
 
-/** The offline banner, and its one live region. */
-export function OfflineBanner() {
-  const [online, setOnline] = useState(() => isOnline())
-  useEffect(() => observeNetwork(setOnline), [])
+/**
+ * The offline banner, and its one live region.
+ *
+ * `aria-label` gives it a name that does not change with the message text,
+ * and the stable `id` is what the sample tiles point their
+ * `aria-describedby` at while offline — the description a screen reader
+ * announces for a tile it cannot activate is this banner's own sentence
+ * (IMP-015). `online` may be controlled by a parent that already
+ * subscribes (the import screen, which also gates its tiles on the same
+ * signal); uncontrolled callers subscribe here.
+ */
+export function OfflineBanner({ online: controlled }: { online?: boolean } = {}) {
+  const [subscribed, setSubscribed] = useState(() => isOnline())
+  useEffect(() => observeNetwork(setSubscribed), [])
+  const online = controlled ?? subscribed
   if (online) return null
   return (
-    <p role="status" aria-live="polite" className={styles.offlineBanner}>
+    <p
+      id="offline-status"
+      role="status"
+      aria-live="polite"
+      aria-label="Connection status"
+      className={styles.offlineBanner}
+    >
       {describeOffline()}
     </p>
   )
@@ -81,6 +98,11 @@ export function ImportScreen({
   resume,
 }: ImportScreenProps) {
   const [isDragging, setIsDragging] = useState(false)
+  // One connectivity subscription for the screen: the banner announces the
+  // state and the sample tiles act on it, so the two can never disagree
+  // about whether the browser is offline (IMP-015).
+  const [online, setOnline] = useState(() => isOnline())
+  useEffect(() => observeNetwork(setOnline), [])
   const inputRef = useRef<HTMLInputElement>(null)
   const cameraRef = useRef<HTMLInputElement>(null)
   // `capture` is honoured only where there is a camera to honour it with, so on
@@ -226,7 +248,7 @@ export function ImportScreen({
 
       {resume}
 
-      <OfflineBanner />
+      <OfflineBanner online={online} />
 
       <p className={styles.importHint}>Or try a sample image</p>
       <div className={styles.sampleGrid}>
@@ -238,7 +260,16 @@ export function ImportScreen({
               type="button"
               className={`${styles.sampleItem} ${copy.sampleTile}`}
               disabled={pending}
-              onClick={() => onSample(src, label)}
+              // Offline the tile stays focusable and describable — a plain
+              // `disabled` would remove it from the tab order and flatten
+              // its name — but it must not navigate into a load that cannot
+              // succeed: the banner the description points at already said
+              // the samples need a connection.
+              aria-disabled={online ? undefined : true}
+              aria-describedby={online ? undefined : 'offline-status'}
+              onClick={() => {
+                if (online) onSample(src, label)
+              }}
             >
               <img src={src} alt={label} loading="lazy" />
               <span className={copy.sampleLabel}>{label}</span>

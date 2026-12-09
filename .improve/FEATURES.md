@@ -152,7 +152,7 @@ started*, not one of those six. Nothing below is claimed `Working`.
 - **Notes:** Low risk because it is a guard, not a remapping. `useKeyboardShortcuts` lives at `src/hooks/useKeyboardShortcuts.ts` and its sibling test `src/hooks/useKeyboardShortcuts.test.tsx` already exists, so criterion 1 extends it rather than creating a file. Worth doing before any shortcut is added, so the new one is not born leaking.
 
 ### IMP-015 — Sample tiles respect `describeOffline()`
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** bug-fix
 - **Area / files:** `src/pages/Editor.tsx:289`, `src/lib/assets/network.ts`, `src/components/ImportScreen.tsx:124`

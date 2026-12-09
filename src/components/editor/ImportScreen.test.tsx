@@ -131,6 +131,44 @@ describe('D7-F02: going offline says what still works', () => {
     expect(banner()?.textContent).toContain('The bundled sample photos will need a connection')
   })
 
+  it('disables the sample tiles offline and re-enables them when the connection returns (IMP-015)', () => {
+    setOnline(false)
+    let calls = 0
+    // Unmount first: the file-level beforeEach mount seeded its connectivity
+    // state while online, and a re-render alone would keep that state.
+    act(() => {
+      harness.unmount()
+    })
+    act(() => {
+      harness.render(
+        <ImportScreen
+          onFile={noop}
+          onSample={() => {
+            calls += 1
+          }}
+          error={null}
+        />,
+      )
+    })
+    const bannerElement = harness.container.querySelector('#offline-status')
+    expect(bannerElement?.getAttribute('aria-label')).toBe('Connection status')
+    for (const button of samples()) {
+      expect(button.getAttribute('aria-disabled')).toBe('true')
+      expect(button.getAttribute('aria-describedby')).toBe('offline-status')
+      button.click()
+    }
+    // Activating a tile offline navigates nowhere and loads nothing.
+    expect(calls).toBe(0)
+
+    connectivity(true)
+    for (const button of samples()) {
+      expect(button.getAttribute('aria-disabled')).toBeNull()
+      expect(button.getAttribute('aria-describedby')).toBeNull()
+    }
+    samples()[0]?.click()
+    expect(calls).toBe(1)
+  })
+
   it('appears and disappears as connectivity changes, and is a live region', () => {
     setOnline(true)
     act(() => {
