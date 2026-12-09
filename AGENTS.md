@@ -161,14 +161,19 @@ find src e2e scripts -name '*.test.ts*' -o -name '*.test.mjs' | wc -l
 10. **`public/` is copied verbatim by both `vite build` and `npm run dev`, and
     `npm run build` reads the working tree — so a file that exists on disk but is
     untracked passes every gate and ships as a 404.** `git status --porcelain public/`
-    must be empty before a release. As of 2026-10-03 it was not: the 24 look strips,
-    the 24 thumbnails, the 14 fonts, the licences page, the service worker, the
-    manifest and the three icons are all untracked.
-11. `public/models/` is gitignored, prettier-ignored, and exempt from the per-file byte
-    cap by a hard-coded prefix in `check-public-budget.mjs` that assumes rather than
-    checks the lock. It currently holds a 3 758 596 B `face_landmarker.task` that
-    nothing references and nothing pins. Do not add to it, and do not trust a "pinned"
-    line about it.
+    must be empty before a release. It is empty as of 2026-12-09: all 74 files under
+    `public/` are tracked (look strips, thumbnails, fonts, licences page, service
+    worker, manifest, icons), so the check is now a tripwire for the next untracked
+    file rather than a description of current damage.
+11. `public/models/` is gitignored and prettier-ignored, and the directory does not
+    currently exist. There is no prefix exemption any more: `check-public-budget.mjs`
+    exempts from the per-file byte cap only files the lock actually pins
+    (`lockPins`), and `models.lock.json` at the repo root carries `"models": []` on
+    purpose — nothing self-hosts weights, so an unpinned file dropped into
+    `public/models/` is an ordinary file held to `PUBLIC_FILE_MAX_BYTES` like any
+    other. Do not add to it without pinning it in the lock (and fetching through
+    `scripts/fetch-models.mjs`, which verifies the sha256), and do not trust a
+    "pinned" line about it that the lock does not back.
 
 ## Licence obligations are not attribution
 

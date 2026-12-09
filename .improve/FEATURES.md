@@ -1344,7 +1344,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** The lesson to preserve: a document that reports a gate's state from memory will eventually report the wrong state. The threshold values now live in `vite.config.ts`; restating them in prose is what created the second wrong number. Prefer pointing at the file.
 
 ### IMP-077 — Correct architecture invariants 10 and 11 to match the tree
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** docs
 - **Type:** docs
 - **Area / files:** `AGENTS.md:161-166` (invariant 10), `AGENTS.md:167-171` (invariant 11), `scripts/check-public-budget.mjs:71-88`, `scripts/check-public-budget.mjs:137`, `public/models.lock.json`
