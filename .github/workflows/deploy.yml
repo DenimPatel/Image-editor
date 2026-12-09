@@ -15,7 +15,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The published artefact's own gates (IMP-089): format, lint, typecheck,
+  # unit tests WITH the per-area coverage thresholds, asset generators,
+  # asset verification and the build. A separate workflow cannot `needs`
+  # ci.yml's jobs, so this job carries the coverage gate itself rather than
+  # trusting the badge on another workflow that runs on the same push.
+  # What this job does NOT run: the e2e journeys (ci.yml's `e2e` job owns
+  # those) — the badge on this workflow must not be read as covering them.
   build:
+    name: build (published artefact — format, lint, typecheck, coverage, assets, build; no e2e)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -36,7 +44,10 @@ jobs:
         run: npx prettier --check .
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      # `test:coverage`, not `npm test`: the published artefact must clear the
+      # per-area thresholds in vite.config.ts, which plain `npm test` does not
+      # evaluate (IMP-089). Same reasoning as ci.yml's single coverage run.
+      - run: npm run test:coverage
       - name: Committed assets match their generators
         run: npm run luts:gen -- --check && npm run icons:gen -- --check && npm run thumbs:gen -- --check
       - name: Declared assets resolve to real files

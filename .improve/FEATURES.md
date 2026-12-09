@@ -1548,7 +1548,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** Do **not** resolve this by relaxing `e2e/shader-parity.spec.ts:241` to accept a software rasteriser, and do not "fix" it by marking the skip as a pass. `AGENTS.md:93-94` says a skip must never read as a pass; that line is a decision record, not a default.
 
 ### IMP-089 — Make both workflows' gates match what they claim: fix the asset-guard step and the deploy pipeline
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** ci
 - **Type:** tooling
 - **Area / files:** `.github/workflows/ci.yml:64-71` (asset-guard step); `.github/workflows/deploy.yml:29-49`

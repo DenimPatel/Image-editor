@@ -72,15 +72,33 @@ jobs:
       - name: The asset guard is real
         # D7-F08: REQUIRE_ASSETS used to name a guard that no script read and no
         # workflow set. This asserts the negation — delete one shipped asset and
-        # the build must fail — so the guard cannot rot back into a no-op.
+        # the build must fail *because the guard fired* — so the guard cannot
+        # rot back into a no-op (IMP-089).
+        #
+        # The build's output goes to a log and the step greps it for the
+        # guard's own message (`look "kodak-portra" ... does not exist` from
+        # verify-assets.mjs). A build failure without that message — a
+        # fetch-models CDN flake, a tsc error from the same commit — fails
+        # here loudly with the log tail instead of passing as proof. The
+        # only green outcome is: build failed AND the guard named the file.
         run: |
           mv public/luts/kodak-portra.png /tmp/kodak-portra.png
-          if REQUIRE_ASSETS=1 npm run build; then
+          set +e
+          REQUIRE_ASSETS=1 npm run build > /tmp/asset-guard-build.log 2>&1
+          build_status=$?
+          set -e
+          mv /tmp/kodak-portra.png public/luts/kodak-portra.png
+          if [ "$build_status" -eq 0 ]; then
             echo "::error::build succeeded with a declared look missing — the asset guard is a no-op"
-            mv /tmp/kodak-portra.png public/luts/kodak-portra.png
+            tail -n 30 /tmp/asset-guard-build.log
             exit 1
           fi
-          mv /tmp/kodak-portra.png public/luts/kodak-portra.png
+          if ! grep -q 'kodak-portra' /tmp/asset-guard-build.log; then
+            echo "::error::build failed without the asset guard's kodak-portra message — the failure came from elsewhere (likely scripts/fetch-models.mjs downloading fonts over the network, or a compile error in this commit), so this step proves nothing. Log tail:"
+            tail -n 30 /tmp/asset-guard-build.log
+            exit 1
+          fi
+          echo "asset guard fired on the missing kodak-portra look (build exit $build_status)"
       - name: The public budget is real
         # A gate nobody has watched fail is decoration. One 4 MB file is the
         # smallest thing that trips the per-file cap, and the smallest thing
