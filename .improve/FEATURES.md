@@ -135,7 +135,7 @@ started*, not one of those six. Nothing below is claimed `Working`.
 - **Notes:** Cheapest regression gate in the tier. Do it first.
 
 ### IMP-013 — Unmount the global tool shortcuts when no image is loaded
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** bug-fix
 - **Area / files:** `src/pages/Editor.tsx:462-466`, `src/hooks/useKeyboardShortcuts.ts`

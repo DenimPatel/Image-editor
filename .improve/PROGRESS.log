@@ -24,3 +24,4 @@
 2026-12-09T07:40Z | IMP-096 | DONE attempt 1 (persist.mirror/persist.retention/persist.session recording at all storage catches; parse catches deliberately bare; sentinel-absence test) | pending
 2026-12-09T07:55Z | IMP-107 | DONE attempt 1 (Chip.tsx deleted, registry entry removed, components thresholds raised branches 77/statements 82 per measured-minus-three; coverage exit 0) | pending
 2026-12-09T08:05Z | IMP-004 | DONE attempt 1 (openExportPanel unconditional; 15-case table + done e2e; guard mutation fails both) | pending
+2026-12-09T08:20Z | IMP-013 | DONE attempt 1 (enabled gate unmounts shortcut listeners with no photo; 16-key tables unit+e2e; per-key e2e assertion after final-only version passed under mutation) | pending

@@ -315,8 +315,8 @@ describe('subscription stability', () => {
   })
 })
 
-function Host({ handlers }: { handlers: ShortcutHandlers }) {
-  useKeyboardShortcuts(handlers)
+function Host({ handlers, enabled = true }: { handlers: ShortcutHandlers; enabled?: boolean }) {
+  useKeyboardShortcuts(handlers, enabled)
   return <div>host</div>
 }
 
@@ -330,3 +330,67 @@ function ResigningHost({ tick = 0 }: { tick?: number }) {
   })
   return <div data-testid="tick">{tick + count}</div>
 }
+
+describe('with no image loaded the shortcuts are not mounted (IMP-013)', () => {
+  const REGISTERED: Array<[string, KeyboardEventInit]> = [
+    ['c', {}],
+    ['a', {}],
+    ['t', {}],
+    ['b', {}],
+    ['e', {}],
+    ['[', {}],
+    [']', {}],
+    ['f', {}],
+    ['0', {}],
+    ['1', {}],
+    ['\\', {}],
+    ['?', {}],
+    ['Enter', {}],
+    ['Escape', {}],
+    ['z', { metaKey: true }],
+    ['s', { metaKey: true }],
+  ]
+
+  it('no registered shortcut mutates the document or the UI when disabled', () => {
+    const handlers = spyHandlers()
+    harness.render(<Host handlers={handlers} enabled={false} />)
+    const before = JSON.stringify(useDocStore.getState().present)
+    for (const [key, init] of REGISTERED) {
+      press(key, init)
+      release(key)
+    }
+    expect(JSON.stringify(useDocStore.getState().present)).toBe(before)
+    expect(useDocStore.getState().past).toHaveLength(0)
+    expect(useUiStore.getState().activeTool).toBeNull()
+    expect(useUiStore.getState().showHelp).toBe(false)
+    expect(useUiStore.getState().compareHeld).toBe(false)
+    expect(handlers.onExport).not.toHaveBeenCalled()
+    expect(handlers.onCommit).not.toHaveBeenCalled()
+    expect(handlers.onCancel).not.toHaveBeenCalled()
+  })
+
+  it('the same keys act when enabled — the guard is the mount, not the mapping', () => {
+    setAdjust('exposure', 1)
+    const handlers = spyHandlers()
+    harness.render(<Host handlers={handlers} enabled />)
+
+    press('e')
+    expect(useUiStore.getState().activeTool).toBe('export')
+
+    const beforeRotate = JSON.stringify(useDocStore.getState().present)
+    press('[')
+    expect(JSON.stringify(useDocStore.getState().present)).not.toBe(beforeRotate)
+
+    press('?')
+    expect(useUiStore.getState().showHelp).toBe(true)
+
+    press('z', { metaKey: true })
+    // History holds the adjust edit and the rotate; the first undo removes
+    // the rotate, the second the exposure edit.
+    expect(useDocStore.getState().past).toHaveLength(1)
+    expect(useDocStore.getState().present.adjust.exposure).toBe(1)
+    press('z', { metaKey: true })
+    expect(useDocStore.getState().past).toHaveLength(0)
+    expect(useDocStore.getState().present.adjust.exposure).toBe(0)
+  })
+})

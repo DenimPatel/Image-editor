@@ -668,11 +668,16 @@ export default function Editor() {
     [pushToast],
   )
 
-  useKeyboardShortcuts({
-    onExport: () => useUiStore.getState().setActiveTool('export'),
-    onCommit: () => useUiStore.getState().setActiveTool(null),
-    onCancel: () => useUiStore.getState().setActiveTool(null),
-  })
+  useKeyboardShortcuts(
+    {
+      onExport: () => useUiStore.getState().setActiveTool('export'),
+      onCommit: () => useUiStore.getState().setActiveTool(null),
+      onCancel: () => useUiStore.getState().setActiveTool(null),
+    },
+    // No photograph, no shortcuts: on the import screen the tool keys were
+    // live against a document nobody could see (IMP-013).
+    entry.action === 'open' && source !== null,
+  )
 
   const openExport = useCallback(() => openExportPanel(), [])
 

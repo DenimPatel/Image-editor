@@ -104,14 +104,22 @@ function activatesItselfOnEnter(target: EventTarget | null): boolean {
  * shortcuts; the listeners are registered once for the lifetime of the hook so
  * a re-render cannot detach and reattach them, and every held-key state is
  * released on blur or a hidden tab.
+ *
+ * `enabled: false` registers nothing at all. The editor mounts this hook for
+ * the whole route, including the import screen, and tool keys pressed there
+ * used to mutate tool state the user could not see — a shortcut firing with
+ * nothing on screen is indistinguishable from a broken one. Unmounting the
+ * listeners is the whole guard: there is no second, in-handler condition to
+ * drift out of sync with the visible state.
  */
-export function useKeyboardShortcuts(handlers: ShortcutHandlers = {}): void {
+export function useKeyboardShortcuts(handlers: ShortcutHandlers = {}, enabled = true): void {
   const handlersRef = useRef(handlers)
   useEffect(() => {
     handlersRef.current = handlers
   })
 
   useEffect(() => {
+    if (!enabled) return
     const releaseCompare = () => {
       useUiStore.getState().setCompareHeld(false)
     }
@@ -198,5 +206,5 @@ export function useKeyboardShortcuts(handlers: ShortcutHandlers = {}): void {
       window.removeEventListener('blur', releaseCompare)
       document.removeEventListener('visibilitychange', onVisibilityChange)
     }
-  }, [])
+  }, [enabled])
 }
