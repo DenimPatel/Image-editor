@@ -282,3 +282,48 @@ jobs:
           path: test-results/perf
       - name: Runtime performance budget
         run: npm run perf:check
+
+  # IMP-087 — the real-matte journey, advisory only. The one case that clicks
+  # "Remove background" against the actual model is gated on E2E_MATTING=1
+  # because it downloads ~42 MB from the imgly CDN; the three project legs
+  # above set it to '0'. This leg runs it on chromium with the download
+  # enabled so the feature NOTICE and the licences page describe has run
+  # somewhere automated. It is deliberately NOT a gate: `continue-on-error`
+  # keeps a CDN flake or a slow download from blocking or reddening the
+  # required checks, and the job name says so in the checks list.
+  matting:
+    name: e2e matting (advisory — downloads the model, never gates)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Cache chromium
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-chromium-${{ hashFiles('package-lock.json') }}
+      - name: Install chromium
+        run: npx playwright install --with-deps chromium
+      - name: Background removal with the real model (advisory)
+        env:
+          E2E_MATTING: '1'
+          DEBUG: pw:webserver
+        run: npx playwright test e2e/journey.background.spec.ts --project=chromium
+      - name: Matting report and trace
+        # Uploaded on success and failure alike (IMP-087 criterion 2): an
+        # advisory leg whose evidence vanishes is a bare green/red X.
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-matting
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+          if-no-files-found: ignore

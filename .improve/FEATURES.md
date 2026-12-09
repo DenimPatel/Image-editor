@@ -1514,7 +1514,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** The e2e case matters more than the unit test here: `AGENTS.md:104-108` says jsdom computes no layout, so a unit test can only prove the observer was attached, not that the fade is correct. Keep both. Note `journey.layer-panels.spec.ts:1` imports `expect` from `@playwright/test` rather than `./fixtures` — fix that line while editing the file.
 
 ### IMP-087 — Add a non-blocking CI leg that runs background removal with E2E_MATTING=1
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** ci
 - **Type:** tooling
 - **Area / files:** `e2e/journey.background.spec.ts:134-137`; `.github/workflows/ci.yml:160`; unit coverage gap in `src/features/ml/matting.test.ts`
