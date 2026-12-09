@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { isRouteErrorResponse, useNavigate, useRouteError } from 'react-router-dom'
 import { ConfirmDialog } from './ConfirmDialog'
 import { ErrorFallback } from './ErrorBoundary'
@@ -32,6 +32,10 @@ export function RouteError() {
   const error = useRouteError()
   const navigate = useNavigate()
   const info = describe(error)
+  // Set only when a confirmed start-over delete did not land. The screen
+  // then stays put — navigating into `/editor` on a photo that was never
+  // deleted would re-offer the very document this button promised to drop.
+  const [deleteFailed, setDeleteFailed] = useState(false)
 
   const startOver = useCallback(async () => {
     // The persisted session is the one piece of state that survives a reload,
@@ -54,7 +58,11 @@ export function RouteError() {
     // handler meant to be getting you out, and `countEdits(undefined)` — the honest
     // answer for "cannot read it" — is 0.
     await confirmThen(startOverRequest(0), async () => {
-      await forgetStoredDocument()
+      if (!(await forgetStoredDocument())) {
+        setDeleteFailed(true)
+        return
+      }
+      setDeleteFailed(false)
       // The store is a module singleton that outlives the route, so clearing the
       // durable copies is not enough: navigating back into `/editor` remounts the
       // page on the *same* document, the render raises for the same reason, and the
@@ -79,8 +87,16 @@ export function RouteError() {
     <>
       <ErrorFallback
         title={info.title}
-        context={info.context}
-        detail={info.detail}
+        context={
+          deleteFailed
+            ? 'Your photo and edits could not be deleted from this device, so they are still stored here.'
+            : info.context
+        }
+        detail={
+          deleteFailed
+            ? 'The delete was refused by this device’s storage. Press start over to try again.'
+            : info.detail
+        }
         onStartOver={() => void startOver()}
         // The label names the two things `forgetStoredDocument` takes, in the words
         // the resume card uses for the same gesture ("photo and the edits

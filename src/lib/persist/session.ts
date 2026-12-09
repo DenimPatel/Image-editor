@@ -1,6 +1,7 @@
 import { openDB, type IDBPDatabase } from 'idb'
 import { activeAssetIds } from '../../model/selectors'
 import type { AssetId, Doc } from '../../model/types'
+import { recordDiagnostic } from '../diagnostics'
 import {
   readRetention,
   shouldWarn,
@@ -289,8 +290,8 @@ export async function loadSession(options: LoadOptions = {}): Promise<LoadedSess
  * reach. `clearSession` was two: it took the row *and* every asset row, so the
  * asset rows a pending save had not replaced yet went with it.
  */
-export async function forgetSession(): Promise<void> {
-  await clearSession()
+export async function forgetSession(): Promise<boolean> {
+  return clearSession()
 }
 
 /**
@@ -300,15 +301,28 @@ export async function forgetSession(): Promise<void> {
  *
  * Reached from the resume card's "Discard" and from the error screen's "start
  * over", both of which show the user what is being thrown away first.
+ *
+ * Resolves `false` when the delete did not complete — the boolean is the
+ * difference between "your photo was deleted" and a promise the storage
+ * never kept, so callers that tell the user anything must branch on it.
+ * The failure is also recorded: a refused delete with no trace reads
+ * exactly like a successful one in every report this app can produce.
  */
-export async function clearSession(): Promise<void> {
+export async function clearSession(): Promise<boolean> {
   try {
     const database = await db()
     await database.delete('sessions', SESSION_ID)
     const keys = await database.getAllKeys('assets')
     await Promise.all(keys.map((key) => database.delete('assets', key)))
-  } catch {
-    // ignore
+    return true
+  } catch (error) {
+    recordDiagnostic({
+      level: 'warn',
+      tag: 'persist.session',
+      message: 'Could not delete the stored session; the photo and edits remain on this device.',
+      error,
+    })
+    return false
   }
 }
 

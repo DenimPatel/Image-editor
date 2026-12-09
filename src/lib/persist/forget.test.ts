@@ -4,7 +4,7 @@ import type { Doc } from '../../model/types'
 import { installFakeIndexedDb, type FakeIndexedDb } from './fakeIndexedDb'
 import { forgetStoredDocument } from './forget'
 import { MIRROR_KEY, readMirror, writeMirror } from './mirror'
-import { loadSession, saveSession } from './session'
+import { clearSession, loadSession, saveSession } from './session'
 
 /**
  * One operation, two copies.
@@ -50,11 +50,19 @@ async function storedSession(): Promise<Doc> {
 // One database for the file, as `dataLoss.test.ts` does: `clearSession` deletes
 // every row in `sessions` *and* every row in `assets`, so each case starts from the
 // same full origin rather than from whatever the previous one left behind.
-installFakeIndexedDb()
+//
+// The factory installed here is the one `session.ts` actually opened: its
+// module-level `dbPromise` is cached for the file's life, so reinstalling a
+// factory in `beforeEach` would swap the global but not the database the code
+// under test writes to — failure arming and `fake.keys` would silently read a
+// factory nothing uses. `beforeEach` therefore resets by clearing rows
+// through the real `clearSession`, never by reinstalling.
+const firstFake = installFakeIndexedDb()
 
 beforeEach(async () => {
   localStorage.clear()
-  fake = installFakeIndexedDb()
+  fake = firstFake
+  await clearSession()
   await storedSession()
   writeMirror(docFor('asset_mirrored'))
 })
@@ -84,7 +92,7 @@ describe('forgetStoredDocument', () => {
     // Pressing it twice must not be a second failure: "New image" on an empty editor
     // asks no question and still clears.
     await forgetStoredDocument()
-    await expect(forgetStoredDocument()).resolves.toBeUndefined()
+    await expect(forgetStoredDocument()).resolves.toBe(true)
     expect(readMirror()).toBeNull()
   })
 
@@ -106,7 +114,17 @@ describe('forgetStoredDocument', () => {
           },
         },
       }),
-    ).resolves.toBeUndefined()
+    ).resolves.toBe(true)
+  })
+
+  it('resolves false when the session delete is refused, so callers cannot promise a deletion', async () => {
+    // The mirror still goes first and synchronously; the row surviving is
+    // exactly the half that would be re-offered on reload, which is why the
+    // boolean exists: Discard and start-over must branch on it.
+    fake.failNextWrite('sessions', 'QuotaExceededError')
+    await expect(forgetStoredDocument()).resolves.toBe(false)
+    expect(await loadSession()).not.toBeNull()
+    expect(readMirror()).toBeNull()
   })
 
   it('leaves a document the user never stored alone — there is nothing to forget', async () => {

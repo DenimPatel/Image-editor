@@ -101,6 +101,44 @@ describe('D8-F06: the route table', () => {
     expect(labels).toContain('Back to the home page')
   })
 
+  it('a start-over whose delete is refused stays on the crash screen and says so (IMP-091)', async () => {
+    // No IndexedDB is installed in this file, so the real delete behind
+    // start-over is refused — the production failure this case exists for.
+    const router = createMemoryRouter(
+      [{ path: '/', element: <Boom />, errorElement: routes[0].errorElement }],
+      { initialEntries: ['/'] },
+    )
+    act(() => {
+      harness.render(<RouterProvider router={router} />)
+    })
+    const startOverButton = Array.from(harness.container.querySelectorAll('button')).find(
+      (candidate) => candidate.textContent === 'Start over — deletes your photo and edits',
+    )
+    if (!startOverButton) throw new Error('no start-over button on the crash screen')
+    await act(async () => {
+      startOverButton.click()
+      await Promise.resolve()
+    })
+    const confirm = Array.from(harness.container.querySelectorAll('button')).find(
+      (candidate) => candidate.textContent === 'Start over',
+    )
+    if (!confirm) throw new Error('start over asked no confirmation')
+    await act(async () => {
+      confirm.click()
+      await Promise.resolve()
+      await Promise.resolve()
+    })
+    // Still on the crash screen, told the delete did not land, with the
+    // same button available to try again — not navigated into an editor
+    // still holding the photo it promised to delete.
+    expect(harness.container.querySelector('[role="alert"]')).not.toBeNull()
+    expect(harness.container.textContent).toContain('could not be deleted')
+    const labels = Array.from(harness.container.querySelectorAll('button')).map(
+      (button) => button.textContent,
+    )
+    expect(labels).toContain('Start over — deletes your photo and edits')
+  })
+
   it('a 404 from a loader is reported as a 404 rather than a crash', async () => {
     const router = createMemoryRouter(
       [

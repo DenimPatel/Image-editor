@@ -93,6 +93,9 @@ export class FakeIDBObjectStore {
 
   delete(key: IDBValidKey): FakeIDBRequest {
     return this.request(() => {
+      // A delete is a write and fails like one: arming a failure and then
+      // deleting must refuse, or no suite can exercise a refused delete.
+      this.db.failNextWrite(this.name)
       const buffer = this.transaction.stage(this.name)
       buffer.rows.delete(String(key))
       buffer.keys.delete(String(key))
@@ -102,6 +105,7 @@ export class FakeIDBObjectStore {
 
   clear(): FakeIDBRequest {
     return this.request(() => {
+      this.db.failNextWrite(this.name)
       const buffer = this.transaction.stage(this.name)
       buffer.rows.clear()
       buffer.keys.clear()

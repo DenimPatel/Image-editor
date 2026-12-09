@@ -385,7 +385,12 @@ function notify(): void {
  * they were pointing at was never a flag at all.
  */
 function warnUnknown(unknown: readonly string[]): void {
-  if (unknown.length === 0 || !import.meta.env.DEV) return
+  // Optional-chained through a cast, as in `perf.ts`: this module is now
+  // reachable from the node tsconfig's program (persist -> diagnostics ->
+  // flags, via the e2e imports of the store), where `vite/client` types are
+  // absent and `import.meta.env` is genuinely undefined under Node.
+  const dev = (import.meta as unknown as { env?: { DEV?: boolean } }).env?.DEV === true
+  if (unknown.length === 0 || !dev) return
   console.warn(
     `[flags] ignoring unknown flag id(s): ${unknown.join(', ')}. Declared: ${FLAG_IDS.join(', ')}.`,
   )

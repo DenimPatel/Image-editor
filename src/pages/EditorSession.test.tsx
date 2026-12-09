@@ -303,6 +303,26 @@ describe('the session the editor offers', () => {
     expect(harness.container.textContent).toContain('Edit an image')
   })
 
+  it('keeps the resume card and says why when the discard delete is refused (IMP-091)', async () => {
+    await storeSession()
+    await renderAt('/editor')
+    await waitFor(() => resumeCard() !== null)
+    // Arm the refusal after the session is stored, so the delete — not the
+    // save — is the write that fails.
+    fake.failNextWrite('sessions', 'QuotaExceededError')
+
+    await act(async () => {
+      button('Discard').click()
+    })
+    await confirmDestructiveAction('Discard session')
+    await waitFor(() => useUiStore.getState().toasts.length > 0)
+    // Not promised deleted: the card the user pressed Discard on is still
+    // there to press again, and the toast says why.
+    expect(resumeCard()).not.toBeNull()
+    const toast = useUiStore.getState().toasts.find((entry) => entry.tone === 'error')
+    expect(toast?.message).toContain('could not be deleted')
+  })
+
   it('prefers the mirror when it is newer and names the same image', async () => {
     // The mirror exists for the hard reload that lands inside the save's debounce
     // window: the IndexedDB write never committed, the synchronous one did. The

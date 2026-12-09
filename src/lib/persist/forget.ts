@@ -27,18 +27,20 @@ import { clearSession } from './session'
 /**
  * Delete the stored document: the session row, its bytes, and the mirror.
  *
- * Never throws, because neither half is allowed to: `clearSession` swallows its
- * own failures and `clearMirror` swallows a storage that refuses to remove, and a
- * caller on a UI thread cannot act on a rejection anyway. The consequence is that
- * a refused delete is invisible — `clearSession` reporting whether it managed is a
- * separate change to its signature, and inventing a boolean here would be a lie
- * about a call this module does not make.
+ * Never throws, because neither half is allowed to: `clearSession` reports a
+ * refused delete instead of raising, and `clearMirror` swallows a storage
+ * that refuses to remove. What changed is that the refusal is no longer
+ * invisible: this resolves `false` when the session delete did not land, and
+ * callers that promise the user a deletion (the resume card's Discard, the
+ * error screen's start over) must not navigate or clear their UI on a
+ * `false` — the photo is still on the device and a reload would offer it
+ * again, which is exactly the promise those buttons exist to keep.
  *
  * `await` is still part of the contract: the row delete is the part that has to be
  * observed before a caller can promise that a reload will not bring the document
  * back.
  */
-export async function forgetStoredDocument(options: MirrorOptions = {}): Promise<void> {
+export async function forgetStoredDocument(options: MirrorOptions = {}): Promise<boolean> {
   clearMirror(options)
-  await clearSession()
+  return clearSession()
 }

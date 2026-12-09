@@ -348,9 +348,26 @@ describe('saveSession / loadSession', () => {
 
   it('clearSession drops the session and every asset row', async () => {
     await session.saveSession(docWithSource('asset_a'), bytes('asset_a', 'x'), null)
-    await session.clearSession()
+    await expect(session.clearSession()).resolves.toBe(true)
     expect(await session.loadSession()).toBeNull()
     expect(fake.keys('assets')).toEqual([])
+  })
+
+  it('clearSession resolves false and records why when the delete is refused', async () => {
+    await session.saveSession(docWithSource('asset_a'), bytes('asset_a', 'x'), null)
+    // `loadModules` reset the module registry, so the diagnostics instance
+    // `session` records into is the fresh one — import it the same way.
+    const { clearDiagnostics, diagnosticEntries } = await import('../diagnostics')
+    clearDiagnostics()
+    fake.failNextWrite('sessions', 'QuotaExceededError')
+    await expect(session.clearSession()).resolves.toBe(false)
+    const entries = diagnosticEntries().filter((entry) => entry.tag === 'persist.session')
+    expect(entries).toHaveLength(1)
+    expect(entries[0]?.level).toBe('warn')
+    expect(entries[0]?.error).toBeDefined()
+    // The row is still there — which is the whole point of the boolean: a
+    // caller promising "deleted" on this outcome would be lying.
+    expect(await session.loadSession()).not.toBeNull()
   })
 })
 

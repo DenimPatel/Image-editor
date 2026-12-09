@@ -379,10 +379,20 @@ export default function Editor() {
     // only control in the app that deletes a stored document, so it asks — there
     // is no undo stack behind this page to fall back on.
     const edits = countEdits(resume?.doc)
-    await confirmThen(discardSessionRequest(edits), () => {
-      void forgetStoredDocument().then(() => {
+    await confirmThen(discardSessionRequest(edits), async () => {
+      // Only a landed delete may clear the card: on a refused delete the
+      // photo is still stored, so the offer stays on screen (pressable
+      // again) and the toast says why it is still there.
+      if (await forgetStoredDocument()) {
         setResume(null)
-      })
+      } else {
+        useUiStore
+          .getState()
+          .pushToast(
+            'That photo could not be deleted from this device, so it is still here. Try Discard again.',
+            'error',
+          )
+      }
     })
   }, [resume])
 
@@ -477,7 +487,14 @@ export default function Editor() {
     // the very gesture that replaced it. Nothing schedules a write for the empty
     // document that replaced it, so there is no second race to close.
     await autosaveRef.current?.idle()
-    await forgetStoredDocument()
+    if (!(await forgetStoredDocument())) {
+      useUiStore
+        .getState()
+        .pushToast(
+          'Your previous photo could not be deleted from this device. It may be offered again on reload.',
+          'error',
+        )
+    }
   }, [])
 
   /**
