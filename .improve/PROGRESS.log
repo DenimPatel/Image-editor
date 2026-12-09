@@ -10,3 +10,4 @@
 2026-10-04T10:53Z | HEADLINE | PASS attempt 3 (irreversible asks / undoable acts; data-loss fix verified; 7/7 closed) | 79d8f2a
 2026-12-09T04:50Z | SETUP-2 | branch improve/auto-20261209 from main@66ed2f4, pre-push guard, baseline 3187 tests/160 files, 695 e2e/43, coverage GREEN | -
 2026-12-09T04:55Z | IMP-073 | DONE attempt 1 (render.backend diagnostic on WebGL2 construction failure + test; mutation bites) | pending
+2026-12-09T05:05Z | IMP-079 | DONE attempt 1 (abort.test.ts, 6 raceAbort cases incl. listener removal; mutation removing removeEventListener fails listener test) | pending

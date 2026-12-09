@@ -1378,7 +1378,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** The 5.79 MB figure is the worst of the four because it is a **user-facing resource claim** in the README, where a reader deciding whether to self-host uses it to size a download. Re-measure before writing; do not scale the old number.
 
 ### IMP-079 — Add the missing unit test for src/lib/metadata/abort.ts
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** test
 - **Type:** test
 - **Area / files:** `src/lib/metadata/abort.ts:21-37`; consumer `src/components/tools/ExportSheet.tsx:248-255`
