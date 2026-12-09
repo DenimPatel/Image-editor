@@ -352,6 +352,11 @@ export function loadUnknownDocument(doc: unknown): boolean {
   return useDocStore.getState().loadUnknown(doc)
 }
 
+/** "Reset all edits": back to the default document as its own undo step. */
+export function resetDocument(): void {
+  useDocStore.getState().reset()
+}
+
 /** Land a fully-computed next document (paste / preset apply) as one edit. */
 export function applyComputedDocument(next: Doc): void {
   useDocStore.getState().update(() => next, { key: 'paste' })

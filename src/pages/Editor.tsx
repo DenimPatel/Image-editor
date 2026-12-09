@@ -63,7 +63,12 @@ import { assetStore } from '../model/assetsSingleton'
 import { croppedSize } from '../model/selectors'
 import { renderExportCanvas } from '../render/exportCanvas'
 import { liveAssetIds, useDocStore } from '../store/docStore'
-import { applyComputedDocument, loadUnknownDocument, replaceDocument } from '../store/actions'
+import {
+  applyComputedDocument,
+  loadUnknownDocument,
+  replaceDocument,
+  resetDocument,
+} from '../store/actions'
 import { TOOL_IDS, useUiStore } from '../store/uiStore'
 import styles from '../components/editor/editor.module.css'
 
@@ -548,7 +553,7 @@ export default function Editor() {
    * one of them.
    */
   const handleReset = useCallback(() => {
-    useDocStore.getState().reset()
+    resetDocument()
   }, [])
 
   useEffect(() => {

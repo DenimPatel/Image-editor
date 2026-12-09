@@ -408,7 +408,7 @@ describe('invariant 6 is mechanical: no component writes the doc outside actions
   const ALLOWLIST: string[] = []
 
   const MUTATING =
-    /\buseDocStore\.getState\(\)\.(update|load|loadUnknown|beginInteraction|endInteraction|undo|redo)\s*\(/
+    /\buseDocStore\.getState\(\)\.(update|load|loadUnknown|beginInteraction|endInteraction|undo|redo|reset)\s*\(/
   const SET_STATE = /\buseDocStore\.setState\s*\(/
   // A bare `const store = useDocStore.getState()` alias (no member access):
   // reads go through `.present`/`getDoc()` in the open, and an alias whose

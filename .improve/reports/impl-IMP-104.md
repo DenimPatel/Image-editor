@@ -34,3 +34,12 @@ Verification:
   same accommodation as the Editor case in IMP-097).
 - Typecheck + lint clean. History/coalescing suites (`src/store/`)
   pass unchanged — the drag brackets moved verbatim.
+
+## Follow-up fix (batch-3 verification)
+
+Independent verification found one missed mutator:
+`Editor.tsx` still called `useDocStore.getState().reset()` directly, and
+the guard regex omitted `reset`. Fixed by adding `resetDocument()` to
+actions, rewiring `handleReset`, and adding `reset` to the guard's
+`MUTATING` alternation. Post-fix scan for all mutating methods returns
+nothing in components/pages; ToolSurface + Editor suites green.
