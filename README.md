@@ -108,13 +108,15 @@ Then open the printed local URL and add `#/` … or just visit `/editor`.
 
 The look strips (`public/luts/`), the look thumbnails (`public/look-thumbs/`), the app icons and
 the 14 woff2 font subsets (`public/fonts/`) are **meant to be committed**, so a fresh clone renders
-and typesets correctly with no download step — 5.79 MB in total, under a byte budget that fails the
-build if it grows. They are generated rather than hand-edited, and the build refuses to ship a
+and typesets correctly with no download step — 851,630 bytes in total (measured 2026-12-09:
+311,270 B of look strips, 218,005 B of thumbnails, 290,135 B of fonts, 32,220 B of icons), under a
+byte budget that fails the build if it grows. They are generated rather than hand-edited, and the build refuses to ship a
 tree where a catalogue entry has drifted from its file:
 
-> **As the tree stands they are untracked.** `git status --porcelain public/` lists all of them.
-> `npm run build` reads the working tree and passes either way, so the build cannot tell you this
-> is wrong; only `git status` can. See “Known release blockers”.
+> **As the tree stands they are tracked** (verified 2026-12-09: `git status --porcelain public/`
+> is empty, 74 files). The failure mode this guards against is an untracked file that exists only
+> on disk: `npm run build` reads the working tree and passes either way, so only `git status` can
+> tell you. See “Known release blockers,” item 2.
 
 ```bash
 npm run assets:check              # verify what is on disk, and regenerate-check every generator
@@ -214,8 +216,8 @@ file.
 
 `npx prettier --check .` is the CI gate, and it is **repo-wide in both workflows** — a scoped list
 of paths is a gate that reads as a pass, because a file added outside the list is never checked.
-`.prettierignore` keeps `dist/`, `coverage/`, `test-results/`, `playwright-report/`, `.kilo/` and
-`public/models/` out.
+`.prettierignore` keeps `node_modules/`, `dist/`, `coverage/`, `test-results/`, `playwright-report/`,
+`blob-report/`, `.playwright-mcp/`, `public/models/`, `.kilo/` and `.improve/` out.
 
 ## 🏗️ Architecture
 
@@ -391,24 +393,22 @@ the UI does not.
 Three things a maintainer must resolve before this is a release, none of which a test can tell
 you about:
 
-1. **`npm run test:coverage` is currently red.** `src/pages/**` measures **37.4 % branches against
-   a 38 threshold**. Every other per-area threshold passes. The fix is either tests in
-   `src/pages/` or a deliberate, recorded lowering of that one number in `vite.config.ts` — which
-   is the wrong default and should be argued for in writing if chosen.
-2. **The committed-asset tree is not committed.** `public/luts/` (24 strips),
-   `public/look-thumbs/` (24 thumbnails), `public/fonts/` (14 woff2 + the two licence texts),
-   `public/licenses.html`, `public/sw.js`, `public/manifest.webmanifest` and the three PWA icons
-   are **untracked**. `git status --porcelain public/` must be empty before release, or a fresh
-   clone ships dead Look chips, browser-fallback text layers and no licences page. `npm run
-build` passes either way, because it reads the working tree.
+1. **The coverage gate is green** (re-measured 2026-12-09): `src/pages/**` measures
+   73.6/62.4/70.3/72.9 against thresholds 60/48/47/57 in `vite.config.ts`, and
+   `npm run test:coverage` exits 0. (It was red at pages branches 37.4 in October; see
+   `docs/FEATURES.md` D9-F02.)
+2. **The committed-asset tree is committed** (verified 2026-12-09: `git status --porcelain
+public/` is empty; all 74 files under `public/` are tracked). The standing risk is the next
+   untracked file: `npm run build` reads the working tree and passes either way, so a file that
+   exists only on disk would ship as a 404 in a fresh clone with every gate green.
 3. **The AGPL decision above is unmade.**
 
 ## 📜 Known inaccuracies
 
-- `scripts/check-public-budget.mjs` prints `(pinned models) … exempt from the per-file cap;
-sha256-pinned in models.lock.json` for `public/models/face_landmarker.task`. Nothing pins it —
-  `models.lock.json`'s `models` array is empty. The claim comes from a hard-coded
-  `PUBLIC_PINNED_PREFIXES = ['models/']` that assumes rather than checks. See the roadmap above.
+- `scripts/check-public-budget.mjs` formerly printed `(pinned models) … exempt from the per-file
+cap` for a `public/models/face_landmarker.task` that nothing pinned. That prefix exemption is
+  gone: only files `models.lock.json` actually pins are exempt, the lock's `models` array is
+  empty on purpose, and `public/models/` does not currently exist. See the roadmap above.
 - `scripts/gen-luts.mjs:12` refers to `npm run luts:check` in CI. There is no such script; the
   real commands are `npm run assets:check` and `npm run luts:gen -- --check`.
 - `scripts/verify-assets.mjs` prints `Set REQUIRE_ASSETS=1 to make this a hard failure.` on a

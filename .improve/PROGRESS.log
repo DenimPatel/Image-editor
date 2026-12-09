@@ -45,3 +45,4 @@
 2026-12-09T23:15Z | IMP-074 | DONE attempt 1 (3362/176 everywhere current-state; dated history chain extended, not deleted) | pending
 2026-12-09T23:20Z | IMP-075 | DONE attempt 1 (713/47 everywhere current-state from --list tail; dated chain extended) | pending
 2026-12-09T23:30Z | IMP-076 | DONE attempt 1 (coverage gate documented green with measured pages figures; red paragraph deleted; fresh coverage exit 0) | pending
+2026-12-09T23:35Z | IMP-078 | DONE attempt 1 (851,630 B asset total measured; prettierignore list exact; migrate 877 lines; tracked-tree prose corrected) | pending

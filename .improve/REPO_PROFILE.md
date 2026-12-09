@@ -329,8 +329,8 @@ writes. No React, no DOM, no `Date.now()`.
 
 ### 7.4 A new `Doc` field needs a default **and** a migration
 
-`src/model/defaults.ts` (`createDoc`) **and** `src/model/migrate.ts` (829 lines;
-`migrateDoc` at `:680`, `DOC_SCHEMA = 3` at `src/model/types.ts:22`), plus tests in
+`src/model/defaults.ts` (`createDoc`) **and** `src/model/migrate.ts` (877 lines;
+`migrateDoc` at `:728`, `DOC_SCHEMA = 3` at `src/model/types.ts:22`), plus tests in
 `migrate.test.ts`. Bump `DocSchema` if the change is not backwards-compatible. **Enforcement is
 tests only — no checker fails if a field lacks either.** `src/model/migrate.ts:707/709` is the one
 place to watch: the deserialisation trust boundary is narrowed by a cast rather than validated.
@@ -371,7 +371,7 @@ working tree — so a file on disk but untracked passes every gate and ships as 
 | Path | Why |
 | --- | --- |
 | `src/gl/shaders/index.ts` (684 lines of GLSL strings) | No unit test is possible in jsdom; the gate is `e2e/shader-compile.spec.ts` on a real driver. A one-character GLSL edit is unverifiable locally and in CI (`shader-parity` skips on the runner). |
-| `src/model/migrate.ts` beyond **additive** changes | 829 lines of hand-written defensive remapping, and the deserialisation trust boundary at `:707/709` is narrowed by cast rather than validated. Reading stored documents from older builds is not a place to refactor. |
+| `src/model/migrate.ts` beyond **additive** changes | 877 lines of hand-written defensive remapping, and the deserialisation trust boundary is narrowed by a cast rather than validated. Reading stored documents from older builds is not a place to refactor. |
 | `public/**` binary assets | 24 look strips, 24 thumbnails, 14 woff2 fonts, icons, `sw.js`, `manifest.webmanifest`. Byte-compared by `assets:check`; there is no `.gitattributes`, so a Windows checkout rewrites them whole. |
 | `public/models/` | Gitignored, prettier-ignored, exempt from the per-file cap. `models.lock.json` carries `"models": []` **on purpose** — the app self-hosts no ML weights. Do not add to it. |
 | `package-lock.json` | Hand-editing it is the classic way to ship a broken install. `@imgly/background-removal@1.7.0` and `onnxruntime-web@1.21.0` are pinned exactly while every other runtime dep uses `^`; the pin on the AGPL dep is correct (its CDN chunks must match the wasm) and nothing tests why, so a routine dependency bump would un-pin it with no gate failing. |

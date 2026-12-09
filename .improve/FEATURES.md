@@ -1361,7 +1361,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** The `face_landmarker.task` reference is a **phantom** that reads like an inventory entry. Nothing in the tree pins or loads it, and a future maintainer could waste an afternoon looking for the download that fetches it.
 
 ### IMP-078 — Correct the four remaining stale counts in README.md and the prose around them
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** docs
 - **Type:** docs
 - **Area / files:** `README.md:111` (self-hosted asset size), `README.md:217-218` (`.prettierignore`), `AGENTS.md`/`docs/FEATURES.md` references to `src/model/migrate.ts` line count, `scripts/` file count in `README.md` and `.improve/REPO_PROFILE.md` §1
