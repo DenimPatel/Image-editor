@@ -36,6 +36,8 @@
  * storage pressure take them.
  */
 
+import { recordDiagnostic } from '../diagnostics'
+
 /** One day, in milliseconds. */
 export const RETENTION_DAY_MS = 24 * 60 * 60 * 1000
 
@@ -72,7 +74,16 @@ function defaultStore(): RetentionStorage | null {
   try {
     if (typeof localStorage === 'undefined') return null
     return localStorage
-  } catch {
+  } catch (error) {
+    // Recorded: a blocked origin makes every preference fall back to the
+    // default, which is exactly the condition a bug report needs to explain
+    // "my retention choice was forgotten".
+    recordDiagnostic({
+      level: 'warn',
+      tag: 'persist.retention',
+      message: 'This device’s storage is inaccessible, so the retention choice cannot be read.',
+      error,
+    })
     return null
   }
 }
@@ -116,7 +127,13 @@ export function readRetention(options: RetentionOptions = {}): RetentionChoice {
   let raw: string | null
   try {
     raw = storage.getItem(key)
-  } catch {
+  } catch (error) {
+    recordDiagnostic({
+      level: 'warn',
+      tag: 'persist.retention',
+      message: 'The retention choice could not be read from this device’s storage.',
+      error,
+    })
     return DEFAULT_RETENTION
   }
   if (raw === null) return DEFAULT_RETENTION
@@ -139,9 +156,16 @@ export function writeRetention(
   if (!storage) return choice
   try {
     storage.setItem(options.key ?? RETENTION_KEY, JSON.stringify({ retention: choice }))
-  } catch {
+  } catch (error) {
     // A refused write leaves the previous choice in force, which is the
     // correct failure: the user's last stated preference beats no preference.
+    // Recorded so the refusal is explainable after the fact.
+    recordDiagnostic({
+      level: 'warn',
+      tag: 'persist.retention',
+      message: 'The retention choice could not be written to this device’s storage.',
+      error,
+    })
   }
   return choice
 }
@@ -152,8 +176,15 @@ export function clearRetention(options: RetentionOptions = {}): void {
   if (!storage) return
   try {
     storage.removeItem(options.key ?? RETENTION_KEY)
-  } catch {
+  } catch (error) {
     // Nothing to do: a storage that refuses to remove reads as the default.
+    // Recorded, because a choice that cannot be forgotten is user-visible.
+    recordDiagnostic({
+      level: 'warn',
+      tag: 'persist.retention',
+      message: 'The retention choice could not be removed from this device’s storage.',
+      error,
+    })
   }
 }
 

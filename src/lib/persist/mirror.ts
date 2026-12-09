@@ -121,8 +121,16 @@ export type MirrorOptions = {
 function defaultStorage(): MirrorStorage | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage
-  } catch {
+  } catch (error) {
     // Accessing `localStorage` itself throws when storage is blocked.
+    // Recorded: in a blocked origin every mirror write silently becomes
+    // 'unavailable', and this is the only trace of why.
+    recordDiagnostic({
+      level: 'warn',
+      tag: 'persist.mirror',
+      message: 'This device’s storage is inaccessible, so no quick-recovery copy can be kept.',
+      error,
+    })
     return null
   }
 }
@@ -189,10 +197,17 @@ export function writeMirror(doc: unknown, options: MirrorOptions = {}): MirrorRe
   try {
     storage.setItem(key, payload)
     return 'ok'
-  } catch {
+  } catch (error) {
     // A refused `setItem` leaves the previous entry in place too: the write is
     // rejected before anything is removed, so a full origin costs the newest
-    // snapshot and not the last good one.
+    // snapshot and not the last good one. Recorded (operation and error only,
+    // never the payload): a quota refusal is precisely what a user reports.
+    recordDiagnostic({
+      level: 'warn',
+      tag: 'persist.mirror',
+      message: 'The quick-recovery copy could not be written to this device’s storage.',
+      error,
+    })
     return 'unavailable'
   }
 }
@@ -211,7 +226,13 @@ export function readMirror(options: MirrorOptions = {}): MirrorEntry | null {
   let raw: string | null
   try {
     raw = storage.getItem(key)
-  } catch {
+  } catch (error) {
+    recordDiagnostic({
+      level: 'warn',
+      tag: 'persist.mirror',
+      message: 'The quick-recovery copy could not be read from this device’s storage.',
+      error,
+    })
     return null
   }
   if (raw === null) return null
@@ -243,8 +264,15 @@ export function clearMirror(options: MirrorOptions = {}): void {
 function safeRemove(storage: MirrorStorage, key: string): void {
   try {
     storage.removeItem(key)
-  } catch {
+  } catch (error) {
     // Nothing to do: a storage that refuses to remove will be ignored on read.
+    // Recorded, because the entry the caller asked to drop then survives.
+    recordDiagnostic({
+      level: 'warn',
+      tag: 'persist.mirror',
+      message: 'The stored quick-recovery copy could not be removed from this device’s storage.',
+      error,
+    })
   }
 }
 

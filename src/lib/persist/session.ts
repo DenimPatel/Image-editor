@@ -211,7 +211,14 @@ function retentionAckStore(options: RetentionOptions = {}): RetentionStorage | n
   if (options.storage !== undefined) return options.storage
   try {
     return typeof localStorage === 'undefined' ? null : localStorage
-  } catch {
+  } catch (error) {
+    recordDiagnostic({
+      level: 'warn',
+      tag: 'persist.session',
+      message:
+        'This device’s storage is inaccessible, so the retention warning state cannot be read.',
+      error,
+    })
     return null
   }
 }
@@ -254,9 +261,16 @@ export function acknowledgeRetentionWarning(options: LoadOptions = {}): void {
   try {
     const now = options.now ?? Date.now
     storage.setItem(options.key ?? RETENTION_ACK_KEY, JSON.stringify(now()))
-  } catch {
+  } catch (error) {
     // Worst case the notice is offered twice. A refused write must never be the
-    // reason the user is not told.
+    // reason the user is not told. Recorded, because offering it twice on
+    // every load is a symptom a report should explain.
+    recordDiagnostic({
+      level: 'warn',
+      tag: 'persist.session',
+      message: 'The retention warning acknowledgement could not be written.',
+      error,
+    })
   }
 }
 

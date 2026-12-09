@@ -123,6 +123,73 @@ describe('writeMirror / readMirror', () => {
     expect(entries[0]?.error).toBeDefined()
   })
 
+  it('records persist.mirror when the write is refused, without the document in it (IMP-096)', () => {
+    clearDiagnostics()
+    const storage: MirrorStorage = {
+      getItem: () => null,
+      setItem: () => {
+        throw new DOMException('full', 'QuotaExceededError')
+      },
+      removeItem: () => {},
+    }
+    const doc = createDoc({
+      source: {
+        assetId: 'asset_a',
+        width: 8,
+        height: 8,
+        name: 'SENTINEL-NAME-123',
+        mime: 'image/png',
+      },
+    })
+    expect(writeMirror(doc, { storage })).toBe('unavailable')
+    const entries = diagnosticEntries().filter((entry) => entry.tag === 'persist.mirror')
+    expect(entries).toHaveLength(1)
+    expect(entries[0]?.level).toBe('warn')
+    expect(entries[0]?.error?.name).toBe('QuotaExceededError')
+    // The report is a disclosure surface: the operation is named, the
+    // document that failed to persist is not.
+    expect(entries[0]?.message).not.toContain('SENTINEL-NAME-123')
+    expect(JSON.stringify(entries[0])).not.toContain('SENTINEL-NAME-123')
+  })
+
+  it('records persist.mirror when the read or the remove is refused (IMP-096)', () => {
+    clearDiagnostics()
+    const storage: MirrorStorage = {
+      getItem: () => {
+        throw new DOMException('denied', 'SecurityError')
+      },
+      setItem: () => {},
+      removeItem: () => {
+        throw new DOMException('denied', 'SecurityError')
+      },
+    }
+    expect(readMirror({ storage })).toBeNull()
+    clearMirror({ storage })
+    const entries = diagnosticEntries().filter((entry) => entry.tag === 'persist.mirror')
+    expect(entries).toHaveLength(2)
+    expect(entries.every((entry) => entry.level === 'warn')).toBe(true)
+  })
+
+  it('records persist.mirror when accessing storage itself throws (IMP-096)', () => {
+    clearDiagnostics()
+    const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new DOMException('denied', 'SecurityError')
+      },
+    })
+    try {
+      expect(writeMirror(docFor('asset_a'))).toBe('unavailable')
+    } finally {
+      if (original) Object.defineProperty(globalThis, 'localStorage', original)
+      else delete (globalThis as { localStorage?: unknown }).localStorage
+    }
+    const entries = diagnosticEntries().filter((entry) => entry.tag === 'persist.mirror')
+    expect(entries.length).toBeGreaterThanOrEqual(1)
+    expect(entries[0]?.level).toBe('warn')
+  })
+
   it("'unavailable' writes record no diagnostic (IMP-094)", () => {
     clearDiagnostics()
     for (let attempt = 0; attempt < 3; attempt += 1) {

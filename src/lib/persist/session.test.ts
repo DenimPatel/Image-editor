@@ -346,6 +346,24 @@ describe('saveSession / loadSession', () => {
     expect(await session.loadSession()).toBeNull()
   })
 
+  it('records persist.session when the retention acknowledgement cannot be written (IMP-096)', async () => {
+    const { clearDiagnostics, diagnosticEntries } = await import('../diagnostics')
+    clearDiagnostics()
+    session.acknowledgeRetentionWarning({
+      storage: {
+        getItem: () => null,
+        setItem: () => {
+          throw new DOMException('denied', 'SecurityError')
+        },
+        removeItem: () => {},
+      },
+    })
+    const entries = diagnosticEntries().filter((entry) => entry.tag === 'persist.session')
+    expect(entries).toHaveLength(1)
+    expect(entries[0]?.level).toBe('warn')
+    expect(entries[0]?.error?.name).toBe('SecurityError')
+  })
+
   it('clearSession drops the session and every asset row', async () => {
     await session.saveSession(docWithSource('asset_a'), bytes('asset_a', 'x'), null)
     await expect(session.clearSession()).resolves.toBe(true)

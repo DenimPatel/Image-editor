@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { clearDiagnostics, diagnosticEntries } from '../diagnostics'
 import {
   DEFAULT_RETENTION,
   DEFAULT_RETENTION_DAYS,
@@ -219,5 +220,38 @@ describe('the last warning, which has to come before the horizon', () => {
 
   it('does not speak for a stamp that is not a number', () => {
     expect(shouldWarn(Number.NaN, '7d', now, {})).toBe(false)
+  })
+})
+
+describe('a storage that refuses is recorded, not swallowed (IMP-096)', () => {
+  const denied = (method: 'getItem' | 'setItem' | 'removeItem'): RetentionStorage => ({
+    getItem: () => {
+      if (method === 'getItem') throw new DOMException('denied', 'SecurityError')
+      return null
+    },
+    setItem: () => {
+      if (method === 'setItem') throw new DOMException('denied', 'SecurityError')
+    },
+    removeItem: () => {
+      if (method === 'removeItem') throw new DOMException('denied', 'SecurityError')
+    },
+  })
+
+  it('records persist.retention when the choice cannot be read', () => {
+    clearDiagnostics()
+    expect(readRetention({ storage: denied('getItem') })).toBe(DEFAULT_RETENTION)
+    const entries = diagnosticEntries().filter((entry) => entry.tag === 'persist.retention')
+    expect(entries).toHaveLength(1)
+    expect(entries[0]?.level).toBe('warn')
+    expect(entries[0]?.error?.name).toBe('SecurityError')
+  })
+
+  it('records persist.retention when the choice cannot be written or removed', () => {
+    clearDiagnostics()
+    expect(writeRetention('30d', { storage: denied('setItem') })).toBe('30d')
+    clearRetention({ storage: denied('removeItem') })
+    const entries = diagnosticEntries().filter((entry) => entry.tag === 'persist.retention')
+    expect(entries).toHaveLength(2)
+    expect(entries.every((entry) => entry.level === 'warn')).toBe(true)
   })
 })

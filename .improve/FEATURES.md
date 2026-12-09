@@ -1650,7 +1650,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** This is a privacy-behaviour change, so it is a product-visible decision: after this, a recipe copied from another tab is pasteable only after the first click. `docs/FEATURES.md` has rows for copy/paste edits — update their status wording if it promises clipboard detection on load, per `AGENTS.md:201-203`.
 
 ### IMP-096 — Record a diagnostic at the six swallowed catches in the persistence layer
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** error-handling
 - **Type:** improvement
 - **Area / files:** `src/lib/persist/session.ts:310`; `src/lib/persist/mirror.ts:108`, `:165`, `:187`, `:219`; `src/lib/persist/retention.ts:75`; diagnostic API at `src/lib/diagnostics.ts`
