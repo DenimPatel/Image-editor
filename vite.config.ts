@@ -154,7 +154,7 @@ export default defineConfig({
        *   src/features    98.0     87.0   95.7   95.0
        *   src/gl          93.2     74.5   92.0   89.2
        *   src/render      95.5     80.5   87.5   93.7
-       *   src/components  87.0     79.4   82.1   84.7
+       *   src/components  87.9     80.2   82.9   85.6
        *   src/pages       63.0     51.3   50.9   60.9
        *   src/hooks       83.9     72.6   83.9   82.2
        *   src/router.tsx 100.0       n/a   33.3   77.8
@@ -195,7 +195,7 @@ export default defineConfig({
         'src/features/**': { lines: 96, branches: 85, functions: 93, statements: 93 },
         'src/gl/**': { lines: 91, branches: 72, functions: 89, statements: 87 },
         'src/render/**': { lines: 94, branches: 78, functions: 86, statements: 92 },
-        'src/components/**': { lines: 84, branches: 76, functions: 79, statements: 81 },
+        'src/components/**': { lines: 84, branches: 77, functions: 79, statements: 82 },
         'src/pages/**': { lines: 60, branches: 48, functions: 47, statements: 57 },
         'src/hooks/**': { lines: 80, branches: 69, functions: 80, statements: 79 },
         // `src/router.tsx` builds four lazy routes, and a `lazy()` callback only

@@ -1786,7 +1786,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** Pure logic, jsdom, no browser — this is a unit test by `AGENTS.md:59-60`. Criterion 4 is the one that keeps the map from becoming a new stale list; criterion 3 is the one that catches the actual failure mode. Keep the map in `migrate.ts` next to the migrations it describes, not in the test.
 
 ### IMP-107 — Delete src/components/ui/Chip.tsx
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** tooling
 - **Type:** tooling
 - **Area / files:** `src/components/ui/Chip.tsx` (5 lines, 0% coverage, imported by nothing)

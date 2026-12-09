@@ -78,11 +78,6 @@ export const UNTESTED_MODULES: UntestedModule[] = [
       'Presentational component with no sibling test; rendered and asserted through the consuming panel/page suites.',
   },
   {
-    module: 'src/components/ui/Chip.tsx',
-    reason:
-      'Presentational component with no sibling test; rendered and asserted through the consuming panel/page suites.',
-  },
-  {
     module: 'src/components/ui/ConfirmDialog.tsx',
     reason:
       'Presentational component with no sibling test; rendered and asserted through the consuming panel/page suites.',

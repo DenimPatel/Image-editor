@@ -871,7 +871,7 @@ them are not scheduled at all, and both say why in the row itself: `D7-F12` is a
 limitation and `D9-F05` is this document.
 
 Modules under `src/` with no sibling test file are recorded, with a reason each, in the
-machine-checked registry `src/testing/testRegistry.ts` — **70 entries** at 2026-12-09, read by
+machine-checked registry `src/testing/testRegistry.ts` — **69 entries** at 2026-12-09, read by
 `npx vitest run src/testing/testRegistry.test.ts` (its failure messages print the registry
 length). Adding a module without a test fails that suite until the module gains a test or a
 registry entry with its reason, so this number is read from the registry, never maintained here.
