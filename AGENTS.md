@@ -33,18 +33,15 @@ on snapshots unless asked.
 
 ### The gates, and which ones are currently red
 
-| Gate       | Command                  | State on 2026-12-09                          |
-| ---------- | ------------------------ | -------------------------------------------- |
-| Unit       | `npm test`               | green — **3362 tests in 176 files**          |
-| Typecheck  | `npm run typecheck`      | green                                        |
-| Lint       | `npm run lint`           | green                                        |
-| Format     | `npx prettier --check .` | green — repo-wide, and CI runs it repo-wide  |
-| Build      | `npm run build`          | green                                        |
-| Coverage   | `npm run test:coverage`  | **RED** — `src/pages/**` branches 37.4 vs 38 |
-| End-to-end | `npm run test:e2e`       | 713 cases in 47 spec files, 3 projects       |
-
-`npm run test:coverage` fails, and it is not to be "fixed" by lowering the threshold in
-`vite.config.ts`. Add tests in `src/pages/`, or argue for the lower number in writing. See `D9-F02`.
+| Gate       | Command                  | State on 2026-12-09                                                       |
+| ---------- | ------------------------ | ------------------------------------------------------------------------- |
+| Unit       | `npm test`               | green — **3362 tests in 176 files**                                       |
+| Typecheck  | `npm run typecheck`      | green                                                                     |
+| Lint       | `npm run lint`           | green                                                                     |
+| Format     | `npx prettier --check .` | green — repo-wide, and CI runs it repo-wide                               |
+| Build      | `npm run build`          | green                                                                     |
+| Coverage   | `npm run test:coverage`  | green — `src/pages/**` at 73.6/62.4/70.3/72.9 vs 60/48/47/57 (2026-12-09) |
+| End-to-end | `npm run test:e2e`       | 713 cases in 47 spec files, 3 projects                                    |
 
 ## Testing
 

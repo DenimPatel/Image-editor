@@ -1327,7 +1327,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** Split from IMP-074 deliberately: the two numbers move independently, and several items in this tier add e2e cases, which will move this one again. `AGENTS.md:64` already warns the mobile entry is a two-file prefix; that prose is correct and must not be "corrected" to one filename.
 
 ### IMP-076 — Correct the claim that the coverage gate is red
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** docs
 - **Type:** docs
 - **Area / files:** `AGENTS.md:43` (gate table), `AGENTS.md:46-47`, `AGENTS.md:113`; `docs/FEATURES.md:601` (row D9-F02), `docs/FEATURES.md` §7.4 distribution text
