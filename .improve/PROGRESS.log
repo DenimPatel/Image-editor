@@ -42,3 +42,4 @@
 2026-12-09T10:40Z | IMP-098 | DONE attempt 1 (sameRows guard w/ Profiler-commit proof; cachedRect once-per-gesture at 3 drag sites, resize/scroll invalidation; layout e2e trio 29 green) | pending
 2026-12-09T10:45Z | IMP-087 | DONE attempt 1 (advisory chromium matting leg, continue-on-error, always-uploaded report; required legs unchanged) | pending
 2026-12-09T23:05Z | SWEEP-3 | regression after 30 items: unit 3362/176 PASS, build green; verify-batch-3: 9 PASS + IMP-104 FAIL (reset miss) fixed forward | -
+2026-12-09T23:15Z | IMP-074 | DONE attempt 1 (3362/176 everywhere current-state; dated history chain extended, not deleted) | pending

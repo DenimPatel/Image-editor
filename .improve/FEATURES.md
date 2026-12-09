@@ -1293,7 +1293,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes (2026-12-09 run):** DONE attempt 1. Deviation: `render.backend` did not exist in the closed `DIAGNOSTIC_TAGS` union, so it was added there (distinct from `render.fallback`). `getWebgl2` swallows getContext throws, so the recorded error is `Error('WebGL2 unavailable')` from the GlRenderer constructor, asserted by value in the test. Mutation (removing the record call) makes the new test fail. See `.improve/reports/impl-IMP-073.md`.
 
 ### IMP-074 — Correct the stale unit-test counts in AGENTS.md, README.md and docs/FEATURES.md
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** docs
 - **Type:** docs
 - **Area / files:** `AGENTS.md:38` (gate table), `AGENTS.md:55`, `AGENTS.md:121`; `README.md:194`, `README.md:241`; `docs/FEATURES.md:943`, `docs/FEATURES.md:1020`

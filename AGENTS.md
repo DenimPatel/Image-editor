@@ -33,9 +33,9 @@ on snapshots unless asked.
 
 ### The gates, and which ones are currently red
 
-| Gate       | Command                  | State on 2026-10-03                          |
+| Gate       | Command                  | State on 2026-12-09                          |
 | ---------- | ------------------------ | -------------------------------------------- |
-| Unit       | `npm test`               | green — **2974 tests in 148 files**          |
+| Unit       | `npm test`               | green — **3362 tests in 176 files**          |
 | Typecheck  | `npm run typecheck`      | green                                        |
 | Lint       | `npm run lint`           | green                                        |
 | Format     | `npx prettier --check .` | green — repo-wide, and CI runs it repo-wide  |
@@ -52,7 +52,7 @@ Three suites, three jobs, and they are not interchangeable.
 
 | Suite      | Command                 | Runs on                                            |
 | ---------- | ----------------------- | -------------------------------------------------- |
-| Unit       | `npm test`              | `tsconfig`-checked, jsdom, 148 files               |
+| Unit       | `npm test`              | `tsconfig`-checked, jsdom, 176 files               |
 | Coverage   | `npm run test:coverage` | same, plus per-area thresholds in `vite.config.ts` |
 | End-to-end | `npm run test:e2e`      | Chromium **and** WebKit **and** a mobile project   |
 
@@ -118,7 +118,7 @@ find src e2e scripts -name '*.test.ts*' -o -name '*.test.mjs' | wc -l
 ```
 
 - `npm test` prints `Tests … passed` and `Test Files … passed`. Take the test count from
-  there. **2974 in 148 files** as of 2026-10-03.
+  there. **3362 in 176 files** as of 2026-12-09.
 - Coverage figures come from `npm run test:coverage`, and the per-area ones from
   `coverage/coverage-summary.json`, aggregated the way `vite.config.ts` aggregates them
   (covered over total, over the files under the glob). Not from the summary banner, which

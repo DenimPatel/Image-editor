@@ -191,7 +191,7 @@ npm run preview         # serve the built bundle
 npm run preview:host    # the same, on 0.0.0.0:4173, against the built bundle
 npm run lint            # ESLint, over src/, e2e/ and scripts/
 npm run typecheck       # tsc -b
-npm test                # Vitest: 2974 tests in 148 files, jsdom
+npm test                # Vitest: 3362 tests in 176 files, jsdom
 npm run test:coverage   # the same, plus the per-area thresholds in vite.config.ts
 npm run test:e2e        # Playwright: 623 cases in 38 spec files, own dev server on 5317
 npm run test:e2e:chromium # the same, one project — the fast local loop
@@ -238,7 +238,7 @@ Three suites, three jobs.
 
 | Suite      | Command                 | What runs on                                       |
 | ---------- | ----------------------- | -------------------------------------------------- |
-| Unit       | `npm test`              | 2974 tests in 148 files, jsdom, `tsconfig`-checked |
+| Unit       | `npm test`              | 3362 tests in 176 files, jsdom, `tsconfig`-checked |
 | Coverage   | `npm run test:coverage` | the same, plus per-area thresholds enforced        |
 | End-to-end | `npm run test:e2e`      | 623 cases in 38 spec files, real browser           |
 

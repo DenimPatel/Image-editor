@@ -948,7 +948,7 @@ shape, from `e2e/fixtures.ts`:
 ```bash
 export PATH="$HOME/.nvm/versions/node/v24.21.0/bin:$PATH"
 
-npm test                 # vitest run (jsdom, pure/unit) — 3185 tests in 160 files
+npm test                 # vitest run (jsdom, pure/unit) — 3362 tests in 176 files
 npm run test:coverage    # vitest run --coverage, enforces the per-area thresholds
 npm run test:e2e         # playwright test: chromium + webkit + mobile, own dev server on 5317
 npm run typecheck        # tsc -b
@@ -1059,7 +1059,7 @@ silent path also had a focus trap in it: on the quiet, confirmation-free path no
 focus and the replacement unmounts the opener, so focus fell to `<body>`.
 
 **Counts.** 179 → **180 rows** (`D8-F39`), `Working` 171 → **172**, open items unchanged at **8**.
-Unit tests **2974 in 148 files** → **3185 in 160**. E2E **623 in 38 spec files** → **695 in 43**.
+Unit tests **2974 in 148 files** → **3185 in 160** → **3362 in 176** (2026-12-09). E2E **623 in 38 spec files** → **695 in 43**.
 
 ### 2026-10-03 — release readiness: the documentation had become the defect
 
