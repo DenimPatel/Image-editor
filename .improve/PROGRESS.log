@@ -20,3 +20,4 @@
 2026-12-09T06:35Z | IMP-083 | DONE attempt 1 (70-entry registry in src/testing/, both-direction walk test; __probe and reverse-sibling probes fail as designed) | pending
 2026-12-09T06:55Z | IMP-091 | DONE attempt 1 (clearSession boolean + persist.session diagnostic; Discard/Start-over branch on it; fake-IDB delete failures + flags.ts dual-project env cast drive-bys; mutation bites) | pending
 2026-12-09T07:10Z | SWEEP-1 | regression after 10 items: unit 3225/165 PASS, typecheck+lint+build green, independent verify-batch-1 all PASS | -
+2026-12-09T07:25Z | IMP-094 | DONE attempt 1 (Editor consumes mirror result, once-per-kind toast; autosave catch + writeMirror error latch record persist.mirror; mutations bite) | pending

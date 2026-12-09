@@ -1616,7 +1616,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** Criterion 2 removes a **false statement from the licence page**, which is a different class of problem from a stale dependency: attribution that misinforms is worse than no attribution. The AGPL obligation for `@imgly/background-removal` is untouched by this item — `AGPL_DECISION`, `NOTICE` and the AGPL panel are not edited here. Confirm the `public/licenses.html` generator's name and `--check` mode before editing anything; `public/**` must never be hand-edited.
 
 ### IMP-094 — Surface a failed autosave-mirror write instead of discarding the result
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** error-handling
 - **Type:** bug-fix
 - **Area / files:** `src/pages/Editor.tsx:187` (`if (doc.source) writeMirror(doc)`, result dropped); `src/lib/persist/mirror.ts:91` (`writeMirror` returns `'too-large' | 'unavailable' | 'error'`); `src/lib/persist/autosave.ts:90-96` (try/catch that swallows); `src/lib/persist/mirror.ts:5-17`

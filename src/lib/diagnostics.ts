@@ -69,6 +69,8 @@ export const DIAGNOSTIC_TAGS = [
   'render.lut',
   'passport.frame',
   'persist.session',
+  'persist.mirror',
+  'persist.retention',
   'clipboard',
   'storage',
   'manual',

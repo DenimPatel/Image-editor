@@ -323,6 +323,24 @@ describe('the session the editor offers', () => {
     expect(toast?.message).toContain('could not be deleted')
   })
 
+  it('toasts once when the mirror write is too large, however often autosave runs it (IMP-094)', async () => {
+    await renderAt('/editor')
+    // A document whose serialised mirror exceeds the 64 KB cap: the mirror
+    // write refuses as 'too-large' on every autosave.
+    loadLiveDocument(createDoc({ source: { ...SOURCE, name: 'x'.repeat(80_000) } }))
+    await act(async () => {
+      window.dispatchEvent(new Event('pagehide'))
+    })
+    await act(async () => {
+      window.dispatchEvent(new Event('pagehide'))
+    })
+    const mirrorToasts = useUiStore
+      .getState()
+      .toasts.filter((entry) => entry.message.includes('too large for the quick-recovery copy'))
+    expect(mirrorToasts).toHaveLength(1)
+    expect(mirrorToasts[0]?.tone).toBe('error')
+  })
+
   it('prefers the mirror when it is newer and names the same image', async () => {
     // The mirror exists for the hard reload that lands inside the save's debounce
     // window: the IndexedDB write never committed, the synchronous one did. The

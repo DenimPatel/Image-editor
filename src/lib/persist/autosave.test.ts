@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { clearDiagnostics, diagnosticEntries } from '../diagnostics'
 import { attachUnloadFlush, createAutosave, type Autosave } from './autosave'
 import type { SaveResult } from './session'
 
@@ -94,6 +95,27 @@ describe('createAutosave', () => {
     await vi.advanceTimersByTimeAsync(10)
     expect(results).toEqual(['error'])
     expect(autosave.pending()).toBe(false)
+  })
+
+  it('a throwing mirror hook is recorded and never blocks the save (IMP-094)', async () => {
+    clearDiagnostics()
+    const autosave = createAutosave(
+      {
+        save: () => Promise.resolve('ok' as SaveResult),
+        mirror: () => {
+          throw new Error('mirror exploded')
+        },
+      },
+      { debounceMs: 10 },
+    )
+    autosave.schedule()
+    await vi.advanceTimersByTimeAsync(10)
+    const entries = diagnosticEntries().filter((entry) => entry.tag === 'persist.mirror')
+    expect(entries).toHaveLength(1)
+    expect(entries[0]?.level).toBe('warn')
+    expect(entries[0]?.error?.message).toBe('mirror exploded')
+    expect(autosave.pending()).toBe(false)
+    autosave.dispose()
   })
 
   it('dispose drops pending work', async () => {

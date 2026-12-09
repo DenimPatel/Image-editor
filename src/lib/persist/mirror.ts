@@ -1,3 +1,4 @@
+import { recordDiagnostic } from '../diagnostics'
 import { readRetention, retentionMs, type RetentionChoice } from './retention'
 import { readSourceAssetId, type LoadedSession } from './session'
 
@@ -90,6 +91,21 @@ export type MirrorEntry = {
 
 export type MirrorResult = 'ok' | 'too-large' | 'unavailable' | 'error'
 
+/**
+ * Whether the stringify-failure diagnostic has been recorded yet.
+ *
+ * A document that cannot be serialised fails on *every* autosave, so
+ * recording per attempt would spend the bounded diagnostics ring on one
+ * message while the per-tag counter already preserves the tally. Once per
+ * page load, like the render-fallback notice.
+ */
+let mirrorErrorRecorded = false
+
+/** Test seam for the latch above. */
+export function resetMirrorErrorDiagnostic(): void {
+  mirrorErrorRecorded = false
+}
+
 export type MirrorStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
 export type MirrorOptions = {
@@ -145,9 +161,20 @@ export function writeMirror(doc: unknown, options: MirrorOptions = {}): MirrorRe
   let payload: string
   try {
     payload = JSON.stringify({ schema: MIRROR_SCHEMA, updatedAt: now(), doc })
-  } catch {
+  } catch (error) {
     // A `Doc` is JSON-serializable by contract; a cycle means the contract is
-    // already broken, and there is nothing useful to store.
+    // already broken, and there is nothing useful to store. Recorded once:
+    // every autosave of this document fails the same way, and the ring is
+    // worth more than three identical entries.
+    if (!mirrorErrorRecorded) {
+      mirrorErrorRecorded = true
+      recordDiagnostic({
+        level: 'warn',
+        tag: 'persist.mirror',
+        message: 'The quick-recovery copy could not be serialised, so no mirror was written.',
+        error,
+      })
+    }
     return 'error'
   }
   if (payload.length > maxBytes) {

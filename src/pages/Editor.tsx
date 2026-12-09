@@ -148,6 +148,8 @@ export default function Editor() {
   const bytesRef = useRef<SourceBytes | null>(null)
   const busyRef = useRef(false)
   const autosaveRef = useRef<Autosave | null>(null)
+  /** Mirror-write failure kinds already toasted this session (IMP-094). */
+  const mirrorToastedRef = useRef<ReadonlySet<string>>(new Set())
   const activeTool = useUiStore((state) => state.activeTool)
   const pushToast = useUiStore((state) => state.pushToast)
   const revision = useDocStore((state) => state.revision)
@@ -220,7 +222,24 @@ export default function Editor() {
           const doc = useDocStore.getState().present
           // A document with no image is not resumable, so there is nothing
           // worth mirroring — and the import screen is what should come back.
-          if (doc.source) writeMirror(doc)
+          if (!doc.source) return
+          const result = writeMirror(doc)
+          // 'unavailable' (no storage to write to) stays silent: a browser
+          // without localStorage is not the user's problem to solve. The
+          // other two mean the safety net has a hole in it *now*, which is
+          // worth one toast per kind per session — a debounced autosave
+          // would otherwise repeat it every few seconds.
+          if (result !== 'too-large' && result !== 'error') return
+          if (mirrorToastedRef.current.has(result)) return
+          mirrorToastedRef.current = new Set(mirrorToastedRef.current).add(result)
+          useUiStore
+            .getState()
+            .pushToast(
+              result === 'too-large'
+                ? 'This document is too large for the quick-recovery copy, so a reload right now could lose the latest edits.'
+                : 'The quick-recovery copy could not be written, so a reload right now could lose the latest edits.',
+              'error',
+            )
         },
         save: async () => {
           const doc = useDocStore.getState().present

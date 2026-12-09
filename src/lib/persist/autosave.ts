@@ -1,3 +1,4 @@
+import { recordDiagnostic } from '../diagnostics'
 import type { SaveResult } from './session'
 
 /**
@@ -126,8 +127,18 @@ export function createAutosave(deps: AutosaveDeps, options: AutosaveOptions = {}
   const mirror = () => {
     try {
       deps.mirror?.()
-    } catch {
+    } catch (error) {
       // The mirror is a safety net; it must never be the reason a save fails.
+      // Swallowing quietly was defensible for the save and indefensible for
+      // the report: a mirror hook that throws on every autosave is exactly
+      // the condition a bug report needs, so it is recorded (the ring and
+      // its per-tag counter bound the repetition).
+      recordDiagnostic({
+        level: 'warn',
+        tag: 'persist.mirror',
+        message: 'The quick-recovery mirror hook threw during autosave.',
+        error,
+      })
     }
   }
 

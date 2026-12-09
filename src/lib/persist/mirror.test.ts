@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createDoc } from '../../model/defaults'
+import { clearDiagnostics, diagnosticEntries } from '../diagnostics'
 import { attachUnloadFlush, createAutosave } from './autosave'
 import type { Doc } from '../../model/types'
 import {
@@ -9,6 +10,7 @@ import {
   MIRROR_SCHEMA,
   clearMirror,
   readMirror,
+  resetMirrorErrorDiagnostic,
   resolveResumableSession,
   writeMirror,
   type MirrorStorage,
@@ -105,6 +107,28 @@ describe('writeMirror / readMirror', () => {
     expect(writeMirror(docFor('asset_a', -9), { storage })).toBe('unavailable')
     refused = false
     expect(readMirror({ storage })?.doc).toEqual(docFor('asset_a'))
+  })
+
+  it('records exactly one diagnostic across three unserialisable writes (IMP-094)', () => {
+    resetMirrorErrorDiagnostic()
+    clearDiagnostics()
+    const cyclic: Record<string, unknown> = {}
+    cyclic.self = cyclic
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      expect(writeMirror(cyclic)).toBe('error')
+    }
+    const entries = diagnosticEntries().filter((entry) => entry.tag === 'persist.mirror')
+    expect(entries).toHaveLength(1)
+    expect(entries[0]?.level).toBe('warn')
+    expect(entries[0]?.error).toBeDefined()
+  })
+
+  it("'unavailable' writes record no diagnostic (IMP-094)", () => {
+    clearDiagnostics()
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      expect(writeMirror(docFor('asset_a'), { storage: null })).toBe('unavailable')
+    }
+    expect(diagnosticEntries().filter((entry) => entry.tag === 'persist.mirror')).toHaveLength(0)
   })
 
   it('D2-F11: the cap refuses an oversized document and accepts a normal one', () => {
