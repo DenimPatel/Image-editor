@@ -357,6 +357,11 @@ export function resetDocument(): void {
   useDocStore.getState().reset()
 }
 
+/** Jump to a timeline state as one undoable step (IMP-113). */
+export function jumpToHistory(index: number): void {
+  useDocStore.getState().jumpToHistory(index)
+}
+
 /** Land a fully-computed next document (paste / preset apply) as one edit. */
 export function applyComputedDocument(next: Doc): void {
   useDocStore.getState().update(() => next, { key: 'paste' })

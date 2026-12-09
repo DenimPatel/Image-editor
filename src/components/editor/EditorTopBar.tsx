@@ -9,6 +9,7 @@ import {
   MoreGlyph,
   NewImageGlyph,
   PasteGlyph,
+  HistoryGlyph,
   RedoGlyph,
   SaveGlyph,
   SparkleGlyph,
@@ -28,6 +29,7 @@ export type EditorTopBarProps = {
   onCopyEdits: () => void
   onPasteEdits: () => void
   onSaveRecipeFile: () => void
+  onShowHistory: () => void
   onSavePreset: () => void
   onInfo: () => void
   onShowHelp: () => void
@@ -44,6 +46,7 @@ export function EditorTopBar({
   onCopyEdits,
   onPasteEdits,
   onSaveRecipeFile,
+  onShowHistory,
   onSavePreset,
   onInfo,
   onShowHelp,
@@ -149,6 +152,13 @@ export function EditorTopBar({
       // the photo, so the label says which one. It sits with the editor's own rows
       // rather than with the edits because it reads the document rather than
       // changing it.
+      {
+        id: 'history',
+        label: 'Edit history',
+        onSelect: onShowHistory,
+        icon: HistoryGlyph,
+        group: 'edits',
+      },
       { id: 'info', label: 'Photo details', onSelect: onInfo, icon: InfoGlyph, group: 'editor' },
     ],
   })

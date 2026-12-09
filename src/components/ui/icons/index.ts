@@ -43,6 +43,7 @@ export {
   CloseGlyph,
   CompareGlyph,
   EyeGlyph,
+  HistoryGlyph,
   EyeOffGlyph,
   FlipHorizontalGlyph,
   InfoGlyph,

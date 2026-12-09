@@ -172,3 +172,32 @@ export function canUndo<T>(history: History<T>): boolean {
 export function canRedo<T>(history: History<T>): boolean {
   return history.future.length > 0
 }
+
+/**
+ * Jump to any state in the timeline as ONE undoable step (IMP-113).
+ *
+ * `index` counts over `[...past, present, ...future]`, oldest first. The
+ * current present is pushed onto `past` (through the same capped
+ * `pushPast` every edit uses) and the target becomes present with an empty
+ * future — so one Undo after a jump returns to exactly where the user was,
+ * and the redo stack the jump discarded is gone with the same semantics as
+ * any fresh edit. Out-of-range and current indexes are no-ops.
+ */
+export function jumpTo<T>(
+  history: History<T>,
+  index: number,
+): { history: History<T>; interaction: InteractionState } {
+  const states = [...history.past, history.present, ...history.future]
+  const target = states[index]
+  if (!target || target === history.present) {
+    return { history, interaction: initialInteraction }
+  }
+  return {
+    history: {
+      past: pushPast(history.past, history.present),
+      present: target,
+      future: [],
+    },
+    interaction: initialInteraction,
+  }
+}

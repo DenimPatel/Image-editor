@@ -68,6 +68,11 @@ export const UNTESTED_MODULES: UntestedModule[] = [
       'Presentational component with no sibling test; rendered and asserted through the consuming panel/page suites.',
   },
   {
+    module: 'src/components/editor/HistoryPanel.tsx',
+    reason:
+      'Timeline panel with no sibling unit test; its jump/undo behaviour is asserted by e2e/journey.history-panel.spec.ts and the jumpTo engine tests.',
+  },
+  {
     module: 'src/components/editor/PresetPopover.tsx',
     reason:
       'Presentational component with no sibling test; rendered and asserted through the consuming panel/page suites.',

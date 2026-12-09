@@ -7,6 +7,7 @@ import { HelpOverlay } from '../components/editor/HelpOverlay'
 import { ImportScreen, OfflineBanner } from '../components/editor/ImportScreen'
 import { JobProgressBar } from '../components/editor/JobProgressBar'
 import { PresetPopover } from '../components/editor/PresetPopover'
+import { HistoryPanel } from '../components/editor/HistoryPanel'
 import { ResumeSessionCard } from '../components/editor/ResumeSessionCard'
 import { countEdits } from '../components/editor/resumeSummary'
 import { ToolSurface } from '../components/editor/ToolSurface'
@@ -156,6 +157,7 @@ export default function Editor() {
   const [presetNames, setPresetNames] = useState<string[]>([])
   const [presetName, setPresetName] = useState('')
   const [presetOpen, setPresetOpen] = useState(false)
+  const [historyOpen, setHistoryOpen] = useState(false)
   const thumbRef = useRef<string | null>(null)
   const bytesRef = useRef<SourceBytes | null>(null)
   const busyRef = useRef(false)
@@ -782,6 +784,7 @@ export default function Editor() {
             onCopyEdits={() => void handleCopyEdits()}
             onPasteEdits={() => void handlePasteEdits()}
             onSaveRecipeFile={handleSaveRecipeFile}
+            onShowHistory={() => setHistoryOpen(true)}
             onSavePreset={handleOpenPresets}
             onInfo={() =>
               pushToast(
@@ -791,6 +794,7 @@ export default function Editor() {
             onShowHelp={() => useUiStore.getState().setShowHelp(true)}
             canPaste={canPaste}
           />
+          {historyOpen && <HistoryPanel onClose={() => setHistoryOpen(false)} />}
           {presetOpen && (
             <PresetPopover
               name={presetName}

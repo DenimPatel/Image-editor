@@ -9,6 +9,7 @@ import {
   createHistory,
   endInteraction as endInteractionState,
   initialInteraction,
+  jumpTo as jumpToHistoryState,
   redo as redoHistory,
   undo as undoHistory,
   type EditOptions,
@@ -33,6 +34,8 @@ export type DocStore = History<Doc> & {
   endInteraction: () => void
   undo: () => void
   redo: () => void
+  /** Jump to a timeline index over `[...past, present, ...future]` (IMP-113). */
+  jumpToHistory: (index: number) => void
   reset: () => void
   load: (doc: Doc) => void
   loadUnknown: (input: unknown) => boolean
@@ -153,6 +156,23 @@ export const useDocStore = create<DocStore>((set, get) => ({
         { past: state.past, present: state.present, future: state.future },
         state.interaction,
       )
+      return {
+        past: result.history.past,
+        present: result.history.present,
+        future: result.history.future,
+        interaction: result.interaction,
+        revision: state.revision + 1,
+      }
+    })
+  },
+
+  jumpToHistory: (index) => {
+    set((state) => {
+      const result = jumpToHistoryState(
+        { past: state.past, present: state.present, future: state.future },
+        index,
+      )
+      if (result.history.present === state.present) return state
       return {
         past: result.history.past,
         present: result.history.present,

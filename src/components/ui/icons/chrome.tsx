@@ -50,6 +50,14 @@ export const EyeOffGlyph = icon(
 )
 
 export const ChevronLeftGlyph = icon(<polyline points="15 18 9 12 15 6" />)
+
+export const HistoryGlyph = icon(
+  <>
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+    <path d="M3 3v5h5" />
+    <polyline points="12 7 12 12 15 14" />
+  </>,
+)
 export const ChevronRightGlyph = icon(<polyline points="9 18 15 12 9 6" />)
 
 export const MoreGlyph = icon(

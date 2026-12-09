@@ -3,6 +3,7 @@ import {
   applyEdit,
   beginInteraction,
   canRedo,
+  jumpTo,
   canUndo,
   COALESCE_MS,
   createHistory,
@@ -429,5 +430,36 @@ describe('transient edits', () => {
     const h0 = createHistory<State>({ value: 0 })
     const result = applyEdit(h0, initialInteraction, h0.present, { transient: true })
     expect(result.history).toBe(h0)
+  })
+})
+
+describe('jumpTo (IMP-113)', () => {
+  it('restores the target as one undoable step back to the pre-jump present', () => {
+    let history = createHistory('a')
+    history = applyEdit(history, initialInteraction, 'b').history
+    history = applyEdit(history, initialInteraction, 'c').history
+    const jumped = jumpTo(history, 0).history
+    expect(jumped.present).toBe('a')
+    expect(jumped.future).toEqual([])
+    const undone = undo(jumped).history
+    expect(undone.present).toBe('c')
+  })
+
+  it('is a no-op for the current index and out-of-range indexes', () => {
+    let history = createHistory('a')
+    history = applyEdit(history, initialInteraction, 'b').history
+    expect(jumpTo(history, 1).history).toBe(history)
+    expect(jumpTo(history, 9).history).toBe(history)
+    expect(jumpTo(history, -1).history).toBe(history)
+  })
+
+  it('a jump from an undone state keeps the linear timeline capped', () => {
+    let history = createHistory('a')
+    history = applyEdit(history, initialInteraction, 'b').history
+    history = applyEdit(history, initialInteraction, 'c').history
+    history = undo(history).history
+    const jumped = jumpTo(history, 2).history
+    expect(jumped.present).toBe('c')
+    expect(jumped.past.length + 1 + jumped.future.length).toBeLessThanOrEqual(MAX_HISTORY + 1)
   })
 })
