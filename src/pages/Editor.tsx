@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { openExportPanel } from './editorOpenExport'
 import { EditorCanvas } from '../components/canvas/EditorCanvas'
 import { EditorTopBar } from '../components/editor/EditorTopBar'
 import { HelpOverlay } from '../components/editor/HelpOverlay'
@@ -673,9 +674,7 @@ export default function Editor() {
     onCancel: () => useUiStore.getState().setActiveTool(null),
   })
 
-  const openExport = useCallback(() => {
-    if (!useUiStore.getState().activeTool) useUiStore.getState().setActiveTool('export')
-  }, [])
+  const openExport = useCallback(() => openExportPanel(), [])
 
   return (
     <div className={styles.editor}>

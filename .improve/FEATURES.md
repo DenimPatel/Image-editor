@@ -101,7 +101,7 @@ Status vocabulary is the six words from `docs/FEATURES.md`: `TODO` here means *n
 started*, not one of those six. Nothing below is claimed `Working`.
 
 ### IMP-004 — Make "Done" open the export panel when one is already open
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** bug-fix
 - **Area / files:** `src/pages/Editor.tsx:468-470`, `src/components/editor/EditorTopBar.tsx:171`, `src/components/editor/ToolTabBar.tsx:79-86`

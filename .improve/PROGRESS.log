@@ -23,3 +23,4 @@
 2026-12-09T07:25Z | IMP-094 | DONE attempt 1 (Editor consumes mirror result, once-per-kind toast; autosave catch + writeMirror error latch record persist.mirror; mutations bite) | pending
 2026-12-09T07:40Z | IMP-096 | DONE attempt 1 (persist.mirror/persist.retention/persist.session recording at all storage catches; parse catches deliberately bare; sentinel-absence test) | pending
 2026-12-09T07:55Z | IMP-107 | DONE attempt 1 (Chip.tsx deleted, registry entry removed, components thresholds raised branches 77/statements 82 per measured-minus-three; coverage exit 0) | pending
+2026-12-09T08:05Z | IMP-004 | DONE attempt 1 (openExportPanel unconditional; 15-case table + done e2e; guard mutation fails both) | pending
