@@ -48,3 +48,4 @@
 2026-12-09T23:35Z | IMP-078 | DONE attempt 1 (851,630 B asset total measured; prettierignore list exact; migrate 877 lines; tracked-tree prose corrected) | pending
 2026-12-09T23:45Z | IMP-114 | DONE attempt 1 (recipe file save/drop round-trip on bytes; layers+appearance excluded by test; e2e mutation-verified) | pending
 2026-12-09T23:55Z | IMP-113 | DONE attempt 1 (jumpTo engine step + describeEdit labels + HistoryPanel; e2e jump/undo round-trip mutation-verified) | pending
+2026-12-09T23:55Z | IMP-056 | DONE attempt 1 (measured: grid paints at 390 scrollY=0, below-fold opacity 1 pre-observer; capture artefact conclusion, no source change) | pending

@@ -1029,7 +1029,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** Confidence is 4 rather than 5 because the exact source of the band (canvas `object-fit` letterboxing vs. a container `padding`) has not been isolated from the source — the implementer must measure before editing. Do not remove the band by cropping the image: the aspect-ratio criterion is the guard against that.
 
 ### IMP-056 — Settle whether the Hub tool grid paints below the hero at 390 px
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** ux
 - **Type:** bug-fix
 - **Area / files:** `.improve/artifacts/baseline/mobile-01-hub-hero.png` vs `.improve/artifacts/baseline/mobile-02-hub-grid.png`, `src/pages/Hub.tsx:124-142`, candidate fix in `src/components/ui/IconTile.tsx`

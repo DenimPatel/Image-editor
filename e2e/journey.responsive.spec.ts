@@ -822,3 +822,73 @@ test.describe('a toast lands where nothing is', () => {
     await page.screenshot({ path: '.playwright-mcp/responsive-toast-390.png' })
   })
 })
+
+test.describe('the hub tool grid at 390 px (IMP-056 measurement)', () => {
+  test('every hub card paints at scrollY=0, before and after scrolling', async ({
+    page,
+    goto,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await goto('/')
+    await expect(
+      page.getByRole('heading', { name: /Edit images, right in your browser/ }),
+    ).toBeVisible()
+
+    const measureCards = () =>
+      page.evaluate(() =>
+        Array.from(document.querySelectorAll('main a[href*="/editor"]')).map((el) => {
+          const rect = el.getBoundingClientRect()
+          const style = getComputedStyle(el)
+          return {
+            href: el.getAttribute('href'),
+            opacity: Number(style.opacity),
+            visibility: style.visibility,
+            width: rect.width,
+            height: rect.height,
+            top: rect.top,
+          }
+        }),
+      )
+
+    // At scrollY = 0, before any scrolling: the cards exist, are laid out
+    // with real boxes, and are visible — the entrance animation only ever
+    // *adds* motion on intersection (IMP-043), it does not gate painting.
+    const atTop = await measureCards()
+    // 8 tool cards + the hero's own Open-editor link (also /editor).
+    expect(atTop).toHaveLength(9)
+    for (const card of atTop) {
+      expect(card.visibility, card.href ?? '').toBe('visible')
+      expect(card.width, card.href ?? '').toBeGreaterThan(0)
+      expect(card.height, card.href ?? '').toBeGreaterThan(0)
+    }
+
+    // Entrances settle at opacity 1 — including cards still below the fold,
+    // whose observer has not fired (the IMP-043 contract).
+    await page.waitForFunction(() =>
+      Array.from(document.querySelectorAll('main a[href*="/editor"]')).every(
+        (el) => Number(getComputedStyle(el).opacity) > 0.99,
+      ),
+    )
+    const settled = await measureCards()
+    for (const card of settled) {
+      expect(card.opacity, card.href ?? '').toBeGreaterThan(0.99)
+    }
+
+    const shot = await page.screenshot({ fullPage: true })
+    await testInfo.attach('hub-390-after', { body: shot, contentType: 'image/png' })
+
+    // After a programmatic scroll the same eight cards still measure painted.
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await page.waitForFunction(() =>
+      Array.from(document.querySelectorAll('main a[href*="/editor"]')).every(
+        (el) => Number(getComputedStyle(el).opacity) > 0.99,
+      ),
+    )
+    const afterScroll = await measureCards()
+    expect(afterScroll).toHaveLength(9)
+    for (const card of afterScroll) {
+      expect(card.visibility, card.href ?? '').toBe('visible')
+      expect(card.opacity, card.href ?? '').toBeGreaterThan(0.99)
+    }
+  })
+})
