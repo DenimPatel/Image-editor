@@ -7,7 +7,7 @@ Outcome: DONE attempt 1, with two recorded deviations.
 - `e2e/fixtures.ts`: `annotatedSkip(condition, capability, observed)` —
   records a `skip-reason` annotation naming the capability and observed
   value, returns the condition unchanged. Every capability-dependent skip
-  now goes through it (35 call sites across 14 files): full-Tab gates,
+  now goes through it (21 sites across 14 files; corrected per batch-3 verification): full-Tab gates,
   WebGL2 absence, lost-context absence, shader-parity software renderer,
   WebKit blob-storage skips, the appearance-matrix engine gate (moved
   from describe-level `test.skip(callback)` into `beforeEach` so the

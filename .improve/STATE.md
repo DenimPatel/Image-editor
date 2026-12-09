@@ -157,3 +157,10 @@ dependency-free; do all four as a block so the headline lands whole rather than 
   pixel-scale test count 8, not 10). DONE total now 32; TODO 90. Registry length 60
   (`src/gl` fully graduated). Docs-count items IMP-074/075/076/078 deliberately
   deferred to the end of the run so counts measure the final tree once.
+- **Sweep 3 (next 10: IMP-105/093/095/102/097/104/089/090/098/087):** full unit suite
+  **3362 passed / 176 files** (maxWorkers=3 under sustained load 12-22); coverage exit 0
+  at raised thresholds (IMP-097 run); build green. Independent verification
+  `.improve/reports/verify-batch-3-20261209.md`: 9 PASS, IMP-104 FAIL (missed
+  `reset()` mutator + guard regex omission) — fixed in the follow-up commit directly
+  after this sweep entry's base (resetDocument + guard `reset`), scan clean.
+  IMP-102 call-site count corrected 35→21 in its report. DONE total now 42; TODO 80.
