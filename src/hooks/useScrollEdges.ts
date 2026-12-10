@@ -63,6 +63,17 @@ export function useScrollEdges(
       )
     }
     update()
+    // Focus scrolling does not honour `scroll-padding` in Chromium (a
+    // backwards Tab lands the element flush at the edge, under the fade),
+    // while `scrollIntoView` does — so nudge here, where the padding the
+    // stylesheet pins becomes the position actually taken (IMP-143).
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target
+      if (target instanceof HTMLElement) {
+        target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+      }
+    }
+    row.addEventListener('focusin', onFocusIn)
     // jsdom has no ResizeObserver, and a row that cannot measure itself must
     // still render — the fade is an affordance, not a precondition.
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null
@@ -74,6 +85,7 @@ export function useScrollEdges(
       observer?.disconnect()
       if (!observer) window.removeEventListener('resize', update)
       row.removeEventListener('scroll', update)
+      row.removeEventListener('focusin', onFocusIn)
     }
   }, [ref, remeasure])
 

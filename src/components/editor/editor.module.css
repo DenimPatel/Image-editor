@@ -257,6 +257,12 @@
   display: flex;
   gap: 4px;
   overflow-x: auto;
+  /* A keyboard-focused tab scrolls clear of the edge fades (IMP-143):
+     scroll-padding is the fade ramp (28px) plus the bar's own 8px inset,
+     per side — longhands, because the safe-area insets differ by side and a
+     shorthand would snap one edge short by the other's inset. */
+  scroll-padding-left: calc(36px + var(--ie-safe-left));
+  scroll-padding-right: calc(36px + var(--ie-safe-right));
   padding: 6px calc(8px + var(--ie-safe-right)) calc(6px + var(--ie-safe-bottom))
     calc(8px + var(--ie-safe-left));
   background: var(--ie-chrome);

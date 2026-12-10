@@ -1025,3 +1025,103 @@ test.describe('no dead band between canvas and tool bar (IMP-055)', () => {
     })
   }
 })
+
+test.describe('a keyboard-focused tab clears the edge fade (IMP-143)', () => {
+  test('Tabbing through the tools at 700px never leaves focus under the fade', async ({
+    page,
+    goto,
+    clearStorage,
+    loadSample,
+    settle,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 700, height: 900 })
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await settle()
+
+    const nav = page.getByRole('navigation', { name: 'Editor tools' })
+    const labels = [
+      'Crop',
+      'Adjust',
+      'Looks',
+      'Retouch',
+      'Background',
+      'Text',
+      'Draw',
+      'Stickers',
+      'Redact',
+      'Frame',
+      'Layers',
+      'Passport',
+      'Export',
+    ]
+    await page.evaluate(() => {
+      ;(document.activeElement as HTMLElement | null)?.blur()
+    })
+    const seen: string[] = []
+    for (let press = 0; press < 80 && seen.length < labels.length; press += 1) {
+      await page.keyboard.press('Tab')
+      const focused = await page.evaluate((names) => {
+        const el = document.activeElement as HTMLElement | null
+        const label = el?.getAttribute('aria-label') || el?.textContent || ''
+        if (!names.includes(label.trim())) return null
+        const navEl = document.querySelector('nav[aria-label="Editor tools"]')!
+        const bar = navEl.getBoundingClientRect()
+        const box = el!.getBoundingClientRect()
+        return {
+          label: label.trim(),
+          x: box.x,
+          barX: bar.x,
+          scrollLeft: navEl.scrollLeft,
+        }
+      }, labels)
+      if (!focused) continue
+      seen.push(focused.label)
+      // Once the bar has scrolled, the leading fade is painted: the focused
+      // tab must sit clear of its 28px ramp (scroll-padding puts it at 36px+).
+      if (focused.scrollLeft > 0) {
+        expect(focused.x, `${focused.label} under the leading fade`).toBeGreaterThanOrEqual(
+          focused.barX + 34,
+        )
+      }
+    }
+    expect(seen).toEqual(labels)
+
+    // Backwards is where scroll-padding bites: Shift+Tab aligns each tab to
+    // the left edge, and without the pinned padding it lands under the fade.
+    const backwards: string[] = []
+    for (let press = 0; press < 80 && backwards.length < labels.length - 1; press += 1) {
+      await page.keyboard.press('Shift+Tab')
+      const focused = await page.evaluate((names) => {
+        const el = document.activeElement as HTMLElement | null
+        const label = (el?.getAttribute('aria-label') || el?.textContent || '').trim()
+        if (!names.includes(label)) return null
+        const navEl = document.querySelector('nav[aria-label="Editor tools"]')!
+        const bar = navEl.getBoundingClientRect()
+        const box = el!.getBoundingClientRect()
+        return { label, x: box.x, barX: bar.x, scrollLeft: navEl.scrollLeft }
+      }, labels)
+      if (!focused) continue
+      backwards.push(focused.label)
+      if (focused.scrollLeft > 0) {
+        // Polled: the page scrolls smoothly, so the settled position — not
+        // the mid-flight one — is what must clear the fade ramp.
+        await expect
+          .poll(
+            async () =>
+              page.evaluate(() => {
+                const el = document.activeElement as HTMLElement
+                const navEl = document.querySelector('nav[aria-label="Editor tools"]')!
+                return el.getBoundingClientRect().x - navEl.getBoundingClientRect().x
+              }),
+            { timeout: 3000 },
+          )
+          .toBeGreaterThanOrEqual(34)
+      }
+    }
+    expect(backwards).toEqual([...labels].reverse().slice(1))
+    const shot = await page.screenshot({ fullPage: true })
+    await testInfo.attach('tabbar-focus-700', { body: shot, contentType: 'image/png' })
+  })
+})

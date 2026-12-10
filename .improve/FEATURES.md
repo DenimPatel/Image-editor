@@ -2368,7 +2368,7 @@ or puts a colour-management claim in a comment.
 - **Notes:** Raised by the IMP-041 verifier. Non-blocking, but it is new code shipping with a test that does not bite, which is the same defect class as `e2e/a11y-measure.spec.ts`'s class-regex guards.
 
 ### IMP-143 — Pin `scroll-padding-inline` so a keyboard-focused chip is not hidden under the fade
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** accessibility
 - **Type:** bug-fix
 - **Area / files:** `src/components/editor/editor.module.css` (the scroller introduced by IMP-042), `src/hooks/useScrollEdges.ts`, `src/components/controls/ChipRow.tsx`

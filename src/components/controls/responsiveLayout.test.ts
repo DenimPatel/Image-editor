@@ -568,3 +568,17 @@ describe('anchored scrolling clears the sticky header by exactly its height (IMP
     expect(flat(base)).toContain('--ie-header-height: 119px')
   })
 })
+
+describe('a keyboard-focused chip scrolls clear of the edge fade (IMP-143)', () => {
+  it('the tab bar pins per-side scroll padding: fade ramp plus its own inset', () => {
+    const bar = rule(editor, '.tabBar')
+    expect(flat(declaration(bar, 'scroll-padding-left'))).toBe('calc(36px + var(--ie-safe-left))')
+    expect(flat(declaration(bar, 'scroll-padding-right'))).toBe('calc(36px + var(--ie-safe-right))')
+  })
+
+  it('chip rows pin the same clearance on both sides', () => {
+    const row = rule(controls, '.chipRow')
+    expect(declaration(row, 'scroll-padding-left')).toBe('36px')
+    expect(declaration(row, 'scroll-padding-right')).toBe('36px')
+  })
+})

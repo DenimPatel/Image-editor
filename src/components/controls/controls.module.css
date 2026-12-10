@@ -434,6 +434,10 @@
   align-content: flex-start;
   gap: 8px;
   overflow-x: auto;
+  /* Same contract as the tab bar (IMP-143): a focused chip scrolls clear of
+     the 34px fade ramp plus this row's 2px padding. */
+  scroll-padding-left: 36px;
+  scroll-padding-right: 36px;
   padding: 6px 2px 10px;
   scrollbar-width: none;
 }
