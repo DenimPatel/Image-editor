@@ -6,6 +6,9 @@ export const TIFF_TAG_ORIENTATION = 0x0112
 export const TIFF_TAG_X_RESOLUTION = 0x011a
 export const TIFF_TAG_Y_RESOLUTION = 0x011b
 export const TIFF_TAG_RESOLUTION_UNIT = 0x0128
+/** IFD0 pointer to the Exif sub-IFD, where ColorSpace (0xa001) lives. */
+export const TIFF_TAG_EXIF_IFD = 0x8769
+export const TIFF_TAG_COLOR_SPACE = 0xa001
 
 export type TiffEntry = { tag: number; type: number; values: readonly number[] }
 
@@ -101,6 +104,27 @@ function openTiff(bytes: Uint8Array, start: number, end: number): TiffView | nul
 }
 
 /**
+ * Locate an entry by tag inside the IFD whose count word sits at `base`.
+ * Returns -1 when the IFD itself or the entry runs past `end`.
+ */
+function entryInIfd(
+  bytes: Uint8Array,
+  base: number,
+  end: number,
+  little: boolean,
+  tag: number,
+): number {
+  if (base + 2 > end) return -1
+  const count = readU16(bytes, base, little)
+  for (let i = 0; i < count; i += 1) {
+    const at = base + 2 + i * 12
+    if (at + 12 > end) return -1
+    if (readU16(bytes, at, little) === tag) return at
+  }
+  return -1
+}
+
+/**
  * Locate an IFD0 entry by tag. A zero IFD0 offset is the TIFF way of saying
  * "this file has no IFD0" and an offset below 8 points back into the 8-byte
  * header; both used to be followed, which parsed the header itself as an
@@ -111,16 +135,7 @@ function findEntry(bytes: Uint8Array, start: number, end: number, tag: number): 
   if (!view) return -1
   const ifd0 = readU32(bytes, start + 4, view.little)
   if (ifd0 < 8) return -1
-  const base = start + ifd0
-  if (base + 2 > end) return -1
-
-  const count = readU16(bytes, base, view.little)
-  for (let i = 0; i < count; i += 1) {
-    const at = base + 2 + i * 12
-    if (at + 12 > end) return -1
-    if (readU16(bytes, at, view.little) === tag) return at
-  }
-  return -1
+  return entryInIfd(bytes, start + ifd0, end, view.little, tag)
 }
 
 /** Read IFD0 Orientation (0x0112) from a TIFF block at `bytes[start..end)`. */
@@ -157,4 +172,26 @@ export function readTiffDpi(bytes: Uint8Array, start: number, end: number): numb
     return Math.round(unit === 3 ? resolution * 2.54 : resolution)
   }
   return null
+}
+
+/**
+ * Read ColorSpace (0xa001) from the Exif sub-IFD of a TIFF block at
+ * `bytes[start..end)`. The tag carries 1 for sRGB and 65535 for
+ * "uncalibrated" (in practice often a wide-gamut space the writer did not
+ * name); anything else is reported as the raw code by the caller. Returns
+ * null when there is no Exif sub-IFD or no such entry — the common case for
+ * files that simply never recorded one.
+ */
+export function readTiffColorSpace(bytes: Uint8Array, start: number, end: number): number | null {
+  const view = openTiff(bytes, start, end)
+  if (!view) return null
+  const pointerAt = findEntry(bytes, start, end, TIFF_TAG_EXIF_IFD)
+  if (pointerAt < 0) return null
+  const type = readU16(bytes, pointerAt + 2, view.little)
+  if (type !== TIFF_TYPE_LONG) return null
+  const subIfd = readU32(bytes, pointerAt + 8, view.little)
+  if (subIfd < 8) return null
+  const at = entryInIfd(bytes, start + subIfd, end, view.little, TIFF_TAG_COLOR_SPACE)
+  if (at < 0) return null
+  return readU16(bytes, at + 8, view.little)
 }

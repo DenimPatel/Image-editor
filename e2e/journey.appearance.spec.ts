@@ -615,7 +615,7 @@ test.describe('the appearance panel at phone width (IMP-052)', () => {
     // positioning wrapper, which does not scroll).
     const scroller = dialog.locator('[data-e2e-appearance-scroller]')
     await dialog.evaluate((panel) => {
-      const body = [...panel.querySelectorAll('*')].find(
+      const body = Array.from(panel.querySelectorAll('*')).find(
         (el) => getComputedStyle(el).overflowY === 'auto',
       )
       body?.setAttribute('data-e2e-appearance-scroller', '')
@@ -654,7 +654,7 @@ test.describe('the appearance panel at phone width (IMP-052)', () => {
     await expect
       .poll(() =>
         dialog.evaluate((panel) => {
-          const body = [...panel.querySelectorAll('*')].find(
+          const body = Array.from(panel.querySelectorAll('*')).find(
             (el) => getComputedStyle(el).overflowY === 'auto',
           )
           return body ? body.scrollTop : -1

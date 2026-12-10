@@ -8,6 +8,7 @@ import { ImportScreen, OfflineBanner } from '../components/editor/ImportScreen'
 import { JobProgressBar } from '../components/editor/JobProgressBar'
 import { PresetPopover } from '../components/editor/PresetPopover'
 import { HistoryPanel } from '../components/editor/HistoryPanel'
+import { PhotoDetailsPanel } from '../components/editor/PhotoDetailsPanel'
 import { ResumeSessionCard } from '../components/editor/ResumeSessionCard'
 import { countEdits } from '../components/editor/resumeSummary'
 import { ToolSurface } from '../components/editor/ToolSurface'
@@ -173,8 +174,12 @@ export default function Editor() {
   const [presetName, setPresetName] = useState('')
   const [presetOpen, setPresetOpen] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [infoOpen, setInfoOpen] = useState(false)
   const thumbRef = useRef<string | null>(null)
   const bytesRef = useRef<SourceBytes | null>(null)
+  // Stable getter for the Photo details panel (IMP-017): the panel reads the
+  // held bytes from an effect, never during render.
+  const getSourceBytes = useCallback(() => bytesRef.current?.blob ?? null, [])
   const busyRef = useRef(false)
   const autosaveRef = useRef<Autosave | null>(null)
   /** Mirror-write failure kinds already toasted this session (IMP-094). */
@@ -816,14 +821,14 @@ export default function Editor() {
             onSaveRecipeFile={handleSaveRecipeFile}
             onShowHistory={() => setHistoryOpen(true)}
             onSavePreset={handleOpenPresets}
-            onInfo={() =>
-              pushToast(
-                `${source.width}×${source.height} source · ${useDocStore.getState().present.layers.length} layers`,
-              )
-            }
+            onInfo={() => setInfoOpen((open) => !open)}
+            infoOpen={infoOpen}
             onShowHelp={() => useUiStore.getState().setShowHelp(true)}
             canPaste={canPaste}
           />
+          {infoOpen && (
+            <PhotoDetailsPanel getBytes={getSourceBytes} onClose={() => setInfoOpen(false)} />
+          )}
           {historyOpen && <HistoryPanel onClose={() => setHistoryOpen(false)} />}
           {presetOpen && (
             <PresetPopover

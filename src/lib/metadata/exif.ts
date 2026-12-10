@@ -9,7 +9,13 @@ import {
 } from './jpeg'
 import type { MetadataPolicy } from './policy'
 import { applyCopyPlan, type CopyPiece, type CopyPlan } from './png'
-import { buildTiff, readTiffOrientation, TIFF_TAG_ORIENTATION, TIFF_TYPE_SHORT } from './tiff'
+import {
+  buildTiff,
+  readTiffColorSpace,
+  readTiffOrientation,
+  TIFF_TAG_ORIENTATION,
+  TIFF_TYPE_SHORT,
+} from './tiff'
 
 export type { MetadataPolicy }
 
@@ -128,4 +134,22 @@ export function stripJpegMetadata(bytes: Uint8Array, policy: MetadataPolicy): Ui
   const plan = planJpegCopy(bytes, policy)
   if (!plan) return new Uint8Array(bytes)
   return applyCopyPlan(bytes, plan)
+}
+
+/**
+ * The Exif ColorSpace code (0xa001) of a JPEG, or null when the file carries
+ * no Exif APP1 or the tag was never recorded. Read-only counterpart to the
+ * orientation handling above: it reports what the source file declared,
+ * without touching the bytes.
+ */
+export function readJpegColorSpace(bytes: Uint8Array): number | null {
+  const walk = walkJpeg(bytes)
+  if (!walk.ok) return null
+  for (const part of walk.parts) {
+    if (part.kind === 'scan') break
+    if (part.kind !== 'segment') continue
+    if (part.marker !== 0xe1 || !isExifApp1(bytes, part.dataStart, part.end)) continue
+    return readTiffColorSpace(bytes, part.dataStart + 6, part.end)
+  }
+  return null
 }

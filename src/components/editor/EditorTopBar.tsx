@@ -32,6 +32,8 @@ export type EditorTopBarProps = {
   onShowHistory: () => void
   onSavePreset: () => void
   onInfo: () => void
+  /** Whether the Photo details disclosure is open, shown as `aria-expanded` on its row. */
+  infoOpen: boolean
   onShowHelp: () => void
   canPaste: boolean
   /** Hand the document back to the import screen. Confirmed by the caller. */
@@ -49,6 +51,7 @@ export function EditorTopBar({
   onShowHistory,
   onSavePreset,
   onInfo,
+  infoOpen,
   onShowHelp,
   canPaste,
   onNewImage,
@@ -166,7 +169,14 @@ export function EditorTopBar({
         icon: HistoryGlyph,
         group: 'edits',
       },
-      { id: 'info', label: 'Photo details', onSelect: onInfo, icon: InfoGlyph, group: 'editor' },
+      {
+        id: 'info',
+        label: 'Photo details',
+        onSelect: onInfo,
+        icon: InfoGlyph,
+        group: 'editor',
+        expanded: infoOpen,
+      },
     ],
   })
 

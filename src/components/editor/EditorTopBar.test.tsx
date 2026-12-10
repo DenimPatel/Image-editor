@@ -25,6 +25,7 @@ function render(props: Partial<Parameters<typeof EditorTopBar>[0]> = {}) {
       onShowHistory={noop}
       onSavePreset={noop}
       onInfo={noop}
+      infoOpen={false}
       onShowHelp={noop}
       onNewImage={noop}
       canPaste
@@ -311,6 +312,28 @@ describe('D8-F11: the overflow menu is a real popover', () => {
     expect(info).toHaveBeenCalledOnce()
     expect(menu()).toBeNull()
     expect(document.activeElement).toBe(trigger())
+  })
+
+  it('Photo details exposes its disclosure state and raises no toast (IMP-017)', () => {
+    render({ infoOpen: true })
+    open()
+    const infoItem = items().find((item) => item.textContent === 'Photo details')
+    expect(infoItem?.getAttribute('aria-expanded')).toBe('true')
+    // Rows that control nothing carry no aria-expanded at all.
+    const historyItem = items().find((item) => item.textContent === 'Edit history')
+    expect(historyItem?.hasAttribute('aria-expanded')).toBe(false)
+
+    act(() => infoItem?.click())
+    // The old behaviour toasted "4032×3024 source · N layers" and vanished;
+    // activation must now only toggle the caller's disclosure.
+    expect(useUiStore.getState().toasts).toEqual([])
+  })
+
+  it('Photo details reads collapsed while its panel is closed (IMP-017)', () => {
+    render()
+    open()
+    const infoItem = items().find((item) => item.textContent === 'Photo details')
+    expect(infoItem?.getAttribute('aria-expanded')).toBe('false')
   })
 
   it('the trigger toggles closed on a second click', () => {

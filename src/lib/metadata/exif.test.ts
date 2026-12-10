@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { containsExif, planJpegCopy, stripJpegMetadata } from './exif'
+import { containsExif, planJpegCopy, readJpegColorSpace, stripJpegMetadata } from './exif'
 
 function concat(parts: Uint8Array[]): Uint8Array {
   const total = parts.reduce((sum, part) => sum + part.length, 0)
@@ -261,5 +261,61 @@ describe('planJpegCopy (D7-F10)', () => {
     expect(planJpegCopy(syntheticJpeg(4), 'all')).toBeNull()
     expect(planJpegCopy(new Uint8Array([1, 2, 3, 4]), 'strip')).toBeNull()
     expect(planJpegCopy(new Uint8Array([0xff, 0xd8, 0xff, 0xe1]), 'strip')).toBeNull()
+  })
+})
+
+/**
+ * An Exif APP1 whose sub-IFD carries ColorSpace (0xa001): header, IFD0 with
+ * the single ExifIFD pointer entry, then the sub-IFD. 8 + 18 + 18 = 44 bytes.
+ */
+function buildApp1ColorSpace(code: number, little: boolean): Uint8Array {
+  const tiff = new Uint8Array(44)
+  const view = new DataView(tiff.buffer)
+  tiff[0] = little ? 0x49 : 0x4d
+  tiff[1] = little ? 0x49 : 0x4d
+  view.setUint16(2, 42, little)
+  view.setUint32(4, 8, little)
+  view.setUint16(8, 1, little)
+  view.setUint16(10, 0x8769, little)
+  view.setUint16(12, 4, little)
+  view.setUint32(14, 1, little)
+  view.setUint32(18, 26, little)
+  view.setUint16(26, 1, little)
+  view.setUint16(28, 0xa001, little)
+  view.setUint16(30, 3, little)
+  view.setUint32(32, 1, little)
+  view.setUint16(36, code, little)
+
+  const chunk = new Uint8Array(4 + 6 + tiff.length)
+  chunk[0] = 0xff
+  chunk[1] = 0xe1
+  const length = 6 + tiff.length + 2
+  chunk[2] = (length >> 8) & 0xff
+  chunk[3] = length & 0xff
+  chunk.set([0x45, 0x78, 0x69, 0x66, 0x00, 0x00], 4)
+  chunk.set(tiff, 10)
+  return chunk
+}
+
+describe('readJpegColorSpace', () => {
+  it('reads the ColorSpace code out of the Exif sub-IFD', () => {
+    expect(readJpegColorSpace(concat([SOI, buildApp1ColorSpace(1, true), SOS]))).toBe(1)
+    expect(readJpegColorSpace(concat([SOI, buildApp1ColorSpace(65535, false), SOS]))).toBe(65535)
+  })
+
+  it('is null without an Exif sub-IFD, without APP1, and off JPEGs', () => {
+    // The orientation-only APP1 has IFD0 entries but no Exif pointer.
+    expect(readJpegColorSpace(sampleJpeg(6, true).bytes)).toBeNull()
+    expect(readJpegColorSpace(concat([SOI, APP0, SOS]))).toBeNull()
+    expect(readJpegColorSpace(new Uint8Array([1, 2, 3, 4]))).toBeNull()
+    expect(readJpegColorSpace(new Uint8Array([0xff, 0xd8, 0xff, 0xe1]))).toBeNull()
+  })
+
+  it('ignores a pointer to a sub-IFD outside the segment', () => {
+    const app1 = buildApp1ColorSpace(1, true)
+    const view = new DataView(app1.buffer, app1.byteOffset)
+    // The pointer value sits at TIFF offset 18, i.e. chunk offset 10 + 18.
+    view.setUint32(28, 9000, true)
+    expect(readJpegColorSpace(concat([SOI, app1, SOS]))).toBeNull()
   })
 })

@@ -186,6 +186,44 @@
   cursor: pointer;
 }
 
+/* The Photo details disclosure (IMP-017): the menu popover surface with a
+   definition list inside. Width matches HistoryPanel so the two dialogs the
+   More menu opens sit in the same place at the same size. */
+.photoDetails {
+  width: 300px;
+  max-width: calc(100vw - 16px);
+}
+.photoDetailsHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 6px 6px;
+}
+.photoDetailsHead p {
+  margin: 0;
+}
+.photoInfoList {
+  margin: 0 6px 6px;
+}
+.photoInfoRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 6px 0;
+}
+.photoInfoRow dt {
+  color: var(--ie-text-dim, var(--ie-text));
+  font-size: var(--font-xs);
+}
+.photoInfoRow dd {
+  margin: 0;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  text-align: right;
+}
+
 .canvasRegion {
   position: relative;
   flex: 1;

@@ -186,7 +186,7 @@ started*, not one of those six. Nothing below is claimed `Working`.
 - **Notes:** The AGENTS.md rule that a `Working` row must name a greppable test applies here, so the doc change and the test land together or not at all.
 
 ### IMP-017 — Replace the "Photo details" info toast with a persistent, reachable disclosure
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** improvement
 - **Area / files:** `src/components/editor/EditorTopBar.tsx:112`

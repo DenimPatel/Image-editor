@@ -44,6 +44,13 @@ export type MenuItem = {
    * stated in the menu rather than implied by spacing.
    */
   group?: string
+  /**
+   * Whether a region this row controls is currently open (IMP-017). Rendered
+   * as `aria-expanded` only when defined: most rows control nothing, and an
+   * `aria-expanded="false"` on a plain menuitem would claim it toggles
+   * something it does not.
+   */
+  expanded?: boolean
 }
 
 export type UseMenuPopoverOptions = {
@@ -197,6 +204,7 @@ export function useMenuPopover({ label, items }: UseMenuPopoverOptions) {
                   role="menuitem"
                   disabled={item.disabled}
                   aria-disabled={item.disabled || undefined}
+                  aria-expanded={item.expanded}
                   aria-describedby={descriptionId}
                   className={styles.menuItem}
                   ref={(node) => {
