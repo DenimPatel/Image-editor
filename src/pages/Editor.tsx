@@ -19,7 +19,7 @@ import { ToastStack } from '../components/controls/Toast'
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts'
 import { useAppearance } from '../hooks/useAppearance'
 import { autoAdjust, autoChangedKeys, buildHistogram } from '../lib/auto'
-import { describeUnsupported } from '../lib/accept'
+import { describeDecodeFailure, describeSampleFailure, describeUnsupported } from '../lib/accept'
 import { confirmDestructive } from '../lib/confirm'
 import { decodeImageBlob, decodeImageFile, decodeImageUrl, ImageTooLargeError } from '../lib/decode'
 import { confirmThen, deletePresetRequest, discardSessionRequest } from '../lib/destructive'
@@ -353,11 +353,7 @@ export default function Editor() {
         const bitmap = await decodeImageFile(file)
         loadBitmap(bitmap, file.name.replace(/\.[^/.]+$/, ''), file.type, file)
       } catch (cause) {
-        setError(
-          cause instanceof ImageTooLargeError
-            ? cause.message
-            : 'Could not read that file as an image.',
-        )
+        setError(describeDecodeFailure(file, cause))
       } finally {
         setBusy(false)
       }
@@ -374,9 +370,7 @@ export default function Editor() {
         const { bitmap, blob, mime } = await decodeImageUrl(url)
         loadBitmap(bitmap, label, mime, blob)
       } catch (cause) {
-        setError(
-          cause instanceof ImageTooLargeError ? cause.message : 'Could not load that sample image.',
-        )
+        setError(describeSampleFailure(label, cause))
       } finally {
         setBusy(false)
       }

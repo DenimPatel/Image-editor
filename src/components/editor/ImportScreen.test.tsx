@@ -71,19 +71,21 @@ describe('D7-F02: a pending decode is announced and the grid is inert', () => {
   })
 })
 
-describe('D7-F02: a failed decode is an alert, not decoration', () => {
+describe('D7-F02: a failed decode is a polite live region, not decoration', () => {
   it('renders the error in a live region', () => {
     act(() => {
       harness.render(
         <ImportScreen onFile={noop} onSample={noop} error="That file could not be decoded" />,
       )
     })
-    const alert = harness.container.querySelector('[role="alert"]')
+    const alert = harness.container.querySelector('[class*="errorText"]')
     expect(alert?.textContent).toBe('That file could not be decoded')
+    expect(alert?.getAttribute('role')).toBe('status')
+    expect(alert?.getAttribute('aria-live')).toBe('polite')
   })
 
-  it('shows no alert when there is no error', () => {
-    expect(harness.container.querySelector('[role="alert"]')).toBeNull()
+  it('shows no error when there is no error', () => {
+    expect(harness.container.querySelector('[class*="errorText"]')).toBeNull()
   })
 })
 

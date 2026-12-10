@@ -227,7 +227,7 @@ export function ImportScreen({
       ) : null}
 
       {error ? (
-        <p role="alert" className={styles.errorText}>
+        <p role="status" aria-live="polite" className={styles.errorText}>
           {error}
         </p>
       ) : null}

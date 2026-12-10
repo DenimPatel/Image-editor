@@ -272,7 +272,7 @@ test.describe('a HEIC dropped on the import screen (IMP-117)', () => {
         new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }),
       )
     })
-    const alert = page.getByRole('alert')
+    const alert = page.getByRole('status').filter({ hasText: /can’t decode HEIC/ })
     await expect(alert).toContainText('can’t decode HEIC/HEIF')
     await expect(alert).toContainText('iPhone Photos')
     await expect(alert).toContainText('Preview')

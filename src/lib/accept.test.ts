@@ -3,7 +3,9 @@ import {
   ACCEPT_ATTR,
   ACCEPTED_IMAGE_TYPES,
   acceptedFormatsLabel,
+  describeDecodeFailure,
   describeOversized,
+  describeSampleFailure,
   describeUnsupported,
   isHeic,
   MAX_INPUT_BYTES,
@@ -84,5 +86,35 @@ describe('describeUnsupported', () => {
     expect(result).toContain('256 MB')
     expect(result).not.toMatch(/256\.00/)
     expect(describeUnsupported(file('ok.jpg', 'image/jpeg', MAX_INPUT_BYTES))).toBeNull()
+  })
+})
+
+describe('import failure wording (IMP-029)', () => {
+  it('a corrupt decode names the file, the likely cause and the next step', () => {
+    const message = describeDecodeFailure(
+      file('broken.jpg', 'image/jpeg'),
+      new Error('decode boom'),
+    )
+    expect(message).toContain('broken.jpg')
+    expect(message).toContain('corrupt or truncated')
+    expect(message).toContain('different copy')
+  })
+
+  it('the too-many-pixels refusal keeps its own precise message', () => {
+    const tooLarge = new Error('too many pixels')
+    tooLarge.name = 'ImageTooLargeError'
+    expect(describeDecodeFailure(file('huge.jpg', 'image/jpeg'), tooLarge)).toBe('too many pixels')
+  })
+
+  it('a sample download failure names the connection remedy; a decode failure names a different sample', () => {
+    expect(describeSampleFailure('Sample 1', new TypeError('Failed to fetch'))).toContain(
+      'check your connection',
+    )
+    expect(describeSampleFailure('Sample 1', new Error('HTTP 404'))).toContain(
+      'tap the sample again',
+    )
+    expect(describeSampleFailure('Sample 1', new Error('not an image'))).toContain(
+      'different sample',
+    )
   })
 })

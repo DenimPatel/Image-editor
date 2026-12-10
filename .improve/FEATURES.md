@@ -382,7 +382,7 @@ The dialog itself: focus lands on the **safe** control, Escape cancels (captured
 - **Notes:** Cloning a user preset is a common user motion with no case either; add it here if the popover already supports it, otherwise log it as a follow-up rather than growing this item.
 
 ### IMP-029 — A failed import says what failed and offers a way forward
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** improvement
 - **Area / files:** `src/components/ImportScreen.tsx:124`, `src/pages/Editor.tsx:289`, `src/lib/assets/network.ts`

@@ -134,7 +134,13 @@ function fileInput(): HTMLInputElement {
 }
 
 function busy(): Element | null {
-  return harness.container.querySelector('[role="status"]')
+  // Any live region EXCEPT the import error itself (now also a polite status,
+  // IMP-029): callers mean "is something still working/announcing activity".
+  return (
+    Array.from(harness.container.querySelectorAll('[role="status"]')).find(
+      (node) => !String(node.className).includes('errorText'),
+    ) ?? null
+  )
 }
 
 /**
@@ -148,11 +154,19 @@ function busy(): Element | null {
  * different questions and this is the one the tests mean.
  */
 function pending(): Element | null {
-  return harness.container.querySelector('[data-testid="import-screen"] [role="status"]')
+  // By its sentence, not by role alone: the import error is also a polite
+  // status now (IMP-029) and precedes this one in the DOM.
+  return (
+    Array.from(
+      harness.container.querySelectorAll('[data-testid="import-screen"] [role="status"]'),
+    ).find((node) => node.textContent?.includes('Opening image')) ?? null
+  )
 }
 
 function errorText(): string | null {
-  return harness.container.querySelector('[role="alert"]')?.textContent ?? null
+  // The import error is a polite live region now (IMP-029), not an alert;
+  // scoped by its class because the pending sentence is also a polite status.
+  return harness.container.querySelector('[class*="errorText"]')?.textContent ?? null
 }
 
 async function flush(): Promise<void> {
@@ -286,7 +300,7 @@ describe('the drop zone', () => {
       await Promise.resolve()
     })
     expect(busy()).toBeNull()
-    expect(errorText()).toBe('Could not read that file as an image.')
+    expect(errorText()).toContain('corrupt or truncated')
     expect(useDocStore.getState().present.source).toBeNull()
   })
 
@@ -336,7 +350,7 @@ describe('the drop zone', () => {
     renderEditor()
     dropFiles([image()])
     await waitFor(() => errorText() !== null)
-    expect(errorText()).toBe('Could not read that file as an image.')
+    expect(errorText()).toContain('corrupt or truncated')
   })
 
   it('reports an image past this device’s pixel ceiling with both numbers', async () => {
@@ -533,7 +547,7 @@ describe('the sample tiles', () => {
       sampleButtons()[0].click()
     })
     await waitFor(() => errorText() !== null)
-    expect(errorText()).toBe('Could not load that sample image.')
+    expect(errorText()).toContain('check your connection')
     // The pending sentence is gone, by name and not merely "no status node": the
     // first render that shows the error must already have dropped the busy state,
     // because a stuck spinner on a failed import is a spinner with nothing behind it.
