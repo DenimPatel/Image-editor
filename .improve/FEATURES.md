@@ -943,7 +943,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** `axe` will not catch "no accessible value" on a colour input — it is a judgement call, not a rule violation, so this item's gate is the new unit test, not the axe run. Absorbs the one non-stylistic half of deleted IMP-067 (the `appearance: auto` colour input painting square corners inside a rounded frame); the radius-scale and focus-ring-token consolidation in IMP-067 was deleted as cosmetic churn that no test could check.
 
 ### IMP-051 — Make Download the visually dominant action in the Export sheet
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** visual-consistency
 - **Type:** improvement
 - **Area / files:** `src/components/tools/ExportPanel.tsx`, `src/components/tools/exportSheet.module.css`, evidence `.improve/artifacts/baseline/desktop-16-export-download-belowfold.png`

@@ -884,3 +884,47 @@ test.describe('recently exported (IMP-127)', () => {
     expect(readImageHeader(readFileSync(secondPath as string))).toEqual(firstHeader)
   })
 })
+
+test.describe('Download is the primary action (IMP-051)', () => {
+  test('filled accent, taller-or-equal, strictly larger than each sibling at 1280px', async ({
+    page,
+    goto,
+    clearStorage,
+    loadSample,
+    openTool,
+    settle,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await settle()
+    const panel = await openTool('Export')
+
+    const boxes: Record<string, { width: number; height: number } | null> = {}
+    const backgrounds: Record<string, string> = {}
+    // Share only renders where `navigator.canShare({files})` holds — headless
+    // Chromium says no, so the comparison set is whoever is actually there.
+    const present: string[] = []
+    for (const name of ['Download', 'Share', 'Copy', 'Multi-size zip']) {
+      const button = panel.getByRole('button', { name: new RegExp(`^${name}`) })
+      if ((await button.count()) === 0) continue
+      present.push(name)
+      await expect(button).toBeVisible()
+      boxes[name] = await button.boundingBox()
+      backgrounds[name] = await button.evaluate((el) => getComputedStyle(el).backgroundColor)
+    }
+    expect(present.length).toBeGreaterThanOrEqual(2)
+    const download = boxes.Download!
+    expect(download).not.toBeNull()
+    for (const name of present.filter((n) => n !== 'Download')) {
+      expect(backgrounds.Download).not.toBe(backgrounds[name])
+      const other = boxes[name]!
+      expect(other).not.toBeNull()
+      expect(download.height).toBeGreaterThanOrEqual(other.height)
+      expect(download.width * download.height).toBeGreaterThan(other.width * other.height)
+    }
+    const shot = await page.screenshot({ fullPage: true })
+    await testInfo.attach('export-primary-1280', { body: shot, contentType: 'image/png' })
+  })
+})

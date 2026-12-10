@@ -1056,7 +1056,7 @@ export function ExportSheet({
       <div className={panel.actions}>
         <button
           type="button"
-          className={styles.textButton}
+          className={`${styles.textButton} ${styles.textButtonPrimary} ${panel.downloadAction}`}
           onClick={handleDownload}
           disabled={busy || !source}
         >

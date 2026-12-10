@@ -154,6 +154,12 @@
   gap: 6px;
   transition: border-color calc(var(--dur-quick) * var(--motion-factor)) var(--ease-standard);
 }
+/* The one primary action (IMP-051): filled accent via `.textButtonPrimary`,
+   on its own full-width row so hierarchy reads in size as well as fill — a
+   lone last-row sibling would otherwise out-grow it by wrapping alone. */
+.actions .downloadAction {
+  flex: 1 1 100%;
+}
 .actions svg {
   flex: 0 0 auto;
   width: calc(16px * var(--icon-scale));
