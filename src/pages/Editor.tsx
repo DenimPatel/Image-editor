@@ -66,6 +66,7 @@ import { assetStore } from '../model/assetsSingleton'
 import { croppedSize } from '../model/selectors'
 import { renderExportCanvas } from '../render/exportCanvas'
 import { liveAssetIds, useDocStore } from '../store/docStore'
+import { installUnloadGuard } from './editorUnloadGuard'
 import {
   applyComputedDocument,
   loadUnknownDocument,
@@ -274,7 +275,19 @@ export default function Editor() {
     )
     autosaveRef.current = autosave
     const detach = attachUnloadFlush(window, () => void autosave.flush())
+    // The tab-close guard (IMP-035): prompt only for edits the mirror has
+    // not caught. In-app navigation never reaches `beforeunload`, and the
+    // flush above covers this component's own teardown.
+    const uninstallGuard = installUnloadGuard(() => {
+      const state = useDocStore.getState()
+      return {
+        present: state.present,
+        mirroredDoc: readMirror()?.doc ?? null,
+        hasHistory: state.past.length > 0,
+      }
+    })
     return () => {
+      uninstallGuard()
       detach()
       autosave.dispose()
       autosaveRef.current = null

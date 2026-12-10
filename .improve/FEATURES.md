@@ -331,7 +331,7 @@ The dialog itself: focus lands on the **safe** control, Escape cancels (captured
 - **Priority score:** 5 x 4 / 2 = 10
 - **Notes:** The `50 ms` bound in clause 3 is my estimate of what `pagehide` tolerates; treat it as a starting value to be measured, not a researched figure. On mobile Safari, `pagehide` is the only reliable signal and the number may need to be lower.**SUPERSEDED — no work needed.** The flush the headline block required already exists: `pagehide` and `visibilitychange` are both handled in `src/lib/persist/autosave.ts`. `beforeunload` was **deliberately avoided** — it is unreliable on mobile Safari and it penalises the back/forward cache. This item's premise ("I am not certain a `beforeunload` flush exists today") was the right thing for the analyst to flag and the answer is that a better mechanism is already in place. Folded into IMP-006 clause 4 rather than implemented twice.
 ### IMP-035 — A "you are leaving a document with edits" guard on browser navigation
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** improvement
 - **Area / files:** `src/pages/Editor.tsx:340-347`, `src/components/editor/EditorTopBar.tsx:116-175`

@@ -133,6 +133,33 @@ test.describe('the editor from the Hub', () => {
     expect(reopened.source?.assetId).toBe(second.source?.assetId)
   })
 
+  test('leaving for the Hub with unsaved edits neither prompts nor loses them (IMP-035)', async ({
+    page,
+    goto,
+    clearStorage,
+    loadSample,
+    readDoc,
+    settle,
+  }) => {
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await settle()
+    const before = await readDoc()
+    await editOnce(page)
+
+    // Hub-bound in-app navigation: the router owns it and the unload guard
+    // must never turn it into a browser prompt (the test completing at all
+    // is half the assertion; the edit surviving the round trip is the other).
+    await page.getByRole('button', { name: 'Close editor' }).click()
+    await expect(page.getByRole('link', { name: 'Start editing' })).toBeVisible()
+    await page.getByRole('link', { name: 'Start editing' }).click()
+    await settle()
+
+    const reopened = await readDoc()
+    expect(reopened.geometry.crop).not.toEqual(before.geometry.crop)
+  })
+
   test('a door that names a tool opens that tool, and keeps the photograph', async ({
     page,
     goto,
