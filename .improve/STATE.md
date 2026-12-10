@@ -177,10 +177,18 @@ dependency-free; do all four as a block so the headline lands whole rather than 
   Draw copy, invariant-6 alias in the IMP-035 wiring) — all fixed in the sweep commit;
   affected suites re-run green (163). E2E list **770 in 51 files**; build green. Docs
   counts refreshed again (3396/179 → 3421/182, 727/49 → 770/51) — they move every batch
+  by design now. Independent verification `.improve/reports/verify-batch-5-20261209.md`:
+  all PASS. DONE total now 62; TODO 60. Registry length 61.
 - **Sweep 6 (next 10: IMP-045/047/119/053/030/061/054/065/021/138):** full unit suite
   **3425 passed / 183 files**, build green, e2e list **774 in 52 files** (verified live by
   the batch verifier). Independent verification `.improve/reports/verify-batch-6-20261209.md`:
   all 10 PASS, no fixes needed. Docs counts refreshed (3421/182 → 3425/183). DONE total
   now 72; TODO 50. Registry length 62.
-  by design now. Independent verification `.improve/reports/verify-batch-5-20261209.md`:
-  all PASS. DONE total now 62; TODO 60. Registry length 61.
+- **Sweep 7 (next 12: IMP-134/122/108/139/140/022/020/029/023/024/025 + IMP-118 NEEDS-HUMAN):**
+  full unit suite **3437 tests / 183 files** — 3 failures found, all downstream of IMP-029
+  (busy()/errorText() helpers matching the new polite status; sample describer dropping
+  the too-many-pixels message) — fixed in the sweep commit. Build green; e2e list
+  **807 in 55 files**. Independent verification `.improve/reports/verify-batch-7-20261209.md`:
+  all PASS (IMP-139 medium-detent reading and IMP-025 dispatched-touch noted as disclosed
+  asterisks). Docs counts refreshed again (3425/183 → 3437/183, 774/52 → 807/55).
+  DONE total now 84; TODO 45 (incl. NEEDS-HUMAN). Registry length 62.
