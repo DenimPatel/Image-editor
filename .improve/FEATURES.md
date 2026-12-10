@@ -1970,7 +1970,7 @@ or puts a colour-management claim in a comment.
 
 ### IMP-127 — Keep a list of what this session has already exported, and re-export from it
 
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** feature
 - **Type:** new-feature
 - **Area / files:** `src/components/tools/ExportSheet.tsx:87` (the `ExportAction` union), `src/components/tools/ExportSheet.tsx:365` (`handleDownload`) and `:889` (where the download caption already names the file), `src/store/uiStore.ts:65` (the chrome persistence the job list already uses), `src/lib/encode.ts:131` (`downloadBlob`)

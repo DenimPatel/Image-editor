@@ -23,7 +23,7 @@ import { renderExportCanvas } from '../../render/exportCanvas'
 import { createId } from '../../model/ids'
 import { setOutput } from '../../store/actions'
 import { useDocStore } from '../../store/docStore'
-import { useUiStore } from '../../store/uiStore'
+import { useUiStore, type RecentExport } from '../../store/uiStore'
 import { SegmentedControl } from '../controls/SegmentedControl'
 import { Slider } from '../controls/Slider'
 import { Stepper } from '../controls/Stepper'
@@ -144,6 +144,9 @@ export function ExportSheet({
   const exportSource = useFlagSource('export')
   const [estimate, setEstimate] = useState<EstimateResult | null>(null)
   const [lastProof, setLastProof] = useState<ExportProof | null>(null)
+  const lastProofRef = useRef<ExportProof | null>(null)
+  const recentlyExported = useUiStore((state) => state.recentlyExported)
+  const appendRecentExport = useUiStore((state) => state.appendRecentExport)
   const [running, setRunning] = useState<ExportAction | null>(null)
   const [failure, setFailure] = useState<PanelFailure | null>(null)
   const [widths, setWidths] = useState<number[]>(DEFAULT_MULTI_SIZE_WIDTHS)
@@ -295,25 +298,50 @@ export function ExportSheet({
   )
 
   const buildBlob = useCallback(
-    (signal: AbortSignal, onProgress: (progress: number) => void) => {
+    (signal: AbortSignal, onProgress: (progress: number) => void, forDoc: Doc = doc) => {
       if (!source) return Promise.reject(new Error('No image loaded'))
       // Download, Share and Copy all render through here, so this is the one
       // place the Cancel button has to reach: without the signal the abort
       // only landed between stages, after every GPU pass had already run.
-      return renderExportCanvas(source, doc, undefined, { signal })
-        .then((canvas) => encodeDocument(canvas, doc, { signal, onProgress }))
+      return renderExportCanvas(source, forDoc, undefined, { signal })
+        .then((canvas) => encodeDocument(canvas, forDoc, { signal, onProgress }))
         .then(async (encoded) => {
           // Read the proof back from the produced bytes (IMP-116): the strip
           // shows what the file says, not what the settings asked for. The
           // estimate path encodes through its own call and never lands here.
           if (!signal.aborted) {
             const bytes = new Uint8Array(await encoded.blob.arrayBuffer())
-            if (!signal.aborted) setLastProof(readExportProof(doc.output.format, bytes))
+            if (!signal.aborted) {
+              const proof = readExportProof(forDoc.output.format, bytes)
+              lastProofRef.current = proof
+              setLastProof(proof)
+            }
           }
           return encoded
         })
     },
     [source, doc],
+  )
+
+  /**
+   * Record a completed single-file export (IMP-127). The byte count is the
+   * produced Blob's own size — never the estimate's figure — and the pixel
+   * size comes from the proof read back in `buildBlob` (falling back to the
+   * output size only when the header could not be read).
+   */
+  const recordExport = useCallback(
+    (encoded: EncodedDocument, filename: string, forOutput: Doc['output']) => {
+      const proof = lastProofRef.current
+      appendRecentExport({
+        filename,
+        format: forOutput.format,
+        width: proof?.width ?? effectiveOutputSize({ ...doc, output: forOutput }).width,
+        height: proof?.height ?? effectiveOutputSize({ ...doc, output: forOutput }).height,
+        bytes: encoded.blob.size,
+        output: forOutput,
+      })
+    },
+    [appendRecentExport, doc],
   )
 
   /**
@@ -391,6 +419,7 @@ export function ExportSheet({
         return encoded
       },
       (encoded) => {
+        recordExport(encoded, exportName, output)
         // A file that missed the cap it was asked for is not a plain success,
         // and it used to be announced as one: a green "Exported" followed by a
         // red line about the size, which reads as two unrelated events.
@@ -405,16 +434,35 @@ export function ExportSheet({
       },
       () => pushToast('Export cancelled', 'info'),
     )
-  }, [
-    buildBlob,
-    exportName,
-    output.format,
-    output.targetBytes,
-    pushToast,
-    reportFailure,
-    runJob,
-    source,
-  ])
+  }, [buildBlob, exportName, output, recordExport, pushToast, reportFailure, runJob, source])
+
+  const handleReexport = useCallback(
+    async (record: RecentExport) => {
+      if (!source) return
+      const present = useDocStore.getState().present
+      await runJob(
+        'download',
+        'Exporting',
+        async (signal, onProgress) => {
+          const encoded = await buildBlob(signal, onProgress, {
+            ...present,
+            output: record.output,
+          })
+          downloadBlob(encoded.blob, record.filename)
+          return encoded
+        },
+        (encoded) => {
+          recordExport(encoded, record.filename, record.output)
+          pushToast('Exported', 'success')
+        },
+        (error) => {
+          reportFailure(describeDownloadFailure(error, record.format))
+        },
+        () => pushToast('Export cancelled', 'info'),
+      )
+    },
+    [buildBlob, pushToast, recordExport, reportFailure, runJob, source],
+  )
 
   const handlePlainSave = useCallback(async () => {
     if (!source) return
@@ -498,6 +546,7 @@ export function ExportSheet({
         return encoded
       },
       (encoded) => {
+        recordExport(encoded, exportName, output)
         if (!encoded.metTarget && output.targetBytes !== null) {
           pushToast(`Shared over the ${convertBytes(output.targetBytes)} limit`, 'error')
           return
@@ -522,7 +571,8 @@ export function ExportSheet({
     buildBlob,
     exportName,
     fileName,
-    output.targetBytes,
+    output,
+    recordExport,
     pushToast,
     reportFailure,
     runJob,
@@ -930,6 +980,33 @@ export function ExportSheet({
         </p>
       )}
       {lastProof && <ExportProofStrip proof={lastProof} />}
+      {recentlyExported.length > 0 && (
+        <div>
+          <p className={styles.sectionTitle}>Recently exported</p>
+          <ul aria-label="Recently exported" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+            {recentlyExported.map((record) => (
+              <li
+                key={`${record.filename}-${record.bytes}-${record.width}x${record.height}`}
+                className={styles.hint}
+                style={{ display: 'flex', alignItems: 'center', gap: 8 }}
+              >
+                <span>
+                  {record.filename} · {record.format.toUpperCase()} · {record.width} ×{' '}
+                  {record.height} · {convertBytes(record.bytes)}
+                </span>
+                <button
+                  type="button"
+                  className={styles.textButton}
+                  aria-label={`Re-export ${record.filename}`}
+                  onClick={() => void handleReexport(record)}
+                >
+                  Re-export
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {targetOverrun && lastEstimate && (
         <p role="alert" style={{ color: ERROR_INK, fontSize: '0.8125rem' }}>
           Over target: even the lowest quality this export can reach is{' '}

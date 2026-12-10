@@ -3,7 +3,7 @@ import { bandCrop, inkBounds, signatureOf } from './pixels'
 import { patchFirstLayer, setOutput, transformFirstLayer } from './store'
 import { waitForEstimate } from './scene'
 import { effectiveOutputSize } from '../src/model/selectors'
-import { writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { unzipSync } from 'fflate'
 import type { Locator } from '@playwright/test'
 
@@ -844,5 +844,43 @@ test.describe('the export proof strip reads the produced bytes (IMP-116)', () =>
         : `${Math.round((800 * sourceWidth) / sourceHeight)} × 800 px`
     await expect(strip).toContainText(expectedDims)
     await expect(strip).toContainText('DPI')
+  })
+})
+
+test.describe('recently exported (IMP-127)', () => {
+  test.beforeEach(async ({ page, goto, clearStorage, loadSample, settle }) => {
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await settle()
+    await setOutput(page, { resize: { mode: 'width', width: 480 } })
+    await settle()
+  })
+
+  test('the row names the file, and Re-export downloads the same file again', async ({
+    page,
+    openTool,
+    settle,
+  }) => {
+    const panel = await openTool('Export')
+    const firstDownload = page.waitForEvent('download')
+    await panel.getByRole('button', { name: /^Download/ }).click()
+    const first = await firstDownload
+    const firstPath = await first.path()
+    expect(firstPath).not.toBeNull()
+    const firstHeader = readImageHeader(readFileSync(firstPath as string))
+    await settle()
+
+    const list = panel.getByRole('list', { name: 'Recently exported' })
+    await expect(list).toBeVisible()
+    await expect(list).toContainText(first.suggestedFilename())
+
+    const secondDownload = page.waitForEvent('download')
+    await panel.getByRole('button', { name: `Re-export ${first.suggestedFilename()}` }).click()
+    const second = await secondDownload
+    expect(second.suggestedFilename()).toBe(first.suggestedFilename())
+    const secondPath = await second.path()
+    expect(secondPath).not.toBeNull()
+    expect(readImageHeader(readFileSync(secondPath as string))).toEqual(firstHeader)
   })
 })

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { Doc, ExportFormat } from '../model/types'
 
 /**
  * Non-undoable UI state, deliberately separate from the document so undo
@@ -160,6 +161,65 @@ function persistErrorLog(log: LoggedError[]): void {
   safeSet(ERROR_LOG_KEY, JSON.stringify({ v: ERROR_LOG_VERSION, entries: log }))
 }
 
+/**
+ * One entry in the Recently exported list (IMP-127): what was written,
+ * read back from the produced Blob — filename, format, pixel dimensions
+ * and byte size — plus the output settings that produced it, so a row can
+ * re-export the same file. Chrome only: persisted like the error log,
+ * never in `Doc`, and appending one pushes no history entry.
+ */
+export type RecentExport = {
+  filename: string
+  format: ExportFormat
+  width: number
+  height: number
+  bytes: number
+  output: Doc['output']
+}
+
+export const RECENT_EXPORTS_KEY = 'image-editor-recent-exports'
+const RECENT_EXPORTS_VERSION = 1
+export const RECENT_EXPORTS_MAX = 12
+
+const EXPORT_FORMATS: readonly ExportFormat[] = ['jpeg', 'png', 'webp', 'avif', 'pdf']
+
+function isRecentExport(value: unknown): value is RecentExport {
+  if (typeof value !== 'object' || value === null) return false
+  const record = value as Record<string, unknown>
+  return (
+    typeof record.filename === 'string' &&
+    typeof record.format === 'string' &&
+    (EXPORT_FORMATS as readonly string[]).includes(record.format) &&
+    typeof record.width === 'number' &&
+    Number.isFinite(record.width) &&
+    typeof record.height === 'number' &&
+    Number.isFinite(record.height) &&
+    typeof record.bytes === 'number' &&
+    Number.isFinite(record.bytes) &&
+    typeof record.output === 'object' &&
+    record.output !== null
+  )
+}
+
+export function readRecentExports(): RecentExport[] {
+  const raw = safeGet(RECENT_EXPORTS_KEY)
+  if (!raw) return []
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return []
+  }
+  if (typeof parsed !== 'object' || parsed === null) return []
+  const record = parsed as { v?: unknown; entries?: unknown }
+  if (record.v !== RECENT_EXPORTS_VERSION || !Array.isArray(record.entries)) return []
+  return record.entries.filter(isRecentExport).slice(0, RECENT_EXPORTS_MAX)
+}
+
+function persistRecentExports(list: RecentExport[]): void {
+  safeSet(RECENT_EXPORTS_KEY, JSON.stringify({ v: RECENT_EXPORTS_VERSION, entries: list }))
+}
+
 export type Viewport = {
   scale: number
   x: number
@@ -184,6 +244,9 @@ export type UiStore = {
   toasts: Toast[]
   /** Error toasts that outlived the 3.2 s dismissal. See `ERROR_LOG_KEY`. */
   errorLog: LoggedError[]
+  /** Recently exported files, newest first (IMP-127). Chrome, persisted. */
+  recentlyExported: RecentExport[]
+  appendRecentExport: (record: RecentExport) => void
   showHelp: boolean
   /**
    * An encode is running right now.
@@ -248,6 +311,7 @@ export const useUiStore = create<UiStore>((set) => ({
   jobs: [],
   toasts: [],
   errorLog: readErrorLog(),
+  recentlyExported: readRecentExports(),
   showHelp: false,
   exportBusy: false,
 
@@ -303,6 +367,12 @@ export const useUiStore = create<UiStore>((set) => ({
   // The reader's storage, so the reader deletes it. No confirmation and no
   // grace period: a "are you sure" on the only control that removes data the
   // app kept about them is the wrong kind of caution.
+  appendRecentExport: (record) =>
+    set((state) => {
+      const next = [record, ...state.recentlyExported].slice(0, RECENT_EXPORTS_MAX)
+      persistRecentExports(next)
+      return { recentlyExported: next }
+    }),
   clearErrorLog: () => {
     safeRemove(ERROR_LOG_KEY)
     set({ errorLog: [] })

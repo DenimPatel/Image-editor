@@ -206,3 +206,41 @@ describe('split compare state (IMP-134)', () => {
     expect(useUiStore.getState().splitPct).toBeGreaterThanOrEqual(0)
   })
 })
+
+describe('recently exported persistence (IMP-127)', () => {
+  const record = (n: number) => ({
+    filename: `file-${n}.jpg`,
+    format: 'jpeg' as const,
+    width: 800,
+    height: 600,
+    bytes: 1000 + n,
+    output: {
+      format: 'jpeg' as const,
+      quality: 0.9,
+      dpi: 72,
+      matte: '#ffffff',
+      targetBytes: null,
+      resize: { mode: 'none' as const },
+      metadata: 'strip' as const,
+      multiWidths: [],
+      sheet: 'none' as const,
+    },
+  })
+
+  it('prepends newest-first, caps at 12, and survives a reload read', async () => {
+    const { RECENT_EXPORTS_MAX } = await import('./uiStore')
+    expect(RECENT_EXPORTS_MAX).toBe(12)
+    for (let n = 0; n < 15; n += 1) useUiStore.getState().appendRecentExport(record(n))
+    const list = useUiStore.getState().recentlyExported
+    expect(list).toHaveLength(12)
+    expect(list[0]?.filename).toBe('file-14.jpg')
+    expect(list[11]?.filename).toBe('file-3.jpg')
+    const { readRecentExports } = await import('./uiStore')
+    expect(readRecentExports()).toEqual(list)
+  })
+
+  it('records the blob-derived byte count verbatim (no estimate field exists to confuse)', () => {
+    useUiStore.getState().appendRecentExport(record(1))
+    expect(useUiStore.getState().recentlyExported[0]?.bytes).toBe(1001)
+  })
+})

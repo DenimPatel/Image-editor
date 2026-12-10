@@ -4,6 +4,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setOutput } from '../../store/actions'
 import { useDocStore } from '../../store/docStore'
+import { convertBytes } from '../../lib/format'
 import { useUiStore } from '../../store/uiStore'
 import { createHarness, resetStores, setNativeValue } from '../../store/testHarness'
 import { effectiveOutputSize } from '../../model/selectors'
@@ -1438,5 +1439,49 @@ describe('a failure is never a dead end', () => {
         expect(harness.container.querySelector('[role=alert]')).toBeNull()
       },
     )
+  })
+})
+
+describe('Recently exported (IMP-127)', () => {
+  it('records the download with the blob\u2019s own byte size, and Re-export repeats the filename', async () => {
+    // Capture the actual blob handed to createObjectURL: the recorded size
+    // must be THIS blob's, never the panel estimate's figure.
+    const blobs: Blob[] = []
+    URL.createObjectURL = (blob: Blob | MediaSource) => {
+      blobs.push(blob as Blob)
+      return 'blob:captured'
+    }
+    act(() => {
+      button('Download')?.click()
+    })
+    await waitFor(() => downloads.length === 1)
+    const row = Array.from(harness.container.querySelectorAll('li')).find((node) =>
+      node.textContent?.includes(downloads[0] ?? ''),
+    )
+    expect(row).toBeDefined()
+    expect(blobs[0]?.size).toBeGreaterThan(0)
+    expect(row?.textContent).toContain(convertBytes(blobs[0]?.size ?? 0))
+
+    const reexport = Array.from(harness.container.querySelectorAll('button')).find((node) =>
+      node.getAttribute('aria-label')?.startsWith('Re-export '),
+    )
+    expect(reexport).toBeDefined()
+    act(() => {
+      reexport?.click()
+    })
+    await waitFor(() => downloads.length === 2)
+    expect(downloads[1]).toBe(downloads[0])
+  })
+
+  it('a failed export adds no row', async () => {
+    useUiStore.setState({ recentlyExported: [] })
+    state.failWith = new Error('encode exploded')
+    act(() => {
+      button('Download')?.click()
+    })
+    await waitFor(() => useUiStore.getState().jobs.length > 0)
+    await waitFor(() => useUiStore.getState().jobs.every((job) => job.status === 'error'))
+    expect(useUiStore.getState().recentlyExported).toHaveLength(0)
+    expect(harness.container.textContent).not.toContain('Recently exported')
   })
 })
