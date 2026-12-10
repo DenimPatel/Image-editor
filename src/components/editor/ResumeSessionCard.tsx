@@ -51,10 +51,20 @@ export function ResumeSessionCard({
         </p>
         <p className={copy.resumeRetention}>{retentionLine(updatedAt, now)}</p>
         <div className={copy.resumeActions}>
-          <button type="button" className={styles.primaryButton} onClick={onResume}>
+          <button
+            type="button"
+            className={styles.primaryButton}
+            data-tap="primary"
+            onClick={onResume}
+          >
             Resume
           </button>
-          <button type="button" className={styles.doneButton} onClick={onDiscard}>
+          <button
+            type="button"
+            className={styles.doneButton}
+            data-tap="primary"
+            onClick={onDiscard}
+          >
             Discard
           </button>
         </div>

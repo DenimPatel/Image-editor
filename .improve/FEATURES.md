@@ -890,7 +890,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** The recon rates this MED and it is the cheapest accessibility fix in the tier. Extracting the shared `FOCUSABLE` selector into one exported constant is the shape that stops the two traps drifting again.
 
 ### IMP-048 — Tag the `--ie-tap` family in the DOM and migrate all three class-regex selectors
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** test
 - **Type:** test
 - **Area / files:** `e2e/a11y-measure.spec.ts:169-171` (`readsIeTap`), `:299` (the `familySeen > 0` anti-vacuity guard), `:314-337` (the third copy, `[class*="iconButton"]` / `[class*="doneButton"], [class*="primaryButton"]`), `src/components/controls/IconButton.tsx:16`, `src/components/controls/controls.module.css`

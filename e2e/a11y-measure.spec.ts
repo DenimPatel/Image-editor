@@ -39,19 +39,20 @@ import { expect, test } from './fixtures'
 const AA_MINIMUM = 24
 
 /**
- * The CSS-module class prefix that identifies the `--ie-tap` family.
+ * The DOM tag that identifies the `--ie-tap` family (IMP-048).
  *
- * A CSS module renames `.iconButton` to `_iconButton_w3n2o_3`, so the original
- * name survives as a prefix and `[class*="iconButton"]` finds the rule in the
- * *rendered* class. The obvious alternative — looking for `var(--ie-tap)` in
- * `getComputedStyle(el).height` — cannot work, because computed style has
- * already substituted the `calc()` and returns `44px`. That mistake makes the
- * family check match nothing, which reads as a clean pass.
+ * This used to regex-match hashed CSS-module class names
+ * (`/_iconButton_…/`), so renaming `.iconButton` in the stylesheet flipped
+ * the measurement and both anti-vacuity guards together — a clean-looking
+ * pass with an empty family. The family now carries `data-tap` in the DOM
+ * (`IconButton`, and `data-tap="primary"` on the done/primary buttons), and
+ * the measurement, the vacuity guard and the existence test all read that
+ * one attribute, so a stylesheet rename cannot desynchronise them.
  *
- * It is spelled out again, as a literal, inside the measurement function below,
- * because that function is serialised into the page and a module-level constant
- * does not exist there — referencing one from inside is a run-time
- * `ReferenceError`, not a compile error.
+ * The attribute name is spelled out as a literal inside the measurement
+ * function below, because that function is serialised into the page and a
+ * module-level constant does not exist there — referencing one from inside
+ * is a run-time `ReferenceError`, not a compile error.
  */
 
 type Target = {
@@ -144,9 +145,7 @@ const measureTargets = () => {
         // inline links in this app are the licences footer link and the Pexels
         // credit, and both sit in a run of sibling text.
         inline: !!target.closest('p, .footer-meta, .importHint'),
-        readsIeTap: /_(iconButton|doneButton|primaryButton|boundaryActions)_/.test(
-          (label.className || '').toString(),
-        ),
+        readsIeTap: target.hasAttribute('data-tap'),
       })
       continue
     }
@@ -166,9 +165,7 @@ const measureTargets = () => {
       w: Number(box.width.toFixed(1)),
       h: Number(box.height.toFixed(1)),
       inline: !!element.closest('p, .footer-meta, .importHint'),
-      readsIeTap: /_(iconButton|doneButton|primaryButton|boundaryActions)_/.test(
-        (element.className || '').toString(),
-      ),
+      readsIeTap: element.hasAttribute('data-tap'),
     })
   }
   return { tap: Number(tap.toFixed(2)), rows }
@@ -319,19 +316,17 @@ test.describe('hit targets', () => {
   }) => {
     await goto('/editor')
     await expect(page.getByRole('button', { name: /^Sample 1\b/ })).toBeVisible()
-    // By class prefix, not by looking for `var(--ie-tap)` in a computed style —
-    // computed style has already substituted the `calc()`, so that search matches
-    // nothing and reports a clean zero for a family that is plainly on screen.
-    const found = await page.evaluate(
-      () => document.querySelectorAll('[class*="iconButton"]').length,
-    )
+    // By the DOM tag the family carries (IMP-048), not by hashed class names:
+    // a CSS-module rename can no longer desynchronise this guard from the
+    // measurement above, which reads the same attribute.
+    const found = await page.evaluate(() => document.querySelectorAll('[data-tap]').length)
     expect(found, 'icon buttons on the import screen').toBeGreaterThan(0)
 
     await loadSampleFallback(page)
     await settle()
     await openTool('Adjust')
     const inPanel = await page.evaluate(
-      () => document.querySelectorAll('[class*="doneButton"], [class*="primaryButton"]').length,
+      () => document.querySelectorAll('[data-tap="primary"]').length,
     )
     expect(inPanel, 'done and primary buttons in the adjust sheet').toBeGreaterThan(0)
   })

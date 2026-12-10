@@ -15,6 +15,7 @@ export function IconButton({ label, active, className = '', children, ...rest }:
       title={label}
       className={`${styles.iconButton}${active ? ` ${styles.iconButtonActive}` : ''} ${className}`.trim()}
       {...rest}
+      data-tap
     >
       {children}
     </button>

@@ -218,7 +218,7 @@ export function EditorTopBar({
               <MoreGlyph />
             </IconButton>
           </span>
-          <button type="button" className={styles.doneButton} onClick={onDone}>
+          <button type="button" className={styles.doneButton} data-tap="primary" onClick={onDone}>
             Done
           </button>
         </div>
