@@ -2352,7 +2352,7 @@ or puts a colour-management claim in a comment.
 - **Notes:** Raised by the IMP-041 verifier, which measured 2.4 px of wrap and an 83 px row at `textScale: xlarge`. Neither the IMP-041 CSS comment nor the verifier's acceptance run covered a non-default text scale.
 
 ### IMP-142 — Replace the vacuous assertion in `frameFit.test.ts`
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** test
 - **Type:** test
 - **Area / files:** `src/lib/crop/frameFit.test.ts` (added by IMP-041)

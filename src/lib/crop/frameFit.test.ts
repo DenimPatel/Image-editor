@@ -28,12 +28,44 @@ describe('cropFrameFit', () => {
     expect(fit.height).toBeCloseTo(fit.scale * 1920, 9)
   })
 
-  it('reserves the same padding on both axes, which is what keeps the two in step', () => {
-    // A frame that lost height but not width would be a different aspect, and the
-    // overlay's box would be a different shape from the canvas element's.
+  it('reserves the padding on both axes, so the tighter axis alone decides the fit', () => {
+    // The old form of this case fitted a square frame and asserted
+    // width === height, which the aspect alone guarantees: it stayed green
+    // even with the padding deleted entirely (IMP-142). Pin the reservation
+    // itself instead — the fitted side is exactly what the tighter axis
+    // leaves after padding on both of its sides, so dropping either axis's
+    // padding moves the number.
+    const square = cropFrameFit({ width: 1000, height: 1000 }, { width: 920, height: 600 })
+    expect(square.width).toBe(600 - 2 * FRAME_PADDING)
+    expect(square.height).toBe(600 - 2 * FRAME_PADDING)
+
+    const wide = cropFrameFit({ width: 1000, height: 1000 }, { width: 600, height: 920 })
+    expect(wide.width).toBe(600 - 2 * FRAME_PADDING)
+    expect(wide.height).toBe(600 - 2 * FRAME_PADDING)
+  })
+
+  it('never draws outside the padded area, whatever the aspect', () => {
+    // The overlay and the canvas share this fit, and the readout row reserves
+    // its space by shrinking the area the stage reports — so the fitted box
+    // the two agree on must sit inside the padding on every axis, for wide,
+    // tall and square frames alike.
     const area = { width: 920, height: 600 }
-    const fit = cropFrameFit({ width: 1000, height: 1000 }, area)
-    expect(fit.width).toBe(fit.height)
+    for (const frame of [
+      { width: 4000, height: 300 },
+      { width: 300, height: 4000 },
+      { width: 1000, height: 1000 },
+      { width: 1920, height: 1080 },
+    ]) {
+      const fit = cropFrameFit(frame, area)
+      expect(fit.width).toBeLessThanOrEqual(area.width - 2 * FRAME_PADDING)
+      expect(fit.height).toBeLessThanOrEqual(area.height - 2 * FRAME_PADDING)
+    }
+  })
+
+  it('upscales a small frame until the padded area binds', () => {
+    const fit = cropFrameFit({ width: 100, height: 100 }, { width: 920, height: 600 })
+    expect(fit.width).toBe(600 - 2 * FRAME_PADDING)
+    expect(fit.scale).toBeGreaterThan(1)
   })
 
   it('never returns a zero or negative box, however little room there is', () => {
