@@ -105,3 +105,4 @@
 2026-12-10T06:00Z | IMP-037 | DONE attempt 1 (catalogue audit: vocab clean, 0 ungreppable quoted titles, IMP-027 phantom spec corrected, counts 885/61 everywhere) | pending
 2026-12-10T06:10Z | IMP-142 | DONE attempt 1 (vacuous square-fit assertion replaced with padding-pinning cases; both axis mutations killed) | pending
 2026-12-10T06:20Z | IMP-016 | DONE attempt 1 (double-click-to-fit hint chip + describedby sentence + README/D8-F14 docs; handler-removal mutation killed) | pending
+2026-12-10T06:15Z | IMP-012 | DONE attempt 1 (label+confirm already shipped by IMP-002; RouteError.test pins both nouns + cancel; crash-recovery e2e via ?crash=1; label mutation killed) | pending

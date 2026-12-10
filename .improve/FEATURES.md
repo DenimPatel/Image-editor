@@ -298,7 +298,7 @@ The dialog itself: focus lands on the **safe** control, Escape cancels (captured
 - **Priority score:** 3 x 4 / 1 = 12
 - **Notes:** Clause 4 is the durable part: it is what stops the next destructive control from reintroducing D-04 silently. The regex is a heuristic and will need a small allowlist for things like "remove background".**DONE — shipped as part of the headline block.** `Remove frame` is in `UNDOABLE_ACTIONS`, on the same basis as IMP-008 and IMP-009. See IMP-002.
 ### IMP-012 — "Start over" states that it deletes the photo and the edits
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** improvement
 - **Area / files:** `src/components/ui/RouteError.tsx:34-54`
