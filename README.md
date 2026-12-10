@@ -193,9 +193,9 @@ npm run preview         # serve the built bundle
 npm run preview:host    # the same, on 0.0.0.0:4173, against the built bundle
 npm run lint            # ESLint, over src/, e2e/ and scripts/
 npm run typecheck       # tsc -b
-npm test                # Vitest: 3450 tests in 185 files, jsdom
+npm test                # Vitest: 3473 tests in 188 files, jsdom
 npm run test:coverage   # the same, plus the per-area thresholds in vite.config.ts
-npm run test:e2e        # Playwright: 827 cases in 56 spec files, own dev server on 5317
+npm run test:e2e        # Playwright: 849 cases in 60 spec files, own dev server on 5317
 npm run test:e2e:chromium # the same, one project — the fast local loop
 npm run assets:check    # every committed asset exists, hashes, and matches its generator
 npm run assets:fetch    # re-download anything pinned in models.lock.json (alias: models:fetch)
@@ -240,9 +240,9 @@ Three suites, three jobs.
 
 | Suite      | Command                 | What runs on                                       |
 | ---------- | ----------------------- | -------------------------------------------------- |
-| Unit       | `npm test`              | 3450 tests in 185 files, jsdom, `tsconfig`-checked |
+| Unit       | `npm test`              | 3473 tests in 188 files, jsdom, `tsconfig`-checked |
 | Coverage   | `npm run test:coverage` | the same, plus per-area thresholds enforced        |
-| End-to-end | `npm run test:e2e`      | 827 cases in 56 spec files, real browser           |
+| End-to-end | `npm run test:e2e`      | 849 cases in 60 spec files, real browser           |
 
 `npm test` covers every decision that can be made pure: crop geometry, sizing, history
 coalescing, curves/HSL/auto, pass planning and tiling, passport framing/compliance/sheets,
@@ -394,7 +394,7 @@ Three things a maintainer must resolve before this is a release, none of which a
 you about:
 
 1. **The coverage gate is green** (re-measured 2026-12-09): `src/pages/**` measures
-   73.6/62.4/70.3/72.9 against thresholds 60/48/47/57 in `vite.config.ts`, and
+   71.1/55.7/64.1/70.0 against thresholds 60/48/47/57 in `vite.config.ts`, and
    `npm run test:coverage` exits 0. (It was red at pages branches 37.4 in October; see
    `docs/FEATURES.md` D9-F02.)
 2. **The committed-asset tree is committed** (verified 2026-12-09: `git status --porcelain

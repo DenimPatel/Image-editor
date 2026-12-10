@@ -200,3 +200,14 @@ dependency-free; do all four as a block so the headline lands whole rather than 
   disclosed mobile-project premise deviation). Docs counts refreshed again
   (3437/183 → 3450/185, 807/55 → 827/56). DONE total now 92; TODO 37.
   DONE total now 84; TODO 45 (incl. NEEDS-HUMAN). Registry length 62.
+- **Sweep 9 (IMP-034/052/017):** full unit suite **3473 passed / 188 files** — 1 failure
+  found (IMP-017's CSS read two undeclared colour tokens; scales guard) plus an unhandled
+  error from IMP-026's paste handler on a synthetic DataTransfer without `types` — both fixed
+  in `3e4e1be`, suite re-run green, no unhandled errors. Coverage exit 0 (overall
+  92.5/90.1/89.8/83.3; `src/pages` 71.1/55.7/64.1/70.0 vs 60/48/47/57). Build green
+  (assets:check + budgets). E2E list **849 in 60 files**. Independent verification
+  `.improve/reports/verify-batch-9-20261210.md`: all PASS. Docs counts refreshed again
+  (3450/185 → 3473/188, 827/56 → 849/60). DONE total now 94; TODO 26 (incl. 8 NEEDS-HUMAN).
+  Registry length 60. Known pre-existing local failure, not from this batch:
+  `journey.appearance.spec.ts` "Reset to defaults above the fold at 390px" (863 > 844),
+  reproduced at `0266c57` — needs its own look before trusting that case locally.
