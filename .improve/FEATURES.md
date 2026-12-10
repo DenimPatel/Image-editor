@@ -2301,7 +2301,7 @@ or puts a colour-management claim in a comment.
 - **Notes:** Split from the original IMP-128 by the Critic (six criteria at Effort L). The schema half stayed TODO because invariant 4 makes it mechanical; this half is the product decision and was already flagged by the analyst as "arguably NEEDS-HUMAN" — it is now flagged that way. Note `README.md` and `NOTICE` are untouched by either half: no licence obligation changes.
 
 ### IMP-139 — Recover the mobile crop preview area lost to the IMP-041 readout
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** responsiveness
 - **Type:** improvement
 - **Area / files:** `src/components/canvas/canvas.module.css` (`.canvas`, `.canvasStage`), `src/components/canvas/EditorCanvas.tsx`, `src/components/canvas/CropOverlay.tsx`, `src/lib/crop/frameFit.ts`, evidence `.improve/artifacts/IMP-041/verify/mobile-390-crop-after.png`

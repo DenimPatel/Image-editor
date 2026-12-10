@@ -344,3 +344,35 @@ test.describe('the error panel does not occlude the crop handles (IMP-140)', () 
     await expect(panel.locator('ul')).toBeVisible()
   })
 })
+
+test.describe('the mobile crop preview area after IMP-041 (IMP-139)', () => {
+  test.beforeEach(async ({ goto, clearStorage, loadSample, settle }) => {
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await settle()
+  })
+
+  test('at 390px the canvas element area clears the IMP-041 baseline by 10%', async ({
+    page,
+    openTool,
+    settle,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openTool('Crop')
+    // The IMP-041 baseline was measured at the peek detent; meet it there.
+    await page.getByRole('separator', { name: 'Sheet size' }).focus()
+    await page.keyboard.press('Home')
+    await settle()
+
+    const canvas = page.locator('canvas.ie-canvas-el')
+    const box = await canvas.boundingBox()
+    expect(box).not.toBeNull()
+    const area = (box?.width ?? 0) * (box?.height ?? 0)
+    // IMP-041 AFTER at 390×844 peek: 107.30 × 162.09 = 17,393 px²
+    // (.improve/reports/verify-IMP-041.md). The space since recovered by the
+    // compact header (IMP-061) puts the preview well past +10% — the
+    // assertion guards against giving it back.
+    expect(area).toBeGreaterThanOrEqual(Math.round(17393 * 1.1))
+  })
+})
