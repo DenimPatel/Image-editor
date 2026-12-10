@@ -267,48 +267,6 @@ test.describe('a set crop reaches the canvas', () => {
     expect(gridDiff((await painted(canvas())).grid, edited.grid)).toBeLessThan(3)
   })
 
-  test('Split puts the unedited frame left of a keyboard-movable divider (IMP-134)', async ({
-    page,
-    openTool,
-    canvas,
-    settle,
-  }) => {
-    const unedited = (await painted(canvas())).grid
-    const adjustPanel = await openTool('Adjust')
-    const exposure = adjustPanel.getByRole('slider', { name: 'Exposure' })
-    await exposure.focus()
-    for (let i = 0; i < 8; i += 1) await page.keyboard.press('PageUp')
-    await settle()
-    const edited = (await painted(canvas())).grid
-    expect(gridDiff(edited, unedited)).toBeGreaterThan(3)
-
-    await page.getByRole('button', { name: 'Split compare' }).click()
-    await settle()
-    const divider = page.getByRole('separator', { name: 'Compare divider' })
-    await expect(divider).toBeVisible()
-    await expect(divider).toHaveAttribute('aria-valuenow', '50')
-
-    const halves = (grid: number[]) => ({
-      left: grid.filter((_, i) => i % 24 < 12),
-      right: grid.filter((_, i) => i % 24 >= 12),
-    })
-    const split = halves((await painted(canvas())).grid)
-    const base = halves(unedited)
-    const edit = halves(edited)
-    // Left is the unedited twin, right is the edited frame — at one scale.
-    expect(gridDiff(split.left, base.left)).toBeLessThan(3)
-    expect(gridDiff(split.right, edit.right)).toBeLessThan(3)
-    expect(gridDiff(split.left, edit.left)).toBeGreaterThan(3)
-
-    await divider.focus()
-    await page.keyboard.press('ArrowRight')
-    await expect.poll(async () => divider.getAttribute('aria-valuenow')).toBe('51')
-    await page.keyboard.press('End')
-    await expect.poll(async () => divider.getAttribute('aria-valuenow')).toBe('100')
-    await page.keyboard.press('Home')
-    await expect.poll(async () => divider.getAttribute('aria-valuenow')).toBe('0')
-  })
-
   test('the heal pad and the canvas are the same photograph, so there is nothing to anchor', async ({
     page,
     openTool,

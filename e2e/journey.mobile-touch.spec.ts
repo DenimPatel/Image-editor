@@ -713,3 +713,58 @@ test.describe('a drag target does not hand the browser a scroll', () => {
     }
   })
 })
+
+test.describe('the split divider by touch (IMP-025)', () => {
+  test('dragging the divider by touch moves the split', async ({
+    goto,
+    loadSample,
+    page,
+    clearStorage,
+  }) => {
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+
+    await page.getByRole('button', { name: 'Split compare' }).tap()
+    const divider = page.getByRole('separator', { name: 'Compare divider' })
+    await expect(divider).toBeVisible()
+    await expect(divider).toHaveAttribute('aria-valuenow', '50')
+
+    const box = (await divider.boundingBox())!
+    await page.evaluate(
+      ({ x, y }) => {
+        const el = document.querySelector('[role="separator"]') as HTMLElement
+        el.dispatchEvent(
+          new PointerEvent('pointerdown', {
+            pointerId: 7,
+            pointerType: 'touch',
+            clientX: x,
+            clientY: y,
+            bubbles: true,
+            cancelable: true,
+          }),
+        )
+        window.dispatchEvent(
+          new PointerEvent('pointermove', {
+            pointerId: 7,
+            pointerType: 'touch',
+            clientX: x + 80,
+            clientY: y,
+            bubbles: true,
+          }),
+        )
+        window.dispatchEvent(
+          new PointerEvent('pointerup', {
+            pointerId: 7,
+            pointerType: 'touch',
+            clientX: x + 80,
+            clientY: y,
+            bubbles: true,
+          }),
+        )
+      },
+      { x: box.x, y: box.y + box.height / 2 },
+    )
+    await expect.poll(async () => divider.getAttribute('aria-valuenow')).not.toBe('50')
+  })
+})

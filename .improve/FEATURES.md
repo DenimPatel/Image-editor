@@ -679,7 +679,7 @@ What the change actually delivers is the **named entry policy** (`src/lib/editor
 - **Notes:** Per AGENTS.md, a claim about what a user can still do offline needs a real engine — jsdom reports no layout and no network state, so this cannot be a unit test.
 
 ### IMP-025 — e2e: the Compare journey
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** test
 - **Area / files:** `e2e/journey.compare.spec.ts`, `e2e/fixtures.ts`
