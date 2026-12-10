@@ -51,3 +51,71 @@ test.describe('the import screen offline', () => {
     await expect(tile).not.toHaveAttribute('aria-disabled', 'true')
   })
 })
+
+test.describe('a full session offline (IMP-034)', () => {
+  test('mid-edit and export keep working, recovery needs no reload, nothing errors', async ({
+    page,
+    goto,
+    clearStorage,
+    context,
+    loadSample,
+    openTool,
+    readDoc,
+    settle,
+  }, testInfo) => {
+    const pageErrors: string[] = []
+    const consoleErrors: string[] = []
+    page.on('pageerror', (error) => pageErrors.push(error.message))
+    page.on('console', (message) => {
+      if (message.type() === 'error' && !message.text().includes('favicon')) {
+        consoleErrors.push(message.text())
+      }
+    })
+
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await settle()
+
+    await context.setOffline(true)
+    const banner = page.getByRole('status', { name: 'Connection status' })
+    await expect(banner).toBeVisible()
+    await expect(banner).toContainText('Your photo and every edit will work offline')
+
+    // Mid-edit still works: the editor is local end to end.
+    const panel = await openTool('Adjust')
+    const exposure = panel.getByRole('slider', { name: 'Exposure' })
+    await exposure.focus()
+    await page.keyboard.press('PageUp')
+    await settle()
+    expect((await readDoc()).adjust.exposure).toBeGreaterThan(0)
+
+    // Export still works: encoding is local, the download lands.
+    await page.keyboard.press('e')
+    await settle()
+    const downloadPromise = page.waitForEvent('download')
+    await page
+      .getByRole('dialog', { name: 'Export' })
+      .getByRole('button', { name: /^Download/ })
+      .click()
+    await downloadPromise
+    await settle()
+
+    // Recovery without a reload: banner clears, editing continues.
+    await context.setOffline(false)
+    await expect(banner).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await settle()
+    await page.keyboard.press('a')
+    await settle()
+    await exposure.focus()
+    await page.keyboard.press('PageUp')
+    await settle()
+    expect((await readDoc()).adjust.exposure).toBeGreaterThan(0.1)
+
+    expect(pageErrors).toEqual([])
+    expect(consoleErrors).toEqual([])
+    const shot = await page.screenshot({ fullPage: true })
+    await testInfo.attach('offline-session-recovered', { body: shot, contentType: 'image/png' })
+  })
+})

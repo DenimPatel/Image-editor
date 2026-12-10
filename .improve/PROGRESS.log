@@ -98,3 +98,4 @@
 2026-12-10T04:20Z | IMP-033 | DONE attempt 1 (first-run vs seeded journey; marker-cleared seeded case discriminates deferral) | pending
 2026-12-10T04:20Z | IMP-051 | DONE attempt 1 (Download filled primary full-width row; computed-style e2e; sibling surfaces audited) | pending
 2026-12-10T04:30Z | IMP-052 | DONE attempt 1 (shared useScrollFade hook; Appearance fade; reopen reset by remount; hook mutation-verified) | pending
+2026-12-10T04:55Z | IMP-034 | DONE attempt 1 (full offline session case in journey.offline.spec.ts; banner-copy mutation-verified) | pending

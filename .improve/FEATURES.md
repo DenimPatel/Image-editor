@@ -662,7 +662,7 @@ What the change actually delivers is the **named entry policy** (`src/lib/editor
 - **Notes:** Clause 4 is the hygiene item: an e2e case that passes only because a previous case left a document in local storage is a false pass, and that is how a broken Hub gets a green suite.
 
 ### IMP-034 — e2e: the offline banner across a full session
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** test
 - **Area / files:** `e2e/journey.offline.spec.ts`, `e2e/fixtures.ts`, `src/lib/assets/network.ts`
