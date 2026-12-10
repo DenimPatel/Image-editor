@@ -1,5 +1,5 @@
 import { act } from 'react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SAMPLE_IMAGES } from '../../lib/accept'
 import { MODELS } from '../../features/ml/ModelLoader'
 import { createHarness } from '../../store/testHarness'
@@ -364,5 +364,50 @@ describe('the orientation has a permanent way back', () => {
     const opener = harness.container.querySelector('button[aria-haspopup="dialog"]')
     expect(opener?.textContent).toBe('How this editor works')
     expect(opener?.getAttribute('aria-expanded')).toBe('true')
+  })
+})
+
+describe('paste with no image in it (IMP-026)', () => {
+  // jsdom has no DataTransfer; the handler only reads items/types, so a
+  // structural stub dispatched on a plain Event reaches the same code path.
+  const pasteWith = (data: unknown) => {
+    const event = new Event('paste', { bubbles: true })
+    Object.defineProperty(event, 'clipboardData', { value: data })
+    act(() => {
+      window.dispatchEvent(event)
+    })
+  }
+  const textOnly = {
+    items: [{ kind: 'string', type: 'text/plain', getAsFile: () => null }],
+    types: ['text/plain'],
+  }
+
+  it('names the refusal instead of swallowing the paste', () => {
+    const onFile = vi.fn()
+    act(() => {
+      harness.unmount()
+      harness.render(<ImportScreen onFile={onFile} onSample={noop} error={null} />)
+    })
+    pasteWith(textOnly)
+    expect(onFile).not.toHaveBeenCalled()
+    expect(harness.container.textContent).toContain('not an image')
+  })
+
+  it('a pasted image file still goes to onFile and clears the local complaint', () => {
+    const onFile = vi.fn()
+    act(() => {
+      harness.unmount()
+      harness.render(<ImportScreen onFile={onFile} onSample={noop} error={null} />)
+    })
+    pasteWith(textOnly)
+    expect(harness.container.textContent).toContain('not an image')
+
+    const file = new File(['x'], 'photo.jpg', { type: 'image/jpeg' })
+    pasteWith({
+      items: [{ kind: 'file', type: 'image/jpeg', getAsFile: () => file }],
+      types: ['Files'],
+    })
+    expect(onFile).toHaveBeenCalledWith(file)
+    expect(harness.container.textContent).not.toContain('not an image')
   })
 })

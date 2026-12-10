@@ -121,18 +121,31 @@ export function ImportScreen({
     [onFile],
   )
 
+  // Local to this screen: clipboard-shaped complaints the Editor's own
+  // error state does not own (IMP-026). The prop error wins when both exist.
+  const [localError, setLocalError] = useState<string | null>(null)
+
   useEffect(() => {
     const handlePaste = (event: ClipboardEvent) => {
-      const items = event.clipboardData?.items
-      if (!items) return
+      const data = event.clipboardData
+      const items = data?.items
+      if (!data || !items) return
       for (const item of items) {
         if (item.kind === 'file') {
           const file = item.getAsFile()
           if (file) {
+            setLocalError(null)
             onFile(file)
-            break
+            return
           }
         }
+      }
+      // Something was pasted, but no image file came with it: say so instead
+      // of swallowing the paste in silence (IMP-026).
+      if (data.types.length > 0) {
+        setLocalError(
+          'That clipboard item is not an image. Copy a photo or image file, then paste again.',
+        )
       }
     }
     window.addEventListener('paste', handlePaste)
@@ -226,9 +239,9 @@ export function ImportScreen({
         </div>
       ) : null}
 
-      {error ? (
+      {(error ?? localError) ? (
         <p role="status" aria-live="polite" className={styles.errorText}>
-          {error}
+          {error ?? localError}
         </p>
       ) : null}
 

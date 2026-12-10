@@ -696,7 +696,7 @@ What the change actually delivers is the **named entry policy** (`src/lib/editor
 - **Notes:** I am least certain of the current compare implementation's surface, so the accessible names in clause 1 are the part most likely to need adjusting. The substance — prove before/after differs on bytes — does not depend on my recollection.
 
 ### IMP-026 — e2e: the drag-drop and paste import journeys
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** test
 - **Area / files:** `e2e/journey.drag-drop-import.spec.ts`, `e2e/journey.paste-import.spec.ts`, `e2e/fixtures.ts`
