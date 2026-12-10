@@ -1063,7 +1063,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** The recon's "no e2e spec exists for Compare" gap is a separate journey-coverage item owned elsewhere; this item is only the naming contract.
 
 ### IMP-058 — Give the layer-row glyph controls real accessible names
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** accessibility
 - **Type:** bug-fix
 - **Area / files:** `src/components/tools/LayerPanels.tsx` or the layer list in `src/components/tools/LayerPanels.tsx`, `src/components/controls/IconButton.tsx:16`, `src/components/controls/IconButton.test.tsx`

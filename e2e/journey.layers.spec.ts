@@ -63,16 +63,18 @@ test.describe('layers', () => {
 
     // --- rename --------------------------------------------------------------
     const list = await openTool('Layers')
-    await expect(list.getByRole('button', { name: 'Text · Edit this text' })).toBeVisible()
+    await expect(
+      list.getByRole('button', { name: 'Text · Edit this text', exact: true }),
+    ).toBeVisible()
     // The row is named after the layer, and "tap" is not a thing a desktop does.
     await expect(list.getByRole('button', { name: /Tap to edit/ })).toHaveCount(0)
-    await list.getByRole('button', { name: 'Rename layer' }).click()
+    await list.getByRole('button', { name: 'Rename Text · Edit this text layer' }).click()
     const nameField = list.getByLabel('Layer name')
     await nameField.fill('Headline')
     await nameField.press('Enter')
     await settle()
 
-    await expect(list.getByRole('button', { name: 'Text · Headline' })).toBeVisible()
+    await expect(list.getByRole('button', { name: 'Text · Headline', exact: true })).toBeVisible()
     expect((await readDoc()).layers[0].name).toBe('Headline')
 
     // --- blend ---------------------------------------------------------------
@@ -94,7 +96,7 @@ test.describe('layers', () => {
     // Switching tools and back must not lose the selection: reopening the text
     // panel shows the blend the document is actually holding.
     const listAgain = await openTool('Layers')
-    await listAgain.getByRole('button', { name: 'Text · Headline' }).click()
+    await listAgain.getByRole('button', { name: 'Text · Headline', exact: true }).click()
     const reopened = await openTool('Text')
     await expect(
       reopened.getByRole('group', { name: 'Blend mode' }).getByRole('button', { name: 'Overlay' }),
@@ -134,11 +136,13 @@ test.describe('layers', () => {
     await settle()
 
     const list = await openTool('Layers')
-    await list.getByRole('button', { name: 'Hide layer' }).click()
+    await list.getByRole('button', { name: 'Hide Text · Edit this text layer' }).click()
     await settle()
 
     expect((await readDoc()).layers[0].visible).toBe(false)
-    await expect(list.getByRole('button', { name: 'Show layer' })).toBeVisible()
+    await expect(
+      list.getByRole('button', { name: 'Show Text · Edit this text layer' }),
+    ).toBeVisible()
   })
 
   test('the layer list reorders with bring-to-front', async ({ openTool, readDoc, settle }) => {
@@ -148,12 +152,12 @@ test.describe('layers', () => {
     const first = (await readDoc()).layers[0].id
 
     const list = await openTool('Layers')
-    await list.getByRole('button', { name: 'Text · Edit this text' }).click()
-    await list.getByRole('button', { name: 'Bring to front' }).click()
+    await list.getByRole('button', { name: 'Text · Edit this text', exact: true }).click()
+    await list.getByRole('button', { name: 'Bring Text · Edit this text layer to front' }).click()
     await settle()
     expect((await readDoc()).layers[0].id).toBe(first)
 
-    await list.getByRole('button', { name: 'Delete layer' }).click()
+    await list.getByRole('button', { name: 'Delete Text · Edit this text layer' }).click()
     // One press, no question. `removeLayer` is a store action, so the press pushes
     // its own undo step and Undo is in the top bar of the same frame — the whole
     // point of the convention `src/lib/destructive.ts` states. So the layer is gone
@@ -162,5 +166,39 @@ test.describe('layers', () => {
     await settle()
     expect((await readDoc()).layers).toHaveLength(0)
     await expect(list.getByText('No layers yet')).toBeVisible()
+  })
+})
+
+test.describe('layer-row glyph names (IMP-058)', () => {
+  test.beforeEach(async ({ goto, clearStorage, loadSample, settle }) => {
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await settle()
+  })
+
+  test('Delete Text · Flood layer is present by name and focusable', async ({
+    page,
+    openTool,
+    settle,
+  }) => {
+    const textPanel = await openTool('Text')
+    await textPanel.getByRole('button', { name: 'Add text' }).click()
+    await settle()
+    await textPanel.getByRole('button', { name: 'Add text' }).click()
+    await settle()
+
+    const list = await openTool('Layers')
+    await list.getByRole('button', { name: 'Rename Text · Edit this text layer' }).first().click()
+    await list.getByLabel('Layer name').fill('Flood')
+    await list.getByLabel('Layer name').press('Enter')
+    await settle()
+
+    const del = list.getByRole('button', { name: 'Delete Text · Flood layer' })
+    await expect(del).toBeVisible()
+    await del.focus()
+    expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe(
+      'Delete Text · Flood layer',
+    )
   })
 })

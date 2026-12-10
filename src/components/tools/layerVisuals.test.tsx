@@ -133,12 +133,14 @@ describe('the layer row counts in layerVisuals.module.css are the counts', () =>
     expect(gains).toBe(countIn('.listItem', /gains (five|four|…) `IconButton`s/))
     // And they are the five the comment calls out by name, so a number that
     // happens to match cannot be the only thing holding it up.
+    // Per-layer names (IMP-058): the watermark row's own name is in each label.
+    // The watermark row name carries its text: `Watermark · © Your Name`.
     for (const label of [
-      'Rename layer',
-      'Duplicate layer',
-      'Bring to front',
-      'Send to back',
-      'Delete layer',
+      'Rename Watermark · © Your Company Name layer',
+      'Duplicate Watermark · © Your Company Name layer',
+      'Bring Watermark · © Your Company Name layer to front',
+      'Send Watermark · © Your Company Name layer to back',
+      'Delete Watermark · © Your Company Name layer',
     ]) {
       expect(
         selected.querySelector(`[aria-label="${label}"]`),
@@ -152,7 +154,11 @@ describe('the layer row counts in layerVisuals.module.css are the counts', () =>
     // Reorder is the reverse of that: it stays on every row, because it is the
     // reversible one. It is the reason "the row is the selection" is not the
     // whole story about what an unselected row holds.
-    for (const label of ['Move up', 'Move down', 'Hide layer']) {
+    for (const label of [
+      'Move Sticker layer up',
+      'Move Sticker layer down',
+      'Hide Sticker layer',
+    ]) {
       expect(unselected.querySelector(`[aria-label="${label}"]`), label).not.toBeNull()
     }
   })

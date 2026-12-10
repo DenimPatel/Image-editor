@@ -193,16 +193,16 @@ test.describe('layers · list and inspector', () => {
     // --- rename (D6-F09) ----------------------------------------------------
     const list = await openTool('Layers')
     await list.getByRole('button', { name: /^Text · / }).click()
-    await list.getByRole('button', { name: 'Rename layer' }).click()
+    await list.getByRole('button', { name: 'Rename Text · Edit this text layer' }).click()
     const nameField = list.getByLabel('Layer name')
     await nameField.fill('Headline')
     await nameField.press('Enter')
     await settle()
     expect((await readDoc()).layers[0].name).toBe('Headline')
-    await expect(list.getByRole('button', { name: 'Text · Headline' })).toBeVisible()
+    await expect(list.getByRole('button', { name: 'Text · Headline', exact: true })).toBeVisible()
 
     // --- duplicate (D6-F13) ------------------------------------------------
-    await list.getByRole('button', { name: 'Duplicate layer' }).click()
+    await list.getByRole('button', { name: 'Duplicate Text · Headline layer' }).click()
     await settle()
     const afterCopy = (await readDoc()).layers
     expect(afterCopy).toHaveLength(4)
@@ -212,10 +212,10 @@ test.describe('layers · list and inspector', () => {
 
     // --- front / back (D6-F13) ---------------------------------------------
     await list.getByRole('button', { name: /^Drawing$/ }).click()
-    await list.getByRole('button', { name: 'Bring to front' }).click()
+    await list.getByRole('button', { name: 'Bring Drawing layer to front' }).click()
     await settle()
     expect((await readDoc()).layers[3].kind).toBe('draw')
-    await list.getByRole('button', { name: 'Send to back' }).click()
+    await list.getByRole('button', { name: 'Send Drawing layer to back' }).click()
     await settle()
     const back = (await readDoc()).layers
     expect(back[0].kind).toBe('draw')
@@ -226,10 +226,16 @@ test.describe('layers · list and inspector', () => {
     // stack: the shape. `Move up` there is a no-op — there is nothing above it —
     // and `Move down` trades it with the layer beneath.
     const topBefore = (await readDoc()).layers[3].kind
-    await list.getByRole('button', { name: 'Move up' }).first().click()
+    await list
+      .getByRole('button', { name: /^Move .+ layer up$/ })
+      .first()
+      .click()
     await settle()
     expect((await readDoc()).layers[3].kind).toBe(topBefore)
-    await list.getByRole('button', { name: 'Move down' }).first().click()
+    await list
+      .getByRole('button', { name: /^Move .+ layer down$/ })
+      .first()
+      .click()
     await settle()
     const after = (await readDoc()).layers
     expect(after[2].kind).toBe(topBefore)

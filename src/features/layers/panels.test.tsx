@@ -643,12 +643,13 @@ describe('LayersPanel (D6-F09, D6-F13)', () => {
   it('offers rename, duplicate, bring to front and send to back on the selection', () => {
     show(createStickerLayer('star'))
     const markup = html(<LayersPanel />)
-    expect(markup).toContain('aria-label="Rename layer"')
-    expect(markup).toContain('aria-label="Duplicate layer"')
-    expect(markup).toContain('aria-label="Bring to front"')
-    expect(markup).toContain('aria-label="Send to back"')
-    expect(markup).toContain('Move up')
-    expect(markup).toContain('Delete layer')
+    // Per-layer names (IMP-058): the sticker's own row name is in every label.
+    expect(markup).toContain('aria-label="Rename Sticker · Star layer"')
+    expect(markup).toContain('aria-label="Duplicate Sticker · Star layer"')
+    expect(markup).toContain('aria-label="Bring Sticker · Star layer to front"')
+    expect(markup).toContain('aria-label="Send Sticker · Star layer to back"')
+    expect(markup).toContain('Move Sticker · Star layer up')
+    expect(markup).toContain('Delete Sticker · Star layer')
   })
 
   it('is drag-reorderable', () => {
@@ -662,7 +663,7 @@ describe('LayersPanel (D6-F09, D6-F13)', () => {
     show(first, second)
     useUiStore.getState().selectLayer(second.id)
     const markup = html(<LayersPanel />)
-    expect([...markup.matchAll(/aria-label="Move (up|down)"/g)]).toHaveLength(4)
+    expect([...markup.matchAll(/aria-label="Move .+? layer (up|down)"/g)]).toHaveLength(4)
   })
 })
 
@@ -671,7 +672,7 @@ describe('LayersPanel interactions', () => {
     const layer = createTextLayer('Caption')
     show(layer)
     const container = panel(<LayersPanel />)
-    click(button(container, 'Rename layer'))
+    click(button(container, 'Rename Text · Caption layer'))
     const input = container.querySelector<HTMLInputElement>('input[aria-label="Layer name"]')
     expect(input).not.toBeNull()
     typeInto(input as HTMLInputElement, 'Wedding caption')
@@ -683,7 +684,7 @@ describe('LayersPanel interactions', () => {
     const layer = createStickerLayer('star')
     show(layer)
     const container = panel(<LayersPanel />)
-    click(button(container, 'Duplicate layer'))
+    click(button(container, 'Duplicate Sticker · Star layer'))
     const layers = useDocStore.getState().present.layers
     expect(layers).toHaveLength(2)
     expect(layers.map((entry) => entry.name)).toEqual(['star', 'star copy'])
@@ -698,13 +699,13 @@ describe('LayersPanel interactions', () => {
     show(first, second, third)
     useUiStore.getState().selectLayer(first.id)
     const container = panel(<LayersPanel />)
-    click(button(container, 'Bring to front'))
+    click(button(container, 'Bring Text · A layer to front'))
     expect(useDocStore.getState().present.layers.map((layer) => layer.name)).toEqual([
       'B',
       'C',
       'A',
     ])
-    click(button(container, 'Send to back'))
+    click(button(container, 'Send Text · A layer to back'))
     expect(useDocStore.getState().present.layers.map((layer) => layer.name)).toEqual([
       'A',
       'B',
@@ -718,9 +719,25 @@ describe('LayersPanel interactions', () => {
     show(first, second)
     useUiStore.getState().selectLayer(first.id)
     const container = panel(<LayersPanel />)
-    click(button(container, 'Bring to front'))
+    click(button(container, 'Bring Text · A layer to front'))
     expect(useDocStore.getState().past).toHaveLength(1)
-    click(button(container, 'Send to back'))
+    click(button(container, 'Send Text · A layer to back'))
     expect(useDocStore.getState().past).toHaveLength(2)
+  })
+})
+
+describe('layer-row glyph names carry the layer name (IMP-058)', () => {
+  it('asserts the full per-layer name strings', async () => {
+    const { createTextLayer } = await import('./factory')
+    const layer = createTextLayer('Flood')
+    layer.name = 'Flood'
+    show(layer)
+    const markup = html(<LayersPanel />)
+    expect(markup).toContain('aria-label="Hide Text · Flood layer"')
+    expect(markup).toContain('aria-label="Rename Text · Flood layer"')
+    expect(markup).toContain('aria-label="Duplicate Text · Flood layer"')
+    expect(markup).toContain('aria-label="Delete Text · Flood layer"')
+    expect(markup).toContain('aria-label="Move Text · Flood layer up"')
+    expect(markup).toContain('aria-label="Move Text · Flood layer down"')
   })
 })

@@ -1261,7 +1261,7 @@ function LayerRow({
       }}
     >
       <IconButton
-        label={layer.visible ? 'Hide layer' : 'Show layer'}
+        label={`${layer.visible ? 'Hide' : 'Show'} ${layerRowName(layer)} layer`}
         onClick={() => updateLayerPatch(layer.id, { visible: !layer.visible })}
       >
         {layer.visible ? <EyeGlyph /> : <EyeOffGlyph />}
@@ -1292,16 +1292,22 @@ function LayerRow({
       )}
       {active && (
         <>
-          <IconButton label="Rename layer" onClick={onRenameStart}>
+          <IconButton label={`Rename ${layerRowName(layer)} layer`} onClick={onRenameStart}>
             ✎
           </IconButton>
-          <IconButton label="Duplicate layer" onClick={duplicateSelected}>
+          <IconButton label={`Duplicate ${layerRowName(layer)} layer`} onClick={duplicateSelected}>
             ⧉
           </IconButton>
-          <IconButton label="Bring to front" onClick={() => bringLayerToFront(layer.id)}>
+          <IconButton
+            label={`Bring ${layerRowName(layer)} layer to front`}
+            onClick={() => bringLayerToFront(layer.id)}
+          >
             ⤒
           </IconButton>
-          <IconButton label="Send to back" onClick={() => sendLayerToBack(layer.id)}>
+          <IconButton
+            label={`Send ${layerRowName(layer)} layer to back`}
+            onClick={() => sendLayerToBack(layer.id)}
+          >
             ⤓
           </IconButton>
           {/* Delete moved in with the rest of the selected row's actions, and
@@ -1320,15 +1326,24 @@ function LayerRow({
               Reorder stays on every row — it is the one that changes the stack
               rather than its contents, and moving a layer one step is the thing a
               stack of six wants at a glance. */}
-          <IconButton label="Delete layer" onClick={() => removeLayer(layer.id)}>
+          <IconButton
+            label={`Delete ${layerRowName(layer)} layer`}
+            onClick={() => removeLayer(layer.id)}
+          >
             <TrashGlyph />
           </IconButton>
         </>
       )}
-      <IconButton label="Move up" onClick={() => nudgeLayer(layer.id, 1)}>
+      <IconButton
+        label={`Move ${layerRowName(layer)} layer up`}
+        onClick={() => nudgeLayer(layer.id, 1)}
+      >
         ▲
       </IconButton>
-      <IconButton label="Move down" onClick={() => nudgeLayer(layer.id, -1)}>
+      <IconButton
+        label={`Move ${layerRowName(layer)} layer down`}
+        onClick={() => nudgeLayer(layer.id, -1)}
+      >
         ▼
       </IconButton>
       {dragging && <span className={styles.hint}>drop to reorder</span>}

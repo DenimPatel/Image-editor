@@ -256,7 +256,7 @@ test.describe('the Layers panel rows', () => {
     const sheet = page.getByRole('dialog', { name: 'Layers' })
     await expect.poll(async () => (await readDoc()).layers.length).toBe(2)
 
-    const rows = sheet.getByRole('button', { name: 'Move up' })
+    const rows = sheet.getByRole('button', { name: /^Move .+ layer up$/ })
     const measured = await rows.evaluateAll((buttons) =>
       buttons.map((button) => {
         const row = button.parentElement as HTMLElement
@@ -264,7 +264,7 @@ test.describe('the Layers panel rows', () => {
           height: Math.round(row.getBoundingClientRect().height),
           // The selected row is the one that carries the rename control, so this
           // reads the row's own state instead of a stylesheet class.
-          selected: row.querySelector('[aria-label="Rename layer"]') !== null,
+          selected: row.querySelector('[aria-label^="Rename "]') !== null,
         }
       }),
     )
@@ -279,10 +279,10 @@ test.describe('the Layers panel rows', () => {
 
     // Reorder is the reversible action and stays on every row; delete moved in
     // with the rest of the selected row's actions.
-    await expect(sheet.getByRole('button', { name: 'Move up' })).toHaveCount(2)
-    await expect(sheet.getByRole('button', { name: 'Move down' })).toHaveCount(2)
-    await expect(sheet.getByRole('button', { name: 'Delete layer' })).toHaveCount(1)
-    await expect(sheet.getByRole('button', { name: 'Rename layer' })).toHaveCount(1)
+    await expect(sheet.getByRole('button', { name: /^Move .+ layer up$/ })).toHaveCount(2)
+    await expect(sheet.getByRole('button', { name: /^Move .+ layer down$/ })).toHaveCount(2)
+    await expect(sheet.getByRole('button', { name: /^Delete .+ layer$/ })).toHaveCount(1)
+    await expect(sheet.getByRole('button', { name: /^Rename .+ layer$/ })).toHaveCount(1)
   })
 })
 

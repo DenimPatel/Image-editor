@@ -88,3 +88,4 @@
 2026-12-10T03:30Z | IMP-049 | DONE attempt 1 (Stepper group labelledby + status value; new Stepper.test) | pending
 2026-12-10T03:35Z | IMP-050 | DONE attempt 1 (ColorField label/valuetext/hex readout/appearance none; unit + browser proof) | pending
 2026-12-10T03:45Z | IMP-055 | DONE attempt 1 (measured container gap 0 both viewports; band is aspect letterbox; guard case added) | pending
+2026-12-10T03:40Z | IMP-058 | DONE attempt 1 (per-layer glyph names from layerRowName; downstream locators updated; unnamed-button scan clean) | pending
