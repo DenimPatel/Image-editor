@@ -81,3 +81,4 @@
 2026-12-10T02:55Z | IMP-020 | DONE attempt 1 (3-hop hub continuity on readDoc; reset-on-unmount mutation fails) | pending
 2026-12-10T03:05Z | IMP-029 | DONE attempt 1 (per-cause import messages w/ remedies, polite live region, retry unwedged; unit+e2e) | pending
 2026-12-10T03:00Z | IMP-023 | DONE attempt 1 (preset apply/compose/delete/resume journey; bundled-not-deletable description added) | pending
+2026-12-10T03:15Z | IMP-024 | DONE attempt 1 (keyboard copy/paste journey: round-trip, size rule, missing-asset refusal, denied-clipboard mirror; guard mutation-verified) | pending

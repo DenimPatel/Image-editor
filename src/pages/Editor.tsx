@@ -136,6 +136,20 @@ const SAVE_MESSAGES: Record<Exclude<SaveResult, 'ok'>, string> = {
   error: 'Could not save this session',
 }
 
+/**
+ * Layers in a pasted/received recipe whose user-supplied image asset this
+ * editor does not hold (IMP-024). Paste refuses these loudly rather than
+ * landing a blank layer that looks applied.
+ */
+function missingAssetLayers(doc: import('../model/types').Doc) {
+  return doc.layers.filter(
+    (layer) =>
+      (layer.kind === 'watermark' || layer.kind === 'sticker') &&
+      layer.assetId !== null &&
+      !assetStore.get(layer.assetId),
+  )
+}
+
 export default function Editor() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -318,7 +332,7 @@ export default function Editor() {
       if (pendingRecipe) {
         pendingRecipeRef.current = null
         const next = applyRecipe(useDocStore.getState().present, pendingRecipe)
-        if (next) applyComputedDocument(next)
+        if (next && missingAssetLayers(next).length === 0) applyComputedDocument(next)
       }
       assetStore.prune(liveAssetIds())
       thumbRef.current = createThumbnail(bitmap)
@@ -655,6 +669,18 @@ export default function Editor() {
     const next = raw ? applyRecipe(useDocStore.getState().present, raw) : null
     if (!next) {
       pushToast('Nothing to paste', 'error')
+      return
+    }
+    // A recipe from another document can reference user-supplied images
+    // (watermark/sticker assets) this editor does not hold. Pasting it
+    // anyway would leave a blank layer that looks applied; refuse the
+    // whole paste loudly instead (IMP-024 criterion 4).
+    const missing = missingAssetLayers(next)
+    if (missing.length > 0) {
+      pushToast(
+        `That recipe needs an image that is not in this editor (“${missing[0]?.name}”), so nothing was pasted.`,
+        'error',
+      )
       return
     }
     applyComputedDocument(next)

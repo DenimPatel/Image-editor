@@ -610,7 +610,7 @@ What the change actually delivers is the **named entry policy** (`src/lib/editor
 - **Notes:** `Risk: med` because a spec that is red on arrival can go stale and be ignored — which is the "a red gate gets disabled" failure in `AGENTS.md`. Land it together with the fixes for the controls it reports, or do not land it. Effort is L because enumerating panels is more work than the assertion.
 
 ### IMP-024 — e2e: the Copy/Paste edits journey
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** test
 - **Area / files:** `e2e/journey.copy-paste-edits.spec.ts`, `e2e/fixtures.ts`, `src/store/docStore.ts:80`
