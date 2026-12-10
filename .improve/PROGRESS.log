@@ -69,3 +69,4 @@
 2026-12-10T01:50Z | SWEEP-5 | regression after 50 items: unit 3421/182 (6 downstream stale assertions fixed), e2e list 770/51, build green; verify-batch-5 all PASS | -
 2026-12-10T02:00Z | IMP-120 | DONE attempt 1 (sectionRevert pure core over every section; PanelRevert rows in 4 panels; unit+e2e, mutation-verified) | pending
 2026-12-10T01:50Z | IMP-138 | DONE attempt 1 (keyboard-only import→download journey; chromium pass, webkit annotated skip; counts 774/52) | pending
+2026-12-10T02:10Z | SWEEP-6 | regression after 60 items: unit 3425/183 PASS, build green, e2e list 774/52; verify-batch-6 all PASS | -

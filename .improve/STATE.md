@@ -177,5 +177,10 @@ dependency-free; do all four as a block so the headline lands whole rather than 
   Draw copy, invariant-6 alias in the IMP-035 wiring) — all fixed in the sweep commit;
   affected suites re-run green (163). E2E list **770 in 51 files**; build green. Docs
   counts refreshed again (3396/179 → 3421/182, 727/49 → 770/51) — they move every batch
+- **Sweep 6 (next 10: IMP-045/047/119/053/030/061/054/065/021/138):** full unit suite
+  **3425 passed / 183 files**, build green, e2e list **774 in 52 files** (verified live by
+  the batch verifier). Independent verification `.improve/reports/verify-batch-6-20261209.md`:
+  all 10 PASS, no fixes needed. Docs counts refreshed (3421/182 → 3425/183). DONE total
+  now 72; TODO 50. Registry length 62.
   by design now. Independent verification `.improve/reports/verify-batch-5-20261209.md`:
   all PASS. DONE total now 62; TODO 60. Registry length 61.
