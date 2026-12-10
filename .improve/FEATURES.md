@@ -541,7 +541,7 @@ What the change actually delivers is the **named entry policy** (`src/lib/editor
 - **Notes:** Pairs naturally with IMP-006; if the two are implemented together the mirror clearing is the shared test fixture.
 
 ### IMP-019 — e2e: the changing-image journey, end to end
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** test
 - **Area / files:** `e2e/journey.changing-image.spec.ts`, `e2e/fixtures.ts`, `src/pages/Editor.tsx:482`
