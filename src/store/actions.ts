@@ -26,6 +26,7 @@ import {
   setLayerBlend,
   updateLayer,
 } from '../features/layers/layerOps'
+import { sectionRestore, type DocSection } from '../lib/sectionRevert'
 import { orientedFrame, type FrameOrientation } from '../features/passport/orientation'
 import { specBackgroundColor, type PassportSpec } from '../features/passport/specs'
 import { remapPerspective, transformCropUnderOrientation } from '../lib/crop/geometry'
@@ -360,6 +361,11 @@ export function resetDocument(): void {
 /** Jump to a timeline state as one undoable step (IMP-113). */
 export function jumpToHistory(index: number): void {
   useDocStore.getState().jumpToHistory(index)
+}
+
+/** Restore one section to its panel-open value as one undoable edit (IMP-120). */
+export function revertSection(section: DocSection, before: Doc): void {
+  useDocStore.getState().update((doc) => sectionRestore(doc, section, before))
 }
 
 /** Land a fully-computed next document (paste / preset apply) as one edit. */

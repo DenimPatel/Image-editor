@@ -1,4 +1,5 @@
 import { cachedRect } from '../../lib/layoutRect'
+import { PanelRevert } from './PanelRevert'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { TONAL_CURVE_COLORS, buildCurveLut } from '../../lib/curves'
 import type { CurveChannel, CurvePoint } from '../../model/types'
@@ -473,6 +474,7 @@ export function CurvesEditor() {
         a point, Tab on to the points, arrow keys to nudge (hold Shift for bigger steps), Delete to
         remove.
       </p>
+      <PanelRevert section="curves" />
     </div>
   )
 }

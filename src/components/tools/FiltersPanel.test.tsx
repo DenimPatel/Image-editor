@@ -119,8 +119,9 @@ describe('FiltersPanel, with a thumbnail on every chip', () => {
       expect(chipBy(preset.label)?.getAttribute('aria-label'), preset.id).toBe(preset.label)
     }
     expect(chipBy('None')?.getAttribute('aria-label')).toBe('None')
-    // 24 chips plus the "None" chip, and each has exactly one preview.
-    expect(buttons()).toHaveLength(LUT_PRESETS.length + 1)
+    // 24 chips plus the "None" chip, each with exactly one preview — plus the
+    // panel revert row's button (IMP-120).
+    expect(buttons()).toHaveLength(LUT_PRESETS.length + 2)
     expect(harness.container.querySelectorAll('img')).toHaveLength(LUT_PRESETS.length)
   })
 

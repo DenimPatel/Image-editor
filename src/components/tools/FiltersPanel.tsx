@@ -4,6 +4,7 @@ import { setLook } from '../../store/actions'
 import { useDocStore } from '../../store/docStore'
 import { Slider } from '../controls/Slider'
 import { LookThumb } from '../ui/LookThumb'
+import { PanelRevert } from './PanelRevert'
 import styles from './tools.module.css'
 
 const FAMILIES = ['Film', 'Cinematic', 'Mono', 'Creative'] as const
@@ -155,6 +156,7 @@ export function FiltersPanel() {
           />
         </>
       )}
+      <PanelRevert section="look" />
     </div>
   )
 }

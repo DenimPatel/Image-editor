@@ -289,3 +289,48 @@ test.describe('the colour bands name the pixels they change', () => {
     await expect(page.getByText(/portrait/i)).toHaveCount(0)
   })
 })
+
+test.describe('Revert this panel (IMP-120)', () => {
+  test.beforeEach(async ({ goto, clearStorage, loadSample, openTool, settle, page }) => {
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await settle()
+    await openTool('Adjust')
+    await expect(page.getByRole('dialog', { name: sheet })).toBeVisible()
+  })
+
+  test('reverting the panel restores both adjustments in one undoable step', async ({
+    page,
+    readDoc,
+    settle,
+  }) => {
+    const exposure = page.getByRole('slider', { name: /^Exposure/ })
+    await exposure.focus()
+    await page.keyboard.press('PageUp')
+    await page.keyboard.press('PageUp')
+    await page.getByRole('button', { name: 'Contrast' }).click()
+    const contrast = page.getByRole('slider', { name: /^Contrast/ })
+    await contrast.focus()
+    await page.keyboard.press('PageUp')
+    await settle()
+    const moved = await readDoc()
+    expect(moved.adjust.exposure).toBeCloseTo(0.2, 5)
+    expect(moved.adjust.contrast).toBeCloseTo(10, 5) // PageUp steps are 10 percent units here
+
+    const revert = page.getByRole('button', { name: 'Revert this panel' })
+    await expect(revert).toBeEnabled()
+    await revert.click()
+    await settle()
+    const reverted = await readDoc()
+    expect(reverted.adjust.exposure).toBeCloseTo(0, 5)
+    expect(reverted.adjust.contrast).toBeCloseTo(0, 5)
+    await expect(revert).toBeDisabled()
+
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await settle()
+    const undone = await readDoc()
+    expect(undone.adjust.exposure).toBeCloseTo(0.2, 5)
+    expect(undone.adjust.contrast).toBeCloseTo(10, 5)
+  })
+})

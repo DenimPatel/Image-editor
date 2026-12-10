@@ -2081,7 +2081,7 @@ or puts a colour-management claim in a comment.
 
 ### IMP-120 — Give every tool panel a "revert this panel" that returns it to how it was on open
 
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** feature
 - **Type:** new-feature
 - **Area / files:** `src/store/history.ts` (the pure engine this reads), `src/store/actions.ts` (a `snapshotSection`/`revertSection` pair, beside the existing multi-field action that merges undo steps), `src/components/tools/AdjustPanel.tsx`, `src/components/tools/CurvesEditor.tsx`, `src/components/tools/HslPanel.tsx`, `src/components/tools/FiltersPanel.tsx`

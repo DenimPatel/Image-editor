@@ -8,6 +8,7 @@ import { useDocStore } from '../../store/docStore'
 import { Slider } from '../controls/Slider'
 import { nextRovingIndex } from '../ui/rovingTabindex'
 import styles from './adjust.module.css'
+import { PanelRevert } from './PanelRevert'
 import toolStyles from './tools.module.css'
 
 /**
@@ -169,6 +170,7 @@ export function HslPanel() {
         Saturation and lightness are percentages of what that pixel already is, not absolute values:
         −100% saturation is grey, +100% doubles it.
       </p>
+      <PanelRevert section="hsl" />
     </div>
   )
 }

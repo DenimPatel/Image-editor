@@ -67,3 +67,4 @@
 2026-12-10T01:40Z | IMP-065 | DONE attempt 1 (canvas stage named + pointer description; skip link relabelled; mutation-verified) | pending
 2026-12-10T01:45Z | IMP-021 | DONE attempt 1 (Done pressed from all 13 tool states + double-press idempotence e2e; guard mutation fails) | pending
 2026-12-10T01:50Z | SWEEP-5 | regression after 50 items: unit 3421/182 (6 downstream stale assertions fixed), e2e list 770/51, build green; verify-batch-5 all PASS | -
+2026-12-10T02:00Z | IMP-120 | DONE attempt 1 (sectionRevert pure core over every section; PanelRevert rows in 4 panels; unit+e2e, mutation-verified) | pending

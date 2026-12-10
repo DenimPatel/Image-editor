@@ -11,6 +11,7 @@ import { useDocStore } from '../../store/docStore'
 import { useUiStore } from '../../store/uiStore'
 import { CurvesEditor } from './CurvesEditor'
 import { Histogram } from './Histogram'
+import { PanelRevert } from './PanelRevert'
 import { HslPanel } from './HslPanel'
 import styles from './tools.module.css'
 
@@ -126,6 +127,7 @@ export function AdjustPanel({
               </button>
             )}
           </div>
+          <PanelRevert section="adjust" />
         </>
       )}
 

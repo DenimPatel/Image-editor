@@ -78,6 +78,11 @@ export const UNTESTED_MODULES: UntestedModule[] = [
       'Proof strip presentational component with no sibling unit test; its byte-derived values are asserted by e2e/journey.export.spec.ts (IMP-116) and the proof reader units.',
   },
   {
+    module: 'src/components/tools/PanelRevert.tsx',
+    reason:
+      "Revert-row presentational component with no sibling unit test; its behaviour is asserted through the four panels' suites and the sectionRevert units.",
+  },
+  {
     module: 'src/components/ui/Button.tsx',
     reason:
       'Presentational component with no sibling test; rendered and asserted through the consuming panel/page suites.',

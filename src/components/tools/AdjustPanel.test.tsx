@@ -2,6 +2,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AUTO_ADJUST_KEYS } from '../../lib/auto'
 import { ADJUST_SPECS } from '../../model/defaults'
+import { setAdjust } from '../../store/actions'
 import { useDocStore } from '../../store/docStore'
 import { useUiStore } from '../../store/uiStore'
 import { createHarness, resetStores } from '../../store/testHarness'
@@ -201,5 +202,41 @@ describe('the sliders section wires the rings to the dial', () => {
       dial.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowRight', bubbles: true }))
     })
     expect(useDocStore.getState().present.adjust.exposure).toBeGreaterThan(0)
+  })
+})
+
+describe('Revert this panel (IMP-120)', () => {
+  const revertButton = () => button('Revert this panel')!
+
+  it('is disabled until the section moves, then restores only adjust in one step', () => {
+    expect(revertButton().disabled).toBe(true)
+    act(() => {
+      setAdjust('exposure', 0.5)
+    })
+    expect(revertButton().disabled).toBe(false)
+    const pastBefore = useDocStore.getState().past.length
+    act(() => {
+      revertButton().click()
+    })
+    expect(useDocStore.getState().present.adjust.exposure).toBe(0)
+    expect(useDocStore.getState().past.length).toBe(pastBefore + 1)
+    act(() => {
+      useDocStore.getState().undo()
+    })
+    expect(useDocStore.getState().present.adjust.exposure).toBe(0.5)
+  })
+
+  it('reopening recaptures: after a revert and remount the button is disabled again', () => {
+    act(() => {
+      setAdjust('exposure', 0.5)
+    })
+    act(() => {
+      revertButton().click()
+    })
+    act(() => {
+      harness.unmount()
+      harness.render(<AdjustPanel source={NO_SOURCE} onAuto={() => {}} />)
+    })
+    expect(revertButton().disabled).toBe(true)
   })
 })
