@@ -7,7 +7,6 @@ import { useDocStore } from '../../store/docStore'
 import { convertBytes } from '../../lib/format'
 import { useUiStore } from '../../store/uiStore'
 import { createHarness, resetStores, setNativeValue } from '../../store/testHarness'
-import { effectiveOutputSize } from '../../model/selectors'
 import { FLAGS_STORAGE_KEY, initFlags, resetFlags, setFlagState } from '../../lib/flags'
 import type { Doc, Size } from '../../model/types'
 import { createFakeCanvas } from '../../features/export/fakeCanvas'
@@ -498,12 +497,14 @@ describe('ExportSheet share and copy gating', () => {
 })
 
 describe('ExportSheet size estimate', () => {
-  it('renders at the effective output size and reports an estimate', async () => {
+  it('renders the estimate at the 256px proxy size and reports an approximate size (IMP-108)', async () => {
     await waitFor(() => state.rendered.length > 0)
-    expect(state.rendered[0]).toEqual(effectiveOutputSize(useDocStore.getState().present))
-    expect(state.rendered[0]).toEqual({ width: 4000, height: 3000 })
+    // The estimate no longer pays for a full-resolution render: 4000×3000
+    // proxies to 256×192, and the readout says the figure is approximate.
+    expect(state.rendered[0]).toEqual({ width: 256, height: 192 })
     await waitFor(() => Boolean(harness.container.textContent?.includes('Output:')))
     expect(harness.container.textContent).toMatch(/300 DPI/)
+    await waitFor(() => Boolean(harness.container.textContent?.includes('(approximate)')))
   })
 })
 

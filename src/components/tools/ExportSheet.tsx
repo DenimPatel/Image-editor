@@ -115,6 +115,8 @@ const DOWNLOAD_FALLBACK_HINT =
 
 type Estimate = Pick<EncodedDocument, 'quality' | 'metTarget' | 'dpiWritten' | 'notes'> & {
   bytes: number
+  /** Scaled up from the 256px proxy encode (IMP-108), so the figure is approximate. */
+  approximate: boolean
 }
 
 /**
@@ -183,8 +185,8 @@ export function ExportSheet({
     // very render and encode this panel is declared suspect of, so paying for
     // it would defeat the flag.
     if (!source || exportOff) return
-    // Abort the previous full-resolution render instead of letting overlapping
-    // estimates stack up: a 350 ms debounce is shorter than a 48 MP render.
+    // Abort the previous render instead of letting overlapping estimates
+    // stack up: a 350 ms debounce is shorter than a large render.
     inFlight.current?.abort()
     const controller = new AbortController()
     inFlight.current = controller
@@ -192,22 +194,45 @@ export function ExportSheet({
     const timer = window.setTimeout(() => {
       void (async () => {
         try {
-          const canvas = await renderExportCanvas(source, docRef.current, undefined, {
+          // Estimate from a 256px proxy, not a full-resolution re-encode
+          // (IMP-108): the readout only ever promised an approximate size,
+          // and it is now labelled as such. Bytes scale by pixel-area ratio;
+          // DPI is read from the proxy encode's own output settings.
+          const currentDoc = docRef.current
+          const target = effectiveOutputSize(currentDoc)
+          const scale = Math.min(1, 256 / Math.max(target.width, target.height))
+          const proxyWidth = Math.max(1, Math.round(target.width * scale))
+          const proxyDoc: Doc =
+            scale < 1
+              ? {
+                  ...currentDoc,
+                  output: {
+                    ...currentDoc.output,
+                    resize: { mode: 'width', width: proxyWidth },
+                    targetBytes: null,
+                  },
+                }
+              : currentDoc
+          const canvas = await renderExportCanvas(source, proxyDoc, undefined, {
             signal: controller.signal,
           })
           if (controller.signal.aborted) return
-          const encoded = await encodeDocument(canvas, docRef.current, {
+          const encoded = await encodeDocument(canvas, proxyDoc, {
             signal: controller.signal,
           })
           if (controller.signal.aborted) return
+          const ratio = (target.width * target.height) / (canvas.width * canvas.height)
+          const bytes = Math.round(encoded.blob.size * ratio)
+          const targetBytes = currentDoc.output.targetBytes
           setEstimate({
             key: estimateKey,
             value: {
-              bytes: encoded.blob.size,
+              bytes,
               quality: encoded.quality,
-              metTarget: encoded.metTarget,
+              metTarget: targetBytes === null ? encoded.metTarget : bytes <= targetBytes,
               dpiWritten: encoded.dpiWritten,
               notes: encoded.notes,
+              approximate: scale < 1,
             },
             error: null,
           })
@@ -966,7 +991,7 @@ export function ExportSheet({
         {isEstimating
           ? ' · estimating…'
           : lastEstimate !== null
-            ? ` · ~${convertBytes(lastEstimate.bytes)}`
+            ? ` · ~${convertBytes(lastEstimate.bytes)}${lastEstimate.approximate ? ' (approximate)' : ''}`
             : ' · size unknown'}
         {targetOverrun ? ' · over target' : ''}
       </p>

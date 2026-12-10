@@ -1838,7 +1838,7 @@ e2e 659/41; coverage `src/pages/**` = 63.0/51.3/50.9/60.9 vs 60/48/47/57.
 - **Notes:** Listed last in the tier because it is a decision, not a change, and because the repo's own status vocabulary already forces the issue: a row that says "not built, and not disclosed" is `Missing` by `AGENTS.md:217`, and re-labelling it `Broken` or `Stub` would be the quiet promotion `AGENTS.md:214-215` forbids. Last placed here so it is not resolved by anyone picking up a neighbouring item. Absorbed deleted IMP-129 ("Decide colour management: build it, or disclose the absence"), which filed the same D4-F12 decision a second time in Tier 4. Its substantive addition is kept in the criterion below; the four ACs here stay as the owner-facing decision record. D4-F12 is still `Missing` in `docs/FEATURES.md:353` and §6 still says "Not built, and not disclosed" — unchanged by this item.
 
 ### IMP-108 — Render the export estimate from the proxy instead of a full-resolution re-encode
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** performance
 - **Type:** improvement
 - **Area / files:** `src/components/tools/ExportSheet.tsx:186-226` (350 ms debounce); the 256 px proxy already built at `src/pages/Editor.tsx:359-361`; `inFlight.current?.abort()` at `ExportSheet.tsx`
