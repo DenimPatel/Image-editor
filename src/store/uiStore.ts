@@ -171,6 +171,10 @@ export type UiStore = {
   sheetDetent: SheetDetent
   viewport: Viewport
   compareHeld: boolean
+  /** Split-compare mode (IMP-134): chrome only, never in Doc/history. */
+  splitOn: boolean
+  /** Divider position, percent from the left; clamped 0..100 by the setter. */
+  splitPct: number
   /** Blink-compare mode (IMP-119): chrome only, never in Doc/history. */
   blinkOn: boolean
   selectedLayerId: string | null
@@ -197,6 +201,8 @@ export type UiStore = {
   setViewport: (viewport: Partial<Viewport>) => void
   resetViewport: () => void
   setCompareHeld: (held: boolean) => void
+  setSplitOn: (splitOn: boolean) => void
+  setSplitPct: (splitPct: number) => void
   setBlinkOn: (blinkOn: boolean) => void
   selectLayer: (id: string | null) => void
   selectAdjustKey: (key: string | null) => void
@@ -233,6 +239,8 @@ export const useUiStore = create<UiStore>((set) => ({
   sheetDetent: 'medium',
   viewport: DEFAULT_VIEWPORT,
   compareHeld: false,
+  splitOn: false,
+  splitPct: 50,
   blinkOn: false,
   selectedLayerId: null,
   selectedAdjustKey: 'exposure',
@@ -248,6 +256,8 @@ export const useUiStore = create<UiStore>((set) => ({
   setViewport: (viewport) => set((state) => ({ viewport: { ...state.viewport, ...viewport } })),
   resetViewport: () => set({ viewport: DEFAULT_VIEWPORT }),
   setCompareHeld: (compareHeld) => set({ compareHeld }),
+  setSplitOn: (splitOn) => set({ splitOn }),
+  setSplitPct: (splitPct) => set({ splitPct: Math.min(100, Math.max(0, Math.round(splitPct))) }),
   setBlinkOn: (blinkOn) => set({ blinkOn }),
   selectLayer: (selectedLayerId) => set({ selectedLayerId }),
   selectAdjustKey: (selectedAdjustKey) => set({ selectedAdjustKey }),

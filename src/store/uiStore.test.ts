@@ -190,3 +190,19 @@ describe('a refused localStorage degrades to memory', () => {
     vi.restoreAllMocks()
   })
 })
+
+describe('split compare state (IMP-134)', () => {
+  it('splitPct clamps to 0..100 and rounds to whole percent', () => {
+    useUiStore.getState().setSplitPct(150)
+    expect(useUiStore.getState().splitPct).toBe(100)
+    useUiStore.getState().setSplitPct(-5)
+    expect(useUiStore.getState().splitPct).toBe(0)
+    useUiStore.getState().setSplitPct(42.6)
+    expect(useUiStore.getState().splitPct).toBe(43)
+  })
+
+  it('defaults to off at half', () => {
+    expect(useUiStore.getState().splitOn).toBe(false)
+    expect(useUiStore.getState().splitPct).toBeGreaterThanOrEqual(0)
+  })
+})

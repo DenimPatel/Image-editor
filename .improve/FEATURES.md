@@ -2118,7 +2118,7 @@ or puts a colour-management claim in a comment.
 - **Notes:** Rule 4: **no new `Doc` field.** The read-version marker is stored beside the appearance key's storage wrapper in `src/lib/appearance.ts`-style chrome storage and must never enter `Doc`, history or IndexedDB. If a row in `docs/FEATURES.md` already claims an in-app changelog, drop this.
 
 ### IMP-134 — Add a Split view to Compare
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** feature
 - **Type:** new-feature
 - **Area / files:** `src/components/canvas/EditorCanvas.tsx:245-251` (the compare toggle), `src/components/canvas/CompareBadge.tsx`, `src/store/uiStore.ts:173,187,234`, `src/render/backend.ts:21`, and — only if a new pass is needed — `src/gl/shaders/index.ts`, `src/gl/renderer.ts`, `src/render/cpu-passes.ts:903`, `src/gl/caps.ts`

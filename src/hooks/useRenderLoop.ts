@@ -108,6 +108,10 @@ export function blinkPhaseAt(now: number, blinkOn: boolean): boolean {
 export type FrameInputs = {
   revision: number
   compareHeld: boolean
+  /** Split view on (IMP-134): the left of the frame is the unedited render. */
+  splitOn: boolean
+  /** Divider percent from the left; only meaningful while `splitOn`. */
+  splitPct: number
   /** The Crop tool is open, so this frame shows the whole frame, not the crop. */
   editingCrop: boolean
   viewport: Viewport
@@ -139,6 +143,8 @@ export function isEditingCrop(activeTool: ToolId | null): boolean {
 export type LoopKey = {
   revision: number
   compareHeld: boolean
+  splitOn: boolean
+  splitPct: number
   editingCrop: boolean
   viewportScale: number
   viewportX: number
@@ -155,6 +161,8 @@ export function frameKey(inputs: FrameInputs): LoopKey {
   return {
     revision: inputs.revision,
     compareHeld: inputs.compareHeld,
+    splitOn: inputs.splitOn,
+    splitPct: inputs.splitOn ? inputs.splitPct : 0,
     editingCrop: inputs.editingCrop,
     viewportScale: inputs.viewport.scale,
     viewportX: inputs.viewport.x,
@@ -168,6 +176,8 @@ export function shouldRenderFrame(previous: LoopKey, next: LoopKey): boolean {
   return (
     previous.revision !== next.revision ||
     previous.compareHeld !== next.compareHeld ||
+    previous.splitOn !== next.splitOn ||
+    previous.splitPct !== next.splitPct ||
     previous.editingCrop !== next.editingCrop ||
     previous.viewportScale !== next.viewportScale ||
     previous.viewportX !== next.viewportX ||
@@ -246,6 +256,12 @@ export function useRenderLoop(
 
     const caps = loadCaps()
     let backend: RenderBackend = createBackend(enginePreference, caps)
+    // The split view's second backend (IMP-134), created lazily on first use
+    // and never appended to the DOM: it renders the unedited document
+    // offscreen and `renderOnce` composites its left portion over the main
+    // frame. No new pass — both sides are ordinary renders of the same
+    // backend contract, clipped by the 2D compositor.
+    let compareBackend: RenderBackend | null = null
     setEngineKind(backend.kind)
     // The engine label the next report carries. A frame-time number without it
     // is ambiguous between the WebGL2 path and the Canvas2D fallback, and those
@@ -270,6 +286,8 @@ export function useRenderLoop(
     let lastFrame: LoopKey = {
       revision: -1,
       compareHeld: false,
+      splitOn: false,
+      splitPct: 0,
       editingCrop: false,
       viewportScale: 1,
       viewportX: 0,
@@ -329,6 +347,8 @@ export function useRenderLoop(
     const swapBackend = (next: RenderBackend) => {
       backend.canvas.removeEventListener('webglcontextlost', onLost)
       backend.dispose()
+      compareBackend?.dispose()
+      compareBackend = null
       backend = next
       if (next.kind === 'gl') next.canvas.addEventListener('webglcontextlost', onLost)
       setEngineKind(next.kind)
@@ -385,8 +405,10 @@ export function useRenderLoop(
      */
     const renderOnce = (inputs: FrameInputs) => {
       const doc = getDoc()
-      const { compareHeld, editingCrop, viewport, dpr } = inputs
-      let activeDoc: Doc = compareHeld ? compareDoc(doc) : doc
+      const { compareHeld, editingCrop, viewport, dpr, splitOn, splitPct } = inputs
+      // Split wins over hold/blink for the main frame: the right side is
+      // always the edited document, the left is its unedited twin.
+      let activeDoc: Doc = compareHeld && !splitOn ? compareDoc(doc) : doc
       if (editingCrop) {
         activeDoc = {
           ...activeDoc,
@@ -411,8 +433,55 @@ export function useRenderLoop(
       presentCtx.setTransform(1, 0, 0, 1, 0, 0)
       presentCtx.clearRect(0, 0, proxy.width, proxy.height)
       presentCtx.drawImage(backend.canvas, 0, 0, proxy.width, proxy.height)
-      if (!compareHeld && activeDoc.layers.length > 0) {
+      if (splitOn) {
+        drawSplitLeft(doc, proxy, splitPct, activeDoc)
+      } else if (!compareHeld && activeDoc.layers.length > 0) {
         drawLayers(presentCtx, activeDoc, { size: proxy, assets: compositorAssets })
+      }
+    }
+
+    /**
+     * Composite the unedited render over the left `splitPct` of the frame
+     * (IMP-134), with the layer stack clipped to the edited right side so
+     * overlays never paint over the original. A failure here disables split
+     * and keeps the single view — the main frame has already been drawn.
+     */
+    const drawSplitLeft = (doc: Doc, proxy: Size, splitPct: number, activeDoc: Doc) => {
+      try {
+        if (!compareBackend) {
+          compareBackend = createBackend(enginePreference, caps, document.createElement('canvas'))
+        }
+        compareBackend.render({
+          source,
+          sourceSize: { width: source.width, height: source.height },
+          doc: compareDoc(doc),
+          size: proxy,
+        })
+        const splitX = Math.round((proxy.width * splitPct) / 100)
+        presentCtx.save()
+        presentCtx.beginPath()
+        presentCtx.rect(0, 0, splitX, proxy.height)
+        presentCtx.clip()
+        presentCtx.drawImage(compareBackend.canvas, 0, 0, proxy.width, proxy.height)
+        presentCtx.restore()
+        if (activeDoc.layers.length > 0) {
+          presentCtx.save()
+          presentCtx.beginPath()
+          presentCtx.rect(splitX, 0, proxy.width - splitX, proxy.height)
+          presentCtx.clip()
+          drawLayers(presentCtx, activeDoc, { size: proxy, assets: compositorAssets })
+          presentCtx.restore()
+        }
+      } catch (error) {
+        compareBackend?.dispose()
+        compareBackend = null
+        recordDiagnostic({
+          level: 'warn',
+          tag: 'render.backend',
+          message: 'Split compare render failed; showing the single view.',
+          error,
+        })
+        useUiStore.getState().setSplitOn(false)
       }
     }
 
@@ -429,6 +498,8 @@ export function useRenderLoop(
       const inputs: FrameInputs = {
         revision: getRevision(),
         compareHeld: ui.compareHeld || blinkPhaseAt(performance.now(), ui.blinkOn),
+        splitOn: ui.splitOn,
+        splitPct: ui.splitPct,
         editingCrop: isEditingCrop(ui.activeTool),
         viewport: ui.viewport,
         containerSize,
@@ -552,6 +623,8 @@ export function useRenderLoop(
       perfMonitor.reset()
       backend.canvas.removeEventListener('webglcontextlost', onLost)
       backend.dispose()
+      compareBackend?.dispose()
+      compareBackend = null
       // The redaction/eraser scratch surfaces are keyed by content and live for
       // the life of the process, so a torn-down loop would leave its canvases
       // resident forever.

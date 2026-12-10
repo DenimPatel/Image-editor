@@ -27,6 +27,8 @@ import {
 const INPUTS: FrameInputs = {
   revision: 1,
   compareHeld: false,
+  splitOn: false,
+  splitPct: 50,
   editingCrop: false,
   viewport: { scale: 1, x: 0, y: 0 },
   containerSize: { width: 800, height: 600 },
@@ -36,6 +38,8 @@ const INPUTS: FrameInputs = {
 const BASE: LoopKey = {
   revision: 1,
   compareHeld: false,
+  splitOn: false,
+  splitPct: 0,
   editingCrop: false,
   viewportScale: 1,
   viewportX: 0,
@@ -135,6 +139,8 @@ describe('frameKey', () => {
       'editingCrop',
       'revision',
       'size',
+      'splitOn',
+      'splitPct',
       'viewportScale',
       'viewportX',
       'viewportY',
@@ -195,5 +201,22 @@ describe('blinkPhaseAt (IMP-119)', () => {
     expect(blinkPhaseAt(1500, true)).toBe(true)
     expect(blinkPhaseAt(500, false)).toBe(false)
     expect(blinkPhaseAt(1500, false)).toBe(false)
+  })
+})
+
+describe('split view in the loop key (IMP-134)', () => {
+  it('toggling split busts the key; the percent only counts while on', () => {
+    const off = frameKey(INPUTS)
+    expect(shouldRenderFrame(BASE, off)).toBe(false)
+    const on = frameKey({ ...INPUTS, splitOn: true, splitPct: 50 })
+    expect(on.splitOn).toBe(true)
+    expect(on.splitPct).toBe(50)
+    expect(shouldRenderFrame(BASE, on)).toBe(true)
+    const moved = frameKey({ ...INPUTS, splitOn: true, splitPct: 25 })
+    expect(shouldRenderFrame(on, moved)).toBe(true)
+    // Percent changes while split is off must not bust the key.
+    const offMoved = frameKey({ ...INPUTS, splitOn: false, splitPct: 25 })
+    expect(offMoved.splitPct).toBe(0)
+    expect(shouldRenderFrame(off, offMoved)).toBe(false)
   })
 })

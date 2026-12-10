@@ -44,6 +44,8 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
   const isInspector = useIsInspector()
   const compareHeld = useUiStore((state) => state.compareHeld)
   const blinkOn = useUiStore((state) => state.blinkOn)
+  const splitOn = useUiStore((state) => state.splitOn)
+  const splitPct = useUiStore((state) => state.splitPct)
   const setViewport = useUiStore((state) => state.setViewport)
   const drawLayerId = useRef<string | null>(null)
   const movingLayerId = useRef<string | null>(null)
@@ -198,6 +200,7 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
     () => () => {
       useUiStore.getState().setCompareHeld(false)
       useUiStore.getState().setBlinkOn(false)
+      useUiStore.getState().setSplitOn(false)
     },
     [],
   )
@@ -258,26 +261,84 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
         />
         {activeTool === 'crop' && <CropOverlay perspectiveOn={perspectiveOn} />}
         {activeTool !== 'crop' && <LayerTransformOverlay />}
+        {splitOn && (
+          <div
+            className={styles.splitDivider}
+            style={{ left: `${splitPct}%` }}
+            role="separator"
+            tabIndex={0}
+            aria-label="Compare divider"
+            aria-orientation="vertical"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={splitPct}
+            aria-valuetext={`${splitPct}%`}
+            onKeyDown={(event) => {
+              const setPct = useUiStore.getState().setSplitPct
+              if (event.key === 'ArrowLeft') {
+                event.preventDefault()
+                setPct(splitPct - 1)
+              } else if (event.key === 'ArrowRight') {
+                event.preventDefault()
+                setPct(splitPct + 1)
+              } else if (event.key === 'Home') {
+                event.preventDefault()
+                setPct(0)
+              } else if (event.key === 'End') {
+                event.preventDefault()
+                setPct(100)
+              }
+            }}
+            onPointerDown={(event) => {
+              event.preventDefault()
+              const move = (moveEvent: PointerEvent) => {
+                const rect = cachedRect(containerRef.current)
+                if (!rect || rect.width === 0) return
+                useUiStore
+                  .getState()
+                  .setSplitPct(((moveEvent.clientX - rect.left) / rect.width) * 100)
+              }
+              const up = () => {
+                window.removeEventListener('pointermove', move)
+                window.removeEventListener('pointerup', up)
+              }
+              window.addEventListener('pointermove', move)
+              window.addEventListener('pointerup', up)
+            }}
+          />
+        )}
       </div>
-      <button
-        type="button"
-        className={styles.compareToggle}
-        aria-pressed={compareHeld}
-        onClick={() => useUiStore.getState().setCompareHeld(!compareHeld)}
-      >
-        <CompareGlyph />
-        {compareHeld ? 'Editing' : 'Compare'}
-      </button>
-      <button
-        type="button"
-        className={styles.compareToggle}
-        aria-pressed={blinkOn}
-        aria-label="Blink compare, alternating every 500 ms"
-        onClick={() => useUiStore.getState().setBlinkOn(!blinkOn)}
-      >
-        <CompareGlyph />
-        Blink
-      </button>
+      <div className={styles.compareRow}>
+        <button
+          type="button"
+          className={styles.compareToggle}
+          aria-pressed={compareHeld}
+          onClick={() => useUiStore.getState().setCompareHeld(!compareHeld)}
+        >
+          <CompareGlyph />
+          {compareHeld ? 'Editing' : 'Compare'}
+        </button>
+        <button
+          type="button"
+          className={styles.compareToggle}
+          aria-pressed={blinkOn}
+          aria-label="Blink compare, alternating every 500 ms"
+          onClick={() => useUiStore.getState().setBlinkOn(!blinkOn)}
+        >
+          <CompareGlyph />
+          Blink
+        </button>
+        <button
+          type="button"
+          className={styles.compareToggle}
+          aria-pressed={splitOn}
+          aria-label="Split compare"
+          onClick={() => useUiStore.getState().setSplitOn(!splitOn)}
+        >
+          <CompareGlyph />
+          Split
+        </button>
+      </div>
       {compareHeld && <CompareBadge />}
       {activeTool === 'crop' && (
         <CropReadout perspectiveOn={perspectiveOn} onPerspective={setPerspectiveOn} />

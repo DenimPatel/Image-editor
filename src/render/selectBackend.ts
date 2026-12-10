@@ -44,10 +44,14 @@ export function backendKind(preference: EnginePreference, caps: Caps): 'gl' | 'c
  * differently" and "this browser's driver is the problem". A veto has to beat a
  * pin, so it is checked first and `engine: on` cannot overrule it.
  */
-export function createBackend(preference: EnginePreference, caps: Caps): RenderBackend {
+export function createBackend(
+  preference: EnginePreference,
+  caps: Caps,
+  canvas?: HTMLCanvasElement,
+): RenderBackend {
   if (backendKind(preference, caps) === 'gl') {
     try {
-      return new GlRenderer()
+      return new GlRenderer(canvas)
     } catch (error) {
       // Canvas2D is a complete backend, so falling through here is still a
       // working editor — just a slower one, which is why this is recorded
@@ -60,7 +64,7 @@ export function createBackend(preference: EnginePreference, caps: Caps): RenderB
       })
     }
   }
-  return new Canvas2dRenderer()
+  return new Canvas2dRenderer(canvas)
 }
 
 /**

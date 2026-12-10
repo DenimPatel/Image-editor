@@ -68,11 +68,16 @@
   touch-action: none;
 }
 
-.compareToggle {
+.compareRow {
   position: absolute;
   top: 14px;
   left: 14px;
   z-index: calc(var(--z-canvas) + 5);
+  display: flex;
+  gap: 8px;
+}
+.compareToggle {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -104,6 +109,32 @@
   color: var(--on-accent-bright);
 }
 
+.splitDivider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--ie-accent-bright, #38b28c);
+  cursor: ew-resize;
+  touch-action: none;
+  z-index: calc(var(--z-canvas) + 6);
+}
+.splitDivider::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  background: var(--ie-accent-bright, #38b28c);
+}
+.splitDivider:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
 .compareBadge {
   position: absolute;
   top: 14px;
