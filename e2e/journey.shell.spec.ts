@@ -66,7 +66,7 @@ test.describe('landmarks and the skip link', () => {
     // Tab from the workspace legitimately starts after the link: a keyboard user
     // passes over it on the way in, and that is what a skip link is for.
     await goto('/editor')
-    const link = page.getByRole('link', { name: 'Skip to the canvas' })
+    const link = page.getByRole('link', { name: 'Skip to the editor' })
     await expect(link).toHaveCount(1)
     expect((await link.boundingBox())!.x).toBeLessThan(-1000)
     await link.focus()
@@ -77,7 +77,7 @@ test.describe('landmarks and the skip link', () => {
 
     // The workspace has its own, pointing at its own main landmark.
     await loadSample()
-    const inWorkspace = page.getByRole('link', { name: 'Skip to the canvas' })
+    const inWorkspace = page.getByRole('link', { name: 'Skip to the editor' })
     await expect(inWorkspace).toHaveCount(1)
     await expect(inWorkspace).toHaveAttribute('href', '#editor-main')
     expect((await inWorkspace.boundingBox())!.x).toBeLessThan(-1000)

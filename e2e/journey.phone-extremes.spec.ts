@@ -358,7 +358,7 @@ test.describe('xlarge text at 360px, which is the worst case', () => {
     )
     await goto('/editor')
     await setAppearance(page, { density: 'roomy', textScale: 'xlarge', iconScale: 'xlarge' })
-    const skip = page.getByRole('link', { name: 'Skip to the canvas' })
+    const skip = page.getByRole('link', { name: 'Skip to the editor' })
     await expect(skip).toHaveCount(1)
     await expect(page.locator('a, button, input, [tabindex]').first()).toHaveAttribute(
       'href',

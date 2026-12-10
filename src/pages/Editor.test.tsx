@@ -298,13 +298,24 @@ describe('Editor workspace shell', () => {
   it('D8-F14: has a skip link aimed at a main landmark that exists', async () => {
     const root = await openWorkspace()
     const link = root.querySelector('a[href="#editor-main"]')
-    expect(link?.textContent).toBe('Skip to the canvas')
+    // The label no longer promises the canvas: the target is <main>, and the
+    // canvas stage now carries its own name + pointer limitation (IMP-065).
+    expect(link?.textContent).toBe('Skip to the editor')
     // The target is the thing under test: a skip link pointing at an id that is
     // not on the page is the single most common way for one of these to be a
     // no-op that still looks right in a snapshot.
     const main = root.querySelector('#editor-main')
     expect(main?.tagName).toBe('MAIN')
     expect(main?.getAttribute('tabindex')).toBe('-1')
+  })
+
+  it('the canvas stage is named and states the pointer limitation (IMP-065)', async () => {
+    const root = await openWorkspace()
+    const stage = root.querySelector('[aria-describedby="canvas-pointer-hint"]')
+    expect(stage?.getAttribute('role')).toBe('img')
+    expect(stage?.getAttribute('aria-label')).toBe('Photo canvas')
+    const hint = root.querySelector('#canvas-pointer-hint')
+    expect(hint?.textContent).toContain('pointer')
   })
 
   it('the skip link is the first thing a Tab reaches', async () => {

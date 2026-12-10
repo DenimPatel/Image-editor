@@ -64,3 +64,4 @@
 2026-12-10T01:20Z | IMP-053 | DONE attempt 1 (<=480px two-row grid, Export visible no-scroll; IMP-042 describe rewritten; display mutation discriminates) | pending
 2026-12-10T01:30Z | IMP-030 | DONE attempt 1 (cause-branched download failures w/ remedies; no-file + doc-unchanged unit/e2e; persisted across reload) | pending
 2026-12-10T01:40Z | IMP-061 | DONE attempt 1 (compact two-row nav 119.2px measured; scroll-padding token; scroll shadow; padding mutation fails e2e) | pending
+2026-12-10T01:40Z | IMP-065 | DONE attempt 1 (canvas stage named + pointer description; skip link relabelled; mutation-verified) | pending

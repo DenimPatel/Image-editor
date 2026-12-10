@@ -1183,7 +1183,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** Deliberately a test item, not a fix. Its value is that it converts "recorded as correct" into "enforced", which is the distinction `AGENTS.md` draws between a `Working` row and an `Untested` one in `docs/FEATURES.md`.
 
 ### IMP-065 — Announce that the drawing canvas requires a pointer
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** accessibility
 - **Type:** improvement
 - **Area / files:** `src/components/canvas/EditorCanvas.tsx`, `src/components/tools/LayerPanels.tsx`, `src/components/editor/ImportScreen.tsx` (skip-link target `#editor-main`), `src/pages/Editor.test.tsx`, evidence `.improve/artifacts/baseline/desktop-19-draw-tool-panel.png`

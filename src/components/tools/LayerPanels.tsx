@@ -1123,7 +1123,7 @@ export function DrawPanel() {
             different component. */}
         <EmptyState
           title="No drawing layer yet"
-          description="create one, then sketch on the canvas."
+          description="create one, then sketch on the canvas with a pointer or touch."
           action={
             <button
               type="button"

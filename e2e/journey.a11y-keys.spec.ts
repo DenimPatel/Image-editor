@@ -132,7 +132,7 @@ test.describe('D8-F14: landmarks and a way past the chrome', () => {
     // The canvas lives inside the landmark, not beside it.
     await expect(main.locator('canvas.ie-canvas-el')).toHaveCount(1)
 
-    const skip = page.getByRole('link', { name: 'Skip to the canvas' })
+    const skip = page.getByRole('link', { name: 'Skip to the editor' })
     expect((await skip.boundingBox())!.x).toBeLessThan(-1000)
     await skip.focus()
     await expect(skip).toBeFocused()

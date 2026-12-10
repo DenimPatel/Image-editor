@@ -237,7 +237,20 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
           overlays fill, so the image and the crop box are fitted from one
           measurement. `containerRef` is here rather than on `.canvas` because the
           crop readout below takes a row of `.canvas` for itself. */}
-      <div className={styles.canvasStage} ref={containerRef}>
+      {/* The stage carries the accessible name (IMP-065): the painted
+          <canvas> inside it is swapped by both backends, so the label lives
+          on the stable wrapper, and the description states the pointer
+          limitation where a reader lands on the surface. */}
+      <div
+        className={styles.canvasStage}
+        ref={containerRef}
+        role="img"
+        aria-label="Photo canvas"
+        aria-describedby="canvas-pointer-hint"
+      >
+        <p id="canvas-pointer-hint" className={styles.srOnly}>
+          Placing a stroke requires a pointer or touch.
+        </p>
         <div
           className={styles.gestureLayer}
           {...gesture}

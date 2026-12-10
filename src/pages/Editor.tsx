@@ -746,7 +746,7 @@ export default function Editor() {
           screen reader can jump between — the same gap the Hub got a skip link
           for in D8-F14. */}
       <a className={styles.skipLink} href="#editor-main">
-        Skip to the canvas
+        Skip to the editor
       </a>
       <JobProgressBar />
       {entry.action !== 'open' || !source ? (

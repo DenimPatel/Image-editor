@@ -241,3 +241,28 @@ test.describe('layer panels', () => {
     await expect.poll(() => blend.evaluate((el) => el.getAttribute('data-more'))).toBe('false')
   })
 })
+
+test.describe('the canvas announces its pointer limitation (IMP-065)', () => {
+  test.beforeEach(async ({ goto, clearStorage, loadSample, settle }) => {
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await settle()
+  })
+
+  test('the canvas stage has an accessible name and a pointer description', async ({
+    page,
+    openTool,
+  }) => {
+    await openTool('Draw')
+    const canvas = page.getByRole('img', { name: 'Photo canvas' })
+    await expect(canvas).toBeVisible()
+    const description = await canvas.evaluate((el) => {
+      const id = el.getAttribute('aria-describedby')
+      return id ? document.getElementById(id)?.textContent : null
+    })
+    expect(description).toContain('pointer')
+    // The Draw empty state says the same thing in visible text.
+    await expect(page.getByText(/sketch on the canvas with a pointer or touch/)).toBeVisible()
+  })
+})

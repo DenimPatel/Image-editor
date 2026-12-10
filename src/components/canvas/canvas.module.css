@@ -18,6 +18,14 @@
    photograph it is drawn on. The readout is *not* inside it, which is the point:
    the readout used to be painted over the bottom-centre of the frame, on top of
    the `s` handle and the ring a keyboard user gets for focusing it. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .canvasStage {
   position: relative;
   flex: 1;
