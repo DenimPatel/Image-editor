@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createDoc } from '../../model/defaults'
 import { setCrop } from '../../store/actions'
 import { useDocStore } from '../../store/docStore'
+import { useUiStore } from '../../store/uiStore'
 import { setNativeValue } from '../../store/testHarness'
 import { clearDiagnostics, diagnosticEntries } from '../../lib/diagnostics'
 import { checkCompliance } from '../../features/passport/compliance'
@@ -929,6 +930,63 @@ describe('auto-frame with no source document (IMP-084)', () => {
     expect(entries[0]?.level).toBe('warn')
     // The control is usable again afterwards: busy cleared, not stuck framing.
     expect(button(container, 'Auto-frame the head').disabled).toBe(false)
+    unmount()
+  })
+})
+
+describe('choosing a document announces what it rewrote (IMP-137)', () => {
+  const newToastsSince = (before: number) => useUiStore.getState().toasts.slice(before)
+
+  it('names crop, output size with aspect, and background — one history entry', () => {
+    const { container, unmount } = mount(photo)
+    loadPhoto()
+    // A crop the spec will actually replace (the square fixture's default
+    // full-frame crop is already the US visa frame, so nothing to announce).
+    setCrop({ x: 0.1, y: 0.1, width: 0.5, height: 0.5 })
+    const pastBefore = useDocStore.getState().past.length
+    const toastsBefore = useUiStore.getState().toasts.length
+
+    choose(container, 'US visa')
+
+    const raised = newToastsSince(toastsBefore)
+    expect(raised).toHaveLength(1)
+    const message = raised[0]?.message ?? ''
+    expect(message).toContain('applied:')
+    expect(message).toContain('crop updated')
+    expect(message).toMatch(/output \d+ × \d+ px \(1:1\)/)
+    expect(message).toContain('background set to #ffffff')
+    // One coalesced entry for the whole press, and it is the spec's frame.
+    expect(useDocStore.getState().past.length).toBe(pastBefore + 1)
+    expect(useDocStore.getState().present.passport?.specId).toBe('us-visa-2x2')
+    unmount()
+  })
+
+  it('names only what changed: a no-background spec says nothing about background', () => {
+    const { container, unmount } = mount(photo)
+    loadPhoto()
+    const toastsBefore = useUiStore.getState().toasts.length
+
+    choose(container, 'Generic ID photo')
+
+    const raised = newToastsSince(toastsBefore)
+    expect(raised).toHaveLength(1)
+    const message = raised[0]?.message ?? ''
+    expect(message).toMatch(/output \d+ × \d+ px/)
+    expect(message).not.toContain('background')
+    unmount()
+  })
+
+  it('choosing the same document again announces nothing and pushes no history', () => {
+    const { container, unmount } = mount(photo)
+    loadPhoto()
+    choose(container, 'US visa')
+    const pastBefore = useDocStore.getState().past.length
+    const toastsBefore = useUiStore.getState().toasts.length
+
+    choose(container, 'US visa')
+
+    expect(useDocStore.getState().past.length).toBe(pastBefore)
+    expect(newToastsSince(toastsBefore)).toHaveLength(0)
     unmount()
   })
 })

@@ -1914,7 +1914,7 @@ or puts a colour-management claim in a comment.
 - **Notes:** The Compare badge itself is already shipped — `README.md:71` and the toggle at `EditorCanvas.tsx:245` — and `e2e/journey.shell.spec.ts` covers Compare per the no-coverage list in `.improve/REPO_PROFILE.md` §5.5. What is being added is a _mode_ the toggle does not have, so this is an improvement to a `Working` capability rather than a claim that Compare is missing. The blink view is the cheap half and could ship alone as an S. Split: the original bundled a blink mode (no new render pass) with a split mode (a new pass, or three implementations per invariant 2). The blink half is Effort S and ships first; the split half is IMP-134. The claim that Split would need a pass is not asserted here — it is IMP-134's first question.
 
 ### IMP-137 — Announce the three settings a passport Document chip rewrites
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** bug-fix
 - **Area / files:** `src/components/tools/PassportPanel.tsx:563-580` (`applySpec`, verified in the tree)

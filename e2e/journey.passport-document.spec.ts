@@ -78,6 +78,36 @@ test.describe('the passport panel speaks in documents', () => {
     })
   })
 
+  test('choosing a document announces crop, output and background, and one Undo restores all three (IMP-137)', async ({
+    page,
+    readDoc,
+    settle,
+  }) => {
+    const sheet = await panel(page)
+    const before = await readDoc()
+
+    await sheet.getByRole('button', { name: 'UK passport 35 × 45 mm', exact: true }).click()
+    await settle()
+
+    // The status names what the press rewrote, with the new output size read
+    // from the document after the change.
+    const toast = page.getByRole('status').filter({ hasText: /applied:/ })
+    await expect(toast).toBeVisible()
+    await expect(toast).toContainText('crop')
+    await expect(toast).toContainText(/output \d+ × \d+ px/)
+    await expect(toast).toContainText('background set to')
+
+    const applied = await readDoc()
+    expect(applied.passport?.specId).toBe('uk-35x45')
+    expect(JSON.stringify(applied.output)).not.toBe(JSON.stringify(before.output))
+
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await settle()
+    const restored = await readDoc()
+    expect(restored.output).toEqual(before.output)
+    expect(restored.passport).toEqual(before.passport)
+  })
+
   test('the two specs that are not countries are not offered as passports', async ({ page }) => {
     const sheet = await panel(page)
     const passports = sheet.getByRole('group', { name: 'Passport photos' })

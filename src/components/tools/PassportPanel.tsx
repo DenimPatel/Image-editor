@@ -43,7 +43,12 @@ import {
   type SheetLayout,
 } from '../../features/passport/sheet'
 import { exportPassportSheetPdf } from '../../features/passport/sheetExport'
-import { getSpec, PASSPORT_SPECS, type PassportSpec } from '../../features/passport/specs'
+import {
+  getSpec,
+  PASSPORT_SPECS,
+  specBackgroundColor,
+  type PassportSpec,
+} from '../../features/passport/specs'
 import panel from './passportPanel.module.css'
 import styles from './tools.module.css'
 
@@ -157,6 +162,15 @@ function mm(value: number): string {
 /** A derived millimetre coordinate, to a tenth, so a viewBox stays readable. */
 function at(value: number): number {
   return Math.round(value * 10) / 10
+}
+
+/** `600 × 600` as `1:1`; anything that does not reduce to small integers as a decimal. */
+function aspectLabel(width: number, height: number): string {
+  const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b))
+  const divisor = gcd(Math.round(width), Math.round(height)) || 1
+  const w = Math.round(width) / divisor
+  const h = Math.round(height) / divisor
+  return w <= 12 && h <= 12 ? `${w}:${h}` : `${(width / height).toFixed(2)}:1`
 }
 
 /** The plain backdrop a spec asks for, in the words its own rule uses. */
@@ -564,7 +578,38 @@ export function PassportPanel({ source }: { source: ImageBitmap | null }) {
   const applySpec = (id: string) => {
     const next = getSpec(id)
     if (!next) return
+    const before = useDocStore.getState().present
     applyPassportSpec(next, orientation)
+    const after = useDocStore.getState().present
+    // One press rewrites crop, output size and (usually) the background in a
+    // single undoable edit. Say what changed — computed against the document
+    // before the press, naming only what actually moved, with the new output
+    // dimensions and aspect ratio read from the document after it (IMP-137).
+    // A chip that changes nothing announces nothing; the store's equality
+    // walk has already declined to record a history entry for it.
+    const changed: string[] = []
+    if (
+      JSON.stringify(before.geometry.crop) !== JSON.stringify(after.geometry.crop) ||
+      JSON.stringify(before.geometry.orientation) !== JSON.stringify(after.geometry.orientation)
+    ) {
+      changed.push('crop updated')
+    }
+    if (JSON.stringify(before.output) !== JSON.stringify(after.output)) {
+      const size = effectiveOutputSize(after)
+      changed.push(
+        `output ${size.width} × ${size.height} px (${aspectLabel(size.width, size.height)})`,
+      )
+    }
+    const background = specBackgroundColor(next)
+    if (
+      background &&
+      (before.background.mode !== 'color' || before.background.color !== background)
+    ) {
+      changed.push(`background set to ${background}`)
+    }
+    if (changed.length > 0) {
+      pushToast(`${next.label} applied: ${changed.join('; ')}.`)
+    }
     void measure()
   }
 
