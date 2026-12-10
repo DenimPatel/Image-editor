@@ -214,7 +214,7 @@
   padding: 6px 0;
 }
 .photoInfoRow dt {
-  color: var(--ie-text-dim, var(--ie-text));
+  color: var(--ie-ink-soft);
   font-size: var(--font-xs);
 }
 .photoInfoRow dd {

@@ -141,8 +141,10 @@ export function ImportScreen({
         }
       }
       // Something was pasted, but no image file came with it: say so instead
-      // of swallowing the paste in silence (IMP-026).
-      if (data.types.length > 0) {
+      // of swallowing the paste in silence (IMP-026). `types` is always
+      // present on a real DataTransfer; the guard keeps a synthetic one
+      // (tests, odd clipboard sources) from throwing instead of refusing.
+      if ((data.types?.length ?? 0) > 0) {
         setLocalError(
           'That clipboard item is not an image. Copy a photo or image file, then paste again.',
         )
