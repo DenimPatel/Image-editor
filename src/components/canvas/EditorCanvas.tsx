@@ -47,6 +47,12 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
   const splitOn = useUiStore((state) => state.splitOn)
   const splitPct = useUiStore((state) => state.splitPct)
   const setViewport = useUiStore((state) => state.setViewport)
+  const viewport = useUiStore((state) => state.viewport)
+  // IMP-016: the double-click-to-fit gesture exists but nothing said so.
+  // Once the user has zoomed deliberately, a visible chip names the way
+  // back; using it once suppresses the chip for the rest of the session.
+  const [fitUsed, setFitUsed] = useState(false)
+  const zoomed = viewport.scale !== 1 || viewport.x !== 0 || viewport.y !== 0
   const drawLayerId = useRef<string | null>(null)
   const movingLayerId = useRef<string | null>(null)
   const moveGrabOffset = useRef<{ dx: number; dy: number } | null>(null)
@@ -252,13 +258,20 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
         aria-describedby="canvas-pointer-hint"
       >
         <p id="canvas-pointer-hint" className={styles.srOnly}>
-          Placing a stroke requires a pointer or touch.
+          Placing a stroke requires a pointer or touch. Double-click the canvas to fit the whole
+          photo.
         </p>
         <div
           className={styles.gestureLayer}
           {...gesture}
-          onDoubleClick={() => useUiStore.getState().resetViewport()}
+          onDoubleClick={() => {
+            setFitUsed(true)
+            useUiStore.getState().resetViewport()
+          }}
         />
+        {zoomed && !fitUsed && (
+          <p className={styles.fitHint}>Double-click the canvas to fit the whole photo</p>
+        )}
         {activeTool === 'crop' && <CropOverlay perspectiveOn={perspectiveOn} />}
         {activeTool !== 'crop' && <LayerTransformOverlay />}
         {splitOn && (

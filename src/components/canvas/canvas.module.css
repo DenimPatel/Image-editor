@@ -37,6 +37,25 @@
   min-width: 0;
 }
 
+/* The double-click-to-fit hint (IMP-016): shown once the user has zoomed
+   deliberately, suppressed after the first use. `pointer-events: none` so
+   the chip never eats the double-click it is advertising. */
+.fitHint {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ie-hairline);
+  background: var(--ie-chrome-solid);
+  color: var(--ie-ink);
+  font-size: var(--font-xs);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
 @media (min-width: 900px) {
   /* Above the breakpoint `.canvasRegion` is a two-column grid — the canvas and
      then the inspector — and this is the canvas. Saying so explicitly means a

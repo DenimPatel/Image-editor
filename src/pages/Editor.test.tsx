@@ -8,6 +8,7 @@ import { installFakeIndexedDb, type FakeIndexedDb } from '../lib/persist/fakeInd
 import { clearSession, saveSession, type StoredSession } from '../lib/persist/session'
 import { createHarness, resetStores, stubCanvas, stubResizeObserver } from '../store/testHarness'
 import { useDocStore } from '../store/docStore'
+import { useUiStore } from '../store/uiStore'
 import Editor from './Editor'
 
 const harness = createHarness()
@@ -322,6 +323,21 @@ describe('Editor workspace shell', () => {
     expect(stage?.getAttribute('aria-label')).toBe('Photo canvas')
     const hint = root.querySelector('#canvas-pointer-hint')
     expect(hint?.textContent).toContain('pointer')
+    // IMP-016: the description also names the way back from a zoom mistake.
+    expect(hint?.textContent).toContain('Double-click the canvas to fit the whole photo')
+  })
+
+  it('zooming in shows the double-click hint, at fit it does not (IMP-016)', async () => {
+    const root = await openWorkspace()
+    const hintChip = () =>
+      Array.from(root.querySelectorAll('p')).find((p) =>
+        p.textContent?.startsWith('Double-click the canvas'),
+      )
+    expect(hintChip()).toBeUndefined()
+    await act(async () => {
+      useUiStore.getState().setViewport({ scale: 2 })
+    })
+    expect(hintChip()?.textContent).toBe('Double-click the canvas to fit the whole photo')
   })
 
   it('the skip link is the first thing a Tab reaches', async () => {

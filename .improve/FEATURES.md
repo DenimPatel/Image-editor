@@ -169,7 +169,7 @@ started*, not one of those six. Nothing below is claimed `Working`.
 - **Notes:** The one uncertainty is whether the samples are bundled assets that genuinely work offline. If they are bundled, the defect is in the copy rather than the gating, and clause 1 should become "samples are available offline and the banner does not claim otherwise" — that is the same user-visible honesty, inverted.
 
 ### IMP-016 — Document double-click-to-fit and add a discoverable hint
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** docs
 - **Area / files:** `src/components/EditorCanvas.tsx:238`, `README.md`, `docs/FEATURES.md`

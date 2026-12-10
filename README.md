@@ -29,7 +29,8 @@ the one that was checked against the tree.
   time, safe-area guides for Story/Reel/YouTube, and a full preset catalogue: ratios,
   Instagram/TikTok/LinkedIn/X/Facebook/YouTube/Pinterest sizes, and print sizes (4×6, 5×7, 8×10,
   A4, **A3** — there is no A5) at your chosen DPI. The ratio chips draw the shape rather than
-  printing a code, in the camera-viewfinder convention every phone uses.
+  printing a code, in the camera-viewfinder convention every phone uses. Double-click the canvas
+  to fit the whole photo.
 - **15 adjustments** — exposure, brilliance, highlights, shadows, contrast, brightness, black
   point, saturation, vibrance, warmth, tint, sharpness, definition, noise reduction and vignette —
   each with its own mark on its own dial — plus a live histogram, an **Auto** button driven by a
