@@ -35,13 +35,13 @@ on snapshots unless asked.
 
 | Gate       | Command                  | State on 2026-12-09                                                       |
 | ---------- | ------------------------ | ------------------------------------------------------------------------- |
-| Unit       | `npm test`               | green — **3425 tests in 183 files**                                       |
+| Unit       | `npm test`               | green — **3437 tests in 183 files**                                       |
 | Typecheck  | `npm run typecheck`      | green                                                                     |
 | Lint       | `npm run lint`           | green                                                                     |
 | Format     | `npx prettier --check .` | green — repo-wide, and CI runs it repo-wide                               |
 | Build      | `npm run build`          | green                                                                     |
 | Coverage   | `npm run test:coverage`  | green — `src/pages/**` at 73.6/62.4/70.3/72.9 vs 60/48/47/57 (2026-12-09) |
-| End-to-end | `npm run test:e2e`       | 774 cases in 52 spec files, 3 projects                                    |
+| End-to-end | `npm run test:e2e`       | 807 cases in 55 spec files, 3 projects                                    |
 
 ## Testing
 
@@ -115,7 +115,7 @@ find src e2e scripts -name '*.test.ts*' -o -name '*.test.mjs' | wc -l
 ```
 
 - `npm test` prints `Tests … passed` and `Test Files … passed`. Take the test count from
-  there. **3425 in 183 files** as of 2026-12-09.
+  there. **3437 in 183 files** as of 2026-12-09.
 - Coverage figures come from `npm run test:coverage`, and the per-area ones from
   `coverage/coverage-summary.json`, aggregated the way `vite.config.ts` aggregates them
   (covered over total, over the files under the glob). Not from the summary banner, which

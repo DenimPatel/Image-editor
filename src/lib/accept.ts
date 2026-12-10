@@ -64,6 +64,7 @@ export function describeDecodeFailure(file: { name: string }, cause: unknown): s
 
 /** A bundled sample could not be loaded: download wording vs decode wording (IMP-029). */
 export function describeSampleFailure(label: string, cause: unknown): string {
+  if (cause instanceof Error && cause.name === 'ImageTooLargeError') return cause.message
   const reason = cause instanceof Error ? cause.message : ''
   const looksLikeDownload =
     cause instanceof TypeError || /failed to fetch|network|404|load failed/i.test(reason)

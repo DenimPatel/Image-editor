@@ -74,7 +74,13 @@ function button(label: string): HTMLButtonElement {
 }
 
 function busy(): Element | null {
-  return harness.container.querySelector('[role="status"]')
+  // The pending sentence specifically (IMP-029 made the import error a polite
+  // status too, and it precedes the pending sentence in the DOM).
+  return (
+    Array.from(harness.container.querySelectorAll('[role="status"]')).find((node) =>
+      node.textContent?.includes('Opening image'),
+    ) ?? null
+  )
 }
 
 async function flush(): Promise<void> {
@@ -155,7 +161,7 @@ describe('Editor import', () => {
       await Promise.resolve()
     })
     expect(busy()).toBeNull()
-    expect(harness.container.textContent).toContain('Could not load that sample image.')
+    expect(harness.container.textContent).toContain('Could not load Sample 1 as an image.')
   })
 
   it('D7-F03: an image past the device pixel limit is refused with a readable message', async () => {

@@ -125,7 +125,8 @@ function resumeCard(): HTMLElement | null {
 }
 
 function errorText(): string | null {
-  return harness.container.querySelector('[role="alert"]')?.textContent ?? null
+  // The import error is a polite live region now (IMP-029), not an alert.
+  return harness.container.querySelector('[class*="errorText"]')?.textContent ?? null
 }
 
 /**
