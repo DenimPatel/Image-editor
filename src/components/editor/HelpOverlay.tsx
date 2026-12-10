@@ -81,7 +81,10 @@ export function HelpOverlay() {
     openerRef.current = active instanceof HTMLElement ? active : null
     // The panel itself is the only reliably focusable element on open: the
     // close button comes first in the tab order but focusing a dismiss control
-    // before the user has read the heading is hostile.
+    // before the user has read the heading is hostile. (This trap enumerates
+    // no list, unlike BottomSheet's `focusableWithin` in `lib/focusable.ts` —
+    // the panel *is* the one stop, and the digit-key controls below stay at
+    // `tabIndex={-1}` by design.)
     panelRef.current?.focus()
     syncOverflow()
   }, [showHelp, syncOverflow])

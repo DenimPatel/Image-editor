@@ -1,13 +1,12 @@
 import { useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
+import { focusableWithin } from '../../lib/focusable'
 import { useHaptics } from '../../hooks/useHaptics'
 import { usePointerDrag } from '../../hooks/usePointerDrag'
 import type { SheetDetent } from '../../store/uiStore'
 import { useIsInspector } from '../ui/useMediaQuery'
 import styles from './controls.module.css'
 import { DETENTS, SHEET_HEIGHTS } from './sheetHeights'
-
-const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
 
 /**
  * The backdrop dims; it does not intercept.
@@ -135,10 +134,7 @@ export function BottomSheet({
     if (!modal) return
     const element = sheetRef.current
     if (!element) return
-    const focusable = () =>
-      Array.from(element.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-        (node) => !node.hasAttribute('disabled'),
-      )
+    const focusable = () => focusableWithin(element)
     focusable()[0]?.focus()
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Tab') return

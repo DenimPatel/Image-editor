@@ -128,6 +128,22 @@ describe('D8-F05: the trap and aria-modal are scoped to the modal presentation',
     expect(panel?.getAttribute('aria-label')).toBe('Crop')
   })
 
+  it('never pulls a tabIndex={-1} control into the cycle (IMP-047)', () => {
+    harness.render(
+      <BottomSheet open detent="medium" onDetent={() => {}} onClose={() => {}}>
+        <button type="button" tabIndex={-1} id="opted-out">
+          Opted out
+        </button>
+        <button type="button" id="normal">
+          Normal
+        </button>
+      </BottomSheet>,
+    )
+    // The trap's first focus is the first *participating* control: the
+    // selector's `:not([tabindex="-1"])` never guarded the bare `button` arm.
+    expect((document.activeElement as HTMLElement | null)?.id).toBe('normal')
+  })
+
   it('is not aria-modal and does not steal focus in the inspector presentation', () => {
     act(() => {
       stubMatchMedia(true)

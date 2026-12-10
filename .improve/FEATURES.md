@@ -873,7 +873,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** `AGENTS.md`'s width warning is the trap here — a jsdom test can assert the padding token exists but not that the last row clears. The e2e case is the gate.
 
 ### IMP-047 — Make BottomSheet's focus trap honour `tabIndex={-1}`
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** accessibility
 - **Type:** bug-fix
 - **Area / files:** `src/components/controls/BottomSheet.tsx:10` (`const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'`), `src/components/controls/BottomSheet.tsx:126-143`, reference implementation `src/components/editor/HelpOverlay.tsx:31-48`, `src/components/controls/BottomSheet.test.tsx`

@@ -305,6 +305,32 @@ test.describe('D8-F05: the inspector focus trap', () => {
     )
     expect(topBar.label).toBe('Close editor')
   })
+
+  test('on mobile the modal sheet Tabs only to participating controls (IMP-047)', async ({
+    goto,
+    loadSample,
+    openTool,
+    page,
+    browserName,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await goto('/editor')
+    await loadSample('Sample 1')
+    await openTool('Crop')
+    await expect(page.getByRole('dialog', { name: 'Crop & Straighten' })).toBeVisible()
+
+    test.skip(
+      annotatedSkip(
+        !FULL_TAB_NAVIGATION.test(browserName),
+        'full keyboard Tab navigation',
+        browserName,
+      ),
+      "WebKit only Tabs to form controls unless Safari's full keyboard access is on",
+    )
+    await page.keyboard.press('Tab')
+    const tabindex = await page.evaluate(() => document.activeElement?.getAttribute('tabindex'))
+    expect(tabindex).not.toBe('-1')
+  })
 })
 
 test.describe('D8-F02: the desktop inspector', () => {
