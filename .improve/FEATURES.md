@@ -593,7 +593,7 @@ What the change actually delivers is the **named entry policy** (`src/lib/editor
 - **Notes:** Per AGENTS.md the counting rule bites here: adding cases means the header, §5 index, distribution table, §6, §7.4 and §8 numbers in `docs/FEATURES.md` all go stale in the same commit unless they are updated.
 
 ### IMP-036 — A dead-control sweep that presses every top-bar and panel control
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** tooling
 - **Area / files:** `e2e/journey.dead-controls.spec.ts`, `e2e/fixtures.ts`, `src/components/editor/EditorTopBar.tsx:116-175`
