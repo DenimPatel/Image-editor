@@ -278,14 +278,11 @@ export default function Editor() {
     // The tab-close guard (IMP-035): prompt only for edits the mirror has
     // not caught. In-app navigation never reaches `beforeunload`, and the
     // flush above covers this component's own teardown.
-    const uninstallGuard = installUnloadGuard(() => {
-      const state = useDocStore.getState()
-      return {
-        present: state.present,
-        mirroredDoc: readMirror()?.doc ?? null,
-        hasHistory: state.past.length > 0,
-      }
-    })
+    const uninstallGuard = installUnloadGuard(() => ({
+      present: useDocStore.getState().present,
+      mirroredDoc: readMirror()?.doc ?? null,
+      hasHistory: useDocStore.getState().past.length > 0,
+    }))
     return () => {
       uninstallGuard()
       detach()

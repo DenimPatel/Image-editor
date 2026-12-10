@@ -433,7 +433,7 @@ describe('DrawPanel', () => {
     // so the sentence still has to be here and still has to say what the button
     // creates — a join into one string would pass on either half missing.
     expect(container.textContent).toContain('No drawing layer yet')
-    expect(container.textContent).toContain('create one, then sketch on the canvas.')
+    expect(container.textContent).toContain('sketch on the canvas with a pointer or touch')
     expect(action(container, 'New drawing layer')).toBeTruthy()
   })
 })

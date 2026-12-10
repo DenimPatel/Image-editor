@@ -428,12 +428,18 @@ describe('the hub footer is a contentinfo landmark, not a div', () => {
 })
 
 describe('the hub does not leave observers or timers behind', () => {
-  it('does not install a resize or scroll listener on the body', () => {
+  it('installs no resize listener, and its one scroll listener is passive (IMP-061)', () => {
     const addEventListener = vi.spyOn(window, 'addEventListener')
     renderHub()
-    const listened = addEventListener.mock.calls.map(([type]) => type)
-    expect(listened).not.toContain('scroll')
-    expect(listened).not.toContain('resize')
+    const calls = addEventListener.mock.calls
+    expect(calls.map(([type]) => type)).not.toContain('resize')
+    // The nav's scroll-shadow cue is the only scroll listener, and it must
+    // never block scrolling: passive, always.
+    const scrollCalls = calls.filter(([type]) => type === 'scroll')
+    expect(scrollCalls.length).toBeGreaterThanOrEqual(1)
+    for (const call of scrollCalls) {
+      expect(call[2]).toMatchObject({ passive: true })
+    }
     addEventListener.mockRestore()
   })
 })

@@ -171,3 +171,11 @@ dependency-free; do all four as a block so the headline lands whole rather than 
   numbers superseded within the run as suites landed). Independent verification
   `.improve/reports/verify-batch-4-20261209.md`: 9 PASS, IMP-074 FAIL on one leftover
   "176 files" in AGENTS Testing table — fixed before this entry. DONE total now 52; TODO 70.
+- **Sweep 5 (next 10: IMP-045/047/119/053/030/061/054/065/021):** full unit suite found
+  6 failures (3421 tests / 182 files total) — downstream stale assertions from this batch's
+  own changes (Hub scroll listener, scales nav contracts, registry IconButton graduation,
+  Draw copy, invariant-6 alias in the IMP-035 wiring) — all fixed in the sweep commit;
+  affected suites re-run green (163). E2E list **770 in 51 files**; build green. Docs
+  counts refreshed again (3396/179 → 3421/182, 727/49 → 770/51) — they move every batch
+  by design now. Independent verification `.improve/reports/verify-batch-5-20261209.md`:
+  all PASS. DONE total now 62; TODO 60. Registry length 61.

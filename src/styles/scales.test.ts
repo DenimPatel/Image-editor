@@ -336,8 +336,10 @@ describe('the Hub nav can wrap, and the panel knows how far down it starts', () 
       expect(at, `${selector} in the narrow nav block`).toBeGreaterThan(-1)
       return narrow.slice(at, narrow.indexOf('}', at))
     }
+    // IMP-061 compact form: the inner row wraps (Appearance drops below),
+    // while the primary cluster itself never wraps internally.
     expect(blockOf('.nav-inner')).toMatch(/flex-wrap:\s*wrap/)
-    expect(blockOf('.nav-actions')).toMatch(/flex-wrap:\s*wrap/)
+    expect(blockOf('.nav-actions')).toMatch(/flex-wrap:\s*nowrap/)
     expect(blockOf('.nav-actions')).toMatch(/min-width:\s*0/)
     // The one thing on the row that must never break is the wordmark.
     expect(blockOf('.brand')).toMatch(/white-space:\s*nowrap/)
@@ -371,10 +373,10 @@ describe('the Hub nav can wrap, and the panel knows how far down it starts', () 
       /--ie-panel-chrome:\s*([\d.]+)px/.exec(navCss)?.[1] ?? '0',
     )
     expect(narrowValue).toBeGreaterThan(defaultValue)
-    // Three rows of nav measured 188px at 390px with "Extra large" text and
-    // "Roomy" density, so the cap has to come off that plus the `space-2` gap and
-    // the `space-3` it keeps clear of the fold.
-    expect(narrowValue).toBeGreaterThanOrEqual(208)
+    // The compact two-row nav measures 119px at 390px (IMP-061), so the cap
+    // comes off that plus the `space-2` gap and the `space-3` it keeps clear
+    // of the fold: 119 + 24 = 143.
+    expect(narrowValue).toBe(143)
   })
 })
 

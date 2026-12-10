@@ -38,11 +38,6 @@ export const UNTESTED_MODULES: UntestedModule[] = [
       'Presentational component with no sibling test; rendered and asserted through the consuming panel/page suites.',
   },
   {
-    module: 'src/components/controls/IconButton.tsx',
-    reason:
-      'Presentational component with no sibling test; rendered and asserted through the consuming panel/page suites.',
-  },
-  {
     module: 'src/components/controls/ParameterRing.tsx',
     reason:
       'Presentational component with no sibling test; rendered and asserted through the consuming panel/page suites.',

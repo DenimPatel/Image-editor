@@ -193,9 +193,9 @@ npm run preview         # serve the built bundle
 npm run preview:host    # the same, on 0.0.0.0:4173, against the built bundle
 npm run lint            # ESLint, over src/, e2e/ and scripts/
 npm run typecheck       # tsc -b
-npm test                # Vitest: 3396 tests in 179 files, jsdom
+npm test                # Vitest: 3421 tests in 182 files, jsdom
 npm run test:coverage   # the same, plus the per-area thresholds in vite.config.ts
-npm run test:e2e        # Playwright: 727 cases in 49 spec files, own dev server on 5317
+npm run test:e2e        # Playwright: 770 cases in 51 spec files, own dev server on 5317
 npm run test:e2e:chromium # the same, one project — the fast local loop
 npm run assets:check    # every committed asset exists, hashes, and matches its generator
 npm run assets:fetch    # re-download anything pinned in models.lock.json (alias: models:fetch)
@@ -240,9 +240,9 @@ Three suites, three jobs.
 
 | Suite      | Command                 | What runs on                                       |
 | ---------- | ----------------------- | -------------------------------------------------- |
-| Unit       | `npm test`              | 3396 tests in 179 files, jsdom, `tsconfig`-checked |
+| Unit       | `npm test`              | 3421 tests in 182 files, jsdom, `tsconfig`-checked |
 | Coverage   | `npm run test:coverage` | the same, plus per-area thresholds enforced        |
-| End-to-end | `npm run test:e2e`      | 727 cases in 49 spec files, real browser           |
+| End-to-end | `npm run test:e2e`      | 770 cases in 51 spec files, real browser           |
 
 `npm test` covers every decision that can be made pure: crop geometry, sizing, history
 coalescing, curves/HSL/auto, pass planning and tiling, passport framing/compliance/sheets,
