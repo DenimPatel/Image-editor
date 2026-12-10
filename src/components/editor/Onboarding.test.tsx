@@ -149,6 +149,9 @@ describe('the orientation is operable with a keyboard alone', () => {
     expect(text).toContain('Before you start')
     expect(text).toContain('It runs in this tab.')
     expect(text).toContain('Every edit is reversible.')
+    // IMP-003: the reset promise names its one exception in the same breath,
+    // matching the reset menu item's own description.
+    expect(text).toContain('except a removed background, which stays removed')
     expect(text).toContain('Looks are settings, not filters.')
     expect(text).toContain('Export is the only destructive step.')
     expect(text).toContain(cdnDisclosure())

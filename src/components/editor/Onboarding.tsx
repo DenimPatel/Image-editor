@@ -14,7 +14,7 @@ const ORIENTATION: { term: string; detail: string }[] = [
   {
     term: 'Every edit is reversible.',
     detail:
-      'Crop, straighten, colour, masks and layers are instructions held next to your original pixels rather than changes made to them. Undo and redo reach all of it, and “Reset all edits” puts the photo back the way the file arrived.',
+      'Crop, straighten, colour, masks and layers are instructions held next to your original pixels rather than changes made to them. Undo and redo reach all of it, and “Reset all edits” puts the photo back the way the file arrived — except a removed background, which stays removed: removing one replaces the working photo, so reset cannot restore the original. Undo one step after removing brings the background itself back.',
   },
   {
     term: 'Looks are settings, not filters.',

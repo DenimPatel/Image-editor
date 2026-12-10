@@ -4,6 +4,8 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { useUiStore } from '../../store/uiStore'
 import { createHarness, resetStores } from '../../store/testHarness'
+import { createDoc } from '../../model/defaults'
+import { useDocStore } from '../../store/docStore'
 import { EditorTopBar } from './EditorTopBar'
 
 const harness = createHarness()
@@ -398,5 +400,26 @@ describe('the file name in the bar', () => {
     // the front ellipsis is given up.
     const narrow = css.slice(css.indexOf('@media (max-width: 420px)'))
     expect(narrow).toMatch(/direction:\s*ltr/)
+  })
+})
+
+describe('reset with a removed background (IMP-003)', () => {
+  it('the reset row says the cut-out stays removed', () => {
+    const doc = createDoc()
+    doc.background = { ...doc.background, removed: true }
+    useDocStore.getState().load(doc)
+    render()
+    open()
+    const reset = items().find((item) => item.textContent === 'Reset all edits')
+    expect(reset).toBeDefined()
+    const descriptionId = reset?.getAttribute('aria-describedby')
+    expect(document.getElementById(descriptionId ?? '')?.textContent).toContain('stays removed')
+  })
+
+  it('without a removed background the reset row carries no such warning', () => {
+    render()
+    open()
+    const reset = items().find((item) => item.textContent === 'Reset all edits')
+    expect(reset?.getAttribute('aria-describedby')).toBeNull()
   })
 })

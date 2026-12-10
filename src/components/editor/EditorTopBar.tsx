@@ -55,6 +55,7 @@ export function EditorTopBar({
 }: EditorTopBarProps) {
   const [appearanceOpen, setAppearanceOpen] = useState(false)
   const canUndo = useDocStore((state) => state.past.length > 0)
+  const backgroundRemoved = useDocStore((state) => state.present.background.removed)
   const canRedo = useDocStore((state) => state.future.length > 0)
   const undo = useDocStore((state) => state.undo)
   const redo = useDocStore((state) => state.redo)
@@ -114,6 +115,12 @@ export function EditorTopBar({
         id: 'reset',
         label: 'Reset all edits',
         onSelect: onReset,
+        // The one thing reset cannot undo (IMP-003): removing a background
+        // replaced the working photo, so the original pixels are gone and
+        // reset keeps the cut-out. Said here, where the press happens.
+        description: backgroundRemoved
+          ? 'A removed background stays removed — the original photo was replaced. Undo the removal itself to bring it back.'
+          : undefined,
         // Undo, not Trash: "Reset all edits" throws away the undo history rather than
         // deleting a layer, and `TrashGlyph` is the layer row's mark in the Layers
         // panel. Reusing it would have the two disagreeing about the same word.

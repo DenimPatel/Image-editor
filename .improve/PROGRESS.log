@@ -58,3 +58,4 @@
 2026-12-10T00:40Z | IMP-119 | DONE attempt 1 (blink phase pure function of time in loop; entry-guard stall found+fixed via e2e; no timers, chrome-only) | pending
 2026-12-10T00:50Z | IMP-048 | DONE attempt 1 (data-tap family tagging; all three regex sites migrated; full-rename proof green 20/20) | pending
 2026-12-10T00:50Z | IMP-046 | DONE attempt 1 (tap+32px clearance vs measured 65.2px bar; scroll fade; 9 e2e cases, padding mutation fails 8) | pending
+2026-12-10T01:00Z | IMP-003 | DONE attempt 1 via clause 3 (original pixels pruned at matting; reset preserves removed flag; onboarding+menu copy agree; confirm deviation recorded) | pending

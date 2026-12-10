@@ -219,3 +219,21 @@ export async function setOutput(page: Page, patch: Partial<Doc['output']>): Prom
     actions.setOutput(patch)
   }, patch)
 }
+
+/**
+ * Simulate a completed background removal without the model (IMP-003):
+ * the Background panel's own apply, minus the encode — the working
+ * source is swapped for a cut-out asset and `background.removed` set,
+ * plus an exposure edit so Reset has something to clear. Goes through
+ * `actions.ts` like every other helper here.
+ */
+export async function markBackgroundRemoved(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const base = document.baseURI
+    const actions = (await import(
+      /* @vite-ignore */ new URL('src/store/actions.ts', base).href
+    )) as typeof import('../src/store/actions')
+    actions.setBackground({ removed: true })
+    actions.setAdjust('exposure', 0.5)
+  })
+}

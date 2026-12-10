@@ -416,7 +416,7 @@ The dialog itself: focus lands on the **safe** control, Escape cancels (captured
 - **Notes:** I am not certain of the export panel's filename or the encode helper's name; the acceptance criteria are written against behaviour so they survive either. The `readImageHeader` pattern from the fixtures is the right tool for clause 4.
 
 ### IMP-003 — "Reset all edits" also removes the background-removal cut-out
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** bug-fix
 - **Area / files:** `src/store/docStore.ts:144-166`, `src/components/BackgroundPanel.tsx:67-77`, `src/components/Onboarding.tsx:15-18`

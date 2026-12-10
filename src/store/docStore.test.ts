@@ -230,6 +230,27 @@ describe('reset', () => {
     expect(state().present.adjust.exposure).toBe(2)
   })
 
+  it('keeps a removed background removed: reset cannot restore replaced pixels (IMP-003)', () => {
+    state().load(
+      createDoc({
+        source: { assetId: 'cutout', width: 4, height: 8, name: 'x.png', mime: 'image/png' },
+      }),
+    )
+    state().update((doc) => ({
+      ...doc,
+      adjust: { ...doc.adjust, exposure: 2 },
+      background: { ...doc.background, removed: true },
+    }))
+    state().reset()
+    // Edits cleared, cut-out kept — the honest reset the copy now describes.
+    expect(state().present.adjust.exposure).toBe(0)
+    expect(state().present.background.removed).toBe(true)
+    expect(state().present.source?.assetId).toBe('cutout')
+    // And it undoes as one step, like every reset.
+    state().undo()
+    expect(state().present.adjust.exposure).toBe(2)
+  })
+
   it('closes a leaked interaction instead of swallowing the reset', () => {
     state().beginInteraction('stuck')
     state().update((doc) => ({ ...doc, adjust: { ...doc.adjust, exposure: 1 } }))
