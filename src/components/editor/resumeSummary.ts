@@ -63,6 +63,19 @@ function chosenHorizonDays(): number | null {
  */
 export const RETENTION_DAYS = DEFAULT_RETENTION_DAYS
 
+/**
+ * Which screen a returning visitor meets first (IMP-122).
+ *
+ * With a resumable session stored, their work comes first and the
+ * orientation waits behind its trigger; without one, the orientation is
+ * the first thing there is to see. The decision is pure so both orders
+ * are unit-tested, and the Editor defers the panel (without marking it
+ * seen) whenever this returns `'resume'`.
+ */
+export function firstScreenOrder(hasResumableSession: boolean): 'resume' | 'orientation' {
+  return hasResumableSession ? 'resume' : 'orientation'
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null
 

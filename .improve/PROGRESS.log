@@ -71,3 +71,4 @@
 2026-12-10T01:50Z | IMP-138 | DONE attempt 1 (keyboard-only import→download journey; chromium pass, webkit annotated skip; counts 774/52) | pending
 2026-12-10T02:10Z | SWEEP-6 | regression after 60 items: unit 3425/183 PASS, build green, e2e list 774/52; verify-batch-6 all PASS | -
 2026-12-10T02:20Z | IMP-134 | DONE attempt 1 (second-backend split composite, keyboard divider; parity skipped on SwiftShader recorded; compare locator fixed) | pending
+2026-12-10T02:30Z | IMP-122 | DONE attempt 1 (firstScreenOrder pure decision; onboarding defers to resume unmarked; unit+e2e both orders) | pending

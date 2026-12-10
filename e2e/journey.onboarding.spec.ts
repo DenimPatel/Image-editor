@@ -318,6 +318,38 @@ test.describe('the resume card is a decision, not a prompt', () => {
     await page.keyboard.press('Enter')
     await expect(page.locator('canvas.ie-canvas-el')).toBeVisible()
   })
+  test('a stored session comes before the orientation, which stays reachable (IMP-122)', async ({
+    goto,
+    page,
+    loadSample,
+    persistedDoc,
+  }) => {
+    test.skip(
+      annotatedSkip(
+        test.info().project.name === 'webkit',
+        'IndexedDB blob storage',
+        test.info().project.name,
+      ),
+      'WebKit aborts the IndexedDB blob write',
+    )
+    await goto('/editor')
+    await clearFirstRun(page)
+    await page.reload()
+    await dismissFirstRun(page)
+    await loadSample('Sample 1')
+    await expect.poll(async () => (await persistedDoc()).source?.assetId).toBeTruthy()
+
+    // Back to never-answered, with the session still stored: the returning
+    // visitor meets their work first, and the orientation behind its trigger.
+    await page.evaluate((key: string) => localStorage.removeItem(key), MARKER)
+    await page.reload()
+    await expect(page.getByText('Continue editing?')).toBeVisible()
+    await expect(orientation(page)).toHaveCount(0)
+    await expect(opener(page)).toBeVisible()
+
+    await opener(page).click()
+    await expect(orientation(page)).toBeVisible()
+  })
 })
 
 test.describe('the front door on a phone', () => {

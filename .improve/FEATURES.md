@@ -1951,7 +1951,7 @@ or puts a colour-management claim in a comment.
 
 ### IMP-122 — Make onboarding adapt to a returning visitor with a stored session
 
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** feature
 - **Type:** improvement
 - **Area / files:** `src/components/editor/Onboarding.tsx:17` (the copy that promises undo and reset), `src/components/editor/ResumeSessionCard.tsx`, `src/components/editor/resumeSummary.ts` (what the resume card already knows), `src/lib/persist/session.ts` (the stored session)

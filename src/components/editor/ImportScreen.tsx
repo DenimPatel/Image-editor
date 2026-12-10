@@ -3,6 +3,7 @@ import { ACCEPT_ATTR, MAX_INPUT_BYTES, SAMPLE_IMAGES, acceptedFormatsLabel } fro
 import { convertBytes } from '../../lib/format'
 import { describeOffline, isOnline, observeNetwork } from '../../lib/assets/network'
 import { useIsTouchDevice } from '../ui/useMediaQuery'
+import { firstScreenOrder } from './resumeSummary'
 import Onboarding from './Onboarding'
 import { cdnDisclosure } from './privacy'
 import styles from './editor.module.css'
@@ -146,7 +147,7 @@ export function ImportScreen({
         background, add text, stickers, redaction and layers, then export.
       </p>
       <p className={copy.privacy}>{cdnDisclosure()}</p>
-      <Onboarding />
+      <Onboarding deferToResume={firstScreenOrder(resume !== undefined) === 'resume'} />
 
       <div
         className={`${styles.importDrop}${isDragging ? ` ${styles.importDropActive}` : ''}`}

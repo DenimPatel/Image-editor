@@ -398,3 +398,11 @@ describe('every field of Doc is accounted for, counted or deliberately not', () 
     expect(countedDocKeys.filter((key) => uncountedDocKeys.includes(key))).toEqual([])
   })
 })
+
+describe('firstScreenOrder (IMP-122)', () => {
+  it('a resumable session comes before the orientation; without one, orientation first', async () => {
+    const { firstScreenOrder } = await import('./resumeSummary')
+    expect(firstScreenOrder(true)).toBe('resume')
+    expect(firstScreenOrder(false)).toBe('orientation')
+  })
+})

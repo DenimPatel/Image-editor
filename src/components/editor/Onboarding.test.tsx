@@ -157,3 +157,20 @@ describe('the orientation is operable with a keyboard alone', () => {
     expect(text).toContain(cdnDisclosure())
   })
 })
+
+describe('a resumable session outranks the orientation (IMP-122)', () => {
+  it('deferToResume keeps the panel closed but reachable, without marking seen', () => {
+    act(() => {
+      harness.unmount()
+      harness.render(<Onboarding deferToResume />)
+    })
+    expect(panel()).toBeNull()
+    expect(trigger()).not.toBeNull()
+    expect(window.localStorage.getItem(ONBOARDING_KEY)).toBeNull()
+
+    act(() => {
+      trigger()?.click()
+    })
+    expect(panel()).not.toBeNull()
+  })
+})

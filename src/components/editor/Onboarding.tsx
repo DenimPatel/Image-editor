@@ -42,8 +42,8 @@ const ORIENTATION: { term: string; detail: string }[] = [
  * hands focus back to the trigger on the way out — so the return path is
  * reachable without a pointing device at any point in the sequence.
  */
-export default function Onboarding() {
-  const [open, setOpen] = useState(() => !hasSeenOnboarding())
+export default function Onboarding({ deferToResume = false }: { deferToResume?: boolean } = {}) {
+  const [open, setOpen] = useState(() => !hasSeenOnboarding() && !deferToResume)
   const panelRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
@@ -54,6 +54,16 @@ export default function Onboarding() {
     setOpen(false)
     markOnboardingSeen()
   }, [])
+
+  // A resumable session landed after mount (the async load): stand down
+  // without marking seen — the visitor's work comes first, and the
+  // orientation stays reachable from its trigger, unanswered (IMP-122).
+  // A manual open through the trigger is the visitor asking to read it, so
+  // the deferral must not fight their own click a second time.
+  const openedManually = useRef(false)
+  useEffect(() => {
+    if (deferToResume && open && !openedManually.current) setOpen(false)
+  }, [deferToResume, open])
 
   useEffect(() => {
     if (open) {
@@ -121,7 +131,10 @@ export default function Onboarding() {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={panelId}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          openedManually.current = true
+          setOpen(true)
+        }}
       >
         How this editor works
       </button>
