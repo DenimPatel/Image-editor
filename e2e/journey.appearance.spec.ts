@@ -584,3 +584,82 @@ test.describe('the licences are a page a user can actually reach', () => {
     expect(await apache.text()).toContain('Apache License')
   })
 })
+
+test.describe('the appearance panel at phone width (IMP-052)', () => {
+  test('scrolled to the bottom Icon size is in the box, the fade tracks, reopening resets', async ({
+    page,
+    goto,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    // Roomy density + xlarge text is the combination the recon measured
+    // overflowing (content 898px in a 664px box); defaults fit untouched.
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        'image-editor-appearance',
+        JSON.stringify({
+          theme: 'system',
+          density: 'roomy',
+          textScale: 'xlarge',
+          motion: 'full',
+          iconScale: 'default',
+          accent: 'green',
+        }),
+      ),
+    )
+    await goto('/')
+    await page.getByRole('button', { name: 'Appearance' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Appearance' })
+    await expect(dialog).toBeVisible()
+
+    // Tag the body's own scroller (the class locator would also match its
+    // positioning wrapper, which does not scroll).
+    const scroller = dialog.locator('[data-e2e-appearance-scroller]')
+    await dialog.evaluate((panel) => {
+      const body = [...panel.querySelectorAll('*')].find(
+        (el) => getComputedStyle(el).overflowY === 'auto',
+      )
+      body?.setAttribute('data-e2e-appearance-scroller', '')
+    })
+    await expect(scroller).toBeVisible()
+    await expect.poll(() => scroller.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true)
+
+    const fadeOpacity = () =>
+      dialog.evaluate((el) => {
+        const fade = el.querySelector<HTMLElement>('.scrollFade')
+        return fade ? fade.style.opacity : null
+      })
+
+    // Mid-scroll the fade is shown; at the bottom it is gone.
+    await scroller.evaluate((el) => {
+      el.scrollTop = 40
+    })
+    await page.waitForTimeout(250)
+    expect(await fadeOpacity()).toBe('1')
+    await scroller.evaluate((el) => {
+      el.scrollTop = el.scrollHeight
+    })
+    await page.waitForTimeout(250)
+    expect(await fadeOpacity()).toBe('0')
+
+    const dialogBox = (await dialog.boundingBox())!
+    const iconRow = dialog.getByRole('group', { name: 'Icon size' })
+    const iconBox = (await iconRow.boundingBox())!
+    expect(iconBox.y + iconBox.height).toBeLessThanOrEqual(dialogBox.y + dialogBox.height + 1)
+
+    // Reopening resets the body scroll to the top.
+    await page.keyboard.press('Escape')
+    await expect(dialog).toHaveCount(0)
+    await page.getByRole('button', { name: 'Appearance' }).click()
+    await expect(dialog).toBeVisible()
+    await expect
+      .poll(() =>
+        dialog.evaluate((panel) => {
+          const body = [...panel.querySelectorAll('*')].find(
+            (el) => getComputedStyle(el).overflowY === 'auto',
+          )
+          return body ? body.scrollTop : -1
+        }),
+      )
+      .toBe(0)
+  })
+})

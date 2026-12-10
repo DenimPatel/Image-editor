@@ -544,3 +544,19 @@ h4 {
     -webkit-backdrop-filter: none;
   }
 }
+
+/* Shared bottom fade for scrolling dialog bodies (IMP-052): sits over the
+   body's bottom edge without layout footprint. The surface colour comes
+   from --fade-bg where the host sets it (the sheet's chrome, the appearance
+   panel's --panel-bg), falling back to the chrome solid. */
+.scrollFade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--fade-bg, var(--ie-chrome-solid)));
+  transition: opacity calc(var(--dur-fast, 120ms) * var(--motion-factor)) linear;
+  z-index: 1;
+}

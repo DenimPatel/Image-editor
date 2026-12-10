@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { focusableWithin } from '../../lib/focusable'
+import { useScrollFade } from '../../hooks/useScrollFade'
 import { useHaptics } from '../../hooks/useHaptics'
 import { usePointerDrag } from '../../hooks/usePointerDrag'
 import type { SheetDetent } from '../../store/uiStore'
@@ -71,7 +72,6 @@ export function BottomSheet({
   const haptics = useHaptics()
   const dragDy = useRef(0)
   const sheetRef = useRef<HTMLElement>(null)
-  const bodyRef = useRef<HTMLDivElement>(null)
   const currentDetent = useRef(detent)
   // Above the breakpoint the sheet is a persistent column with no backdrop, so
   // the two behaviours that only make sense for a modal — `aria-modal` and the
@@ -79,27 +79,16 @@ export function BottomSheet({
   // Crop could never Tab back out to the top bar or the canvas.
   const isInspector = useIsInspector()
   const modal = open && !isInspector
+  // The bottom fade (IMP-046), via the shared hook (IMP-052).
+  const [, setBodyElement, showFade, syncFade, resetScroll] = useScrollFade<HTMLDivElement>()
+
   useEffect(() => {
     currentDetent.current = detent
   }, [detent])
 
   useEffect(() => {
-    if (bodyRef.current) bodyRef.current.scrollTop = 0
-  }, [resetScrollKey])
-
-  // The bottom fade (IMP-046): present whenever more content sits below the
-  // fold, opacity 0 at the bottom. Recomputed on scroll and after every
-  // render (tool switches change content height without scrolling).
-  const [showFade, setShowFade] = useState(false)
-  const syncFade = useCallback(() => {
-    const body = bodyRef.current
-    if (!body) return
-    const next = body.scrollTop + body.clientHeight < body.scrollHeight - 1
-    setShowFade((previous) => (previous === next ? previous : next))
-  }, [])
-  useEffect(() => {
-    syncFade()
-  })
+    resetScroll()
+  }, [resetScrollKey, resetScroll])
 
   // The one detent-changing path (IMP-054): pointer drag and keyboard both
   // funnel here, so the two inputs can never disagree about what a step is.
@@ -233,7 +222,7 @@ export function BottomSheet({
                 onKeyDown: onGrabberKeyDown,
               })}
         />
-        <div className={styles.sheetBody} ref={bodyRef} onScroll={syncFade}>
+        <div className={styles.sheetBody} ref={setBodyElement} onScroll={syncFade}>
           {title && (
             <div className={styles.sheetTitleRow}>
               <h2 className={styles.sheetTitle}>{title}</h2>

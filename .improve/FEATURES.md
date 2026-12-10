@@ -960,7 +960,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** Purely visual hierarchy, so the gate is a computed-style assertion, not a screenshot. Do **not** change the token set here — IMP-067 owns the radius/focus-ring/primary-action token consolidation; this item only applies an existing token.
 
 ### IMP-052 — Reset dialog scroll on reopen and show overflow in the Appearance and Shortcuts dialogs
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** ux
 - **Type:** bug-fix
 - **Area / files:** `src/components/ui/AppearanceMenu.tsx`, `src/components/ui/appearanceMenu.module.css`, `src/components/editor/HelpOverlay.tsx`, `src/components/ui/AppearanceMenu.test.tsx`, `src/components/editor/HelpOverlay.test.tsx`, evidence `.improve/artifacts/baseline/mobile-08-appearance-panel.png`, `.improve/artifacts/baseline/mobile-09-shortcuts-dialog.png`

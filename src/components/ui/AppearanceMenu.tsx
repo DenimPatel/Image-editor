@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useAppearance } from '../../hooks/useAppearance'
+import { useScrollFade } from '../../hooks/useScrollFade'
 import {
   ACCENTS,
   ACCENT_IDS,
@@ -253,6 +254,7 @@ export function AppearancePanel({
 }: AppearancePanelProps) {
   const { settings: stored, resolvedTheme } = useAppearance()
   const panelRef = useRef<HTMLDivElement>(null)
+  const [, setBodyElement, showFade, syncFade] = useScrollFade<HTMLDivElement>()
   const openerRef = useRef<HTMLElement | null>(null)
   const [persisted, setPersisted] = useState(true)
   const [session, setSession] = useState<AppearanceSettings | null>(null)
@@ -382,28 +384,29 @@ export function AppearancePanel({
         </button>
       </div>
 
-      <div className={styles.body}>
-        <ChoiceRow
-          legend="Theme"
-          name="appearance-theme"
-          choices={THEME_PREFERENCES.map((value) => ({ value, label: THEME_LABELS[value] }))}
-          value={settings.theme}
-          onChange={(theme) => apply({ theme })}
-          preview={({ value }) => {
-            const swatch = themePreview(value)
-            return (
-              /* A little page, because "Light" / "Dark" / "Match system" as three
+      <div className={styles.bodyWrap}>
+        <div className={styles.body} ref={setBodyElement} onScroll={syncFade}>
+          <ChoiceRow
+            legend="Theme"
+            name="appearance-theme"
+            choices={THEME_PREFERENCES.map((value) => ({ value, label: THEME_LABELS[value] }))}
+            value={settings.theme}
+            onChange={(theme) => apply({ theme })}
+            preview={({ value }) => {
+              const swatch = themePreview(value)
+              return (
+                /* A little page, because "Light" / "Dark" / "Match system" as three
                  words asks the reader to imagine the result — which is the one
                  thing this panel exists not to do. */
-              <span className={styles.themePreview} data-preview="" aria-hidden="true">
-                <span className={styles.themePreviewBar} style={{ background: swatch.bar }} />
-                <span className={styles.themePreviewBody} style={{ background: swatch.body }} />
-              </span>
-            )
-          }}
-        />
-        {surface === 'editor' && (
-          /* The editor's own chrome is dark in every theme. `--ie-canvas-bg`,
+                <span className={styles.themePreview} data-preview="" aria-hidden="true">
+                  <span className={styles.themePreviewBar} style={{ background: swatch.bar }} />
+                  <span className={styles.themePreviewBody} style={{ background: swatch.body }} />
+                </span>
+              )
+            }}
+          />
+          {surface === 'editor' && (
+            /* The editor's own chrome is dark in every theme. `--ie-canvas-bg`,
              `--ie-chrome` and `--ie-ink` are declared once on `:root` and are
              only overridden under `forced-colors`, so choosing Light or Dark
              here moves no pixel on this screen — measured: `--ie-chrome` stays
@@ -411,93 +414,95 @@ export function AppearancePanel({
              photo editor that stays dark is a defensible decision, but a radio
              group that takes the click and changes nothing looks broken, so the
              panel says where the theme does apply. */
-          <p className={styles.warning}>
-            The canvas and the panels around it stay dark whatever you pick here — a photo reads
-            truer against a neutral ground. Your theme applies to the home screen and is remembered
-            for next time.
-          </p>
-        )}
+            <p className={styles.warning}>
+              The canvas and the panels around it stay dark whatever you pick here — a photo reads
+              truer against a neutral ground. Your theme applies to the home screen and is
+              remembered for next time.
+            </p>
+          )}
 
-        <ChoiceRow
-          legend="Accent"
-          name="appearance-accent"
-          choices={ACCENTS.map((accent) => ({ value: accent.id, label: accent.label }))}
-          value={settings.accent}
-          onChange={(accent) => apply({ accent })}
-          preview={({ value }) => {
-            const accent = ACCENTS.find((entry) => entry.id === value) ?? ACCENTS[0]
-            // The dark half is the pairing a reader on the dark ground will
-            // actually see, so the swatch follows the resolved theme rather than
-            // always previewing the light one.
-            const tokens = resolvedTheme === 'dark' ? accent.dark : accent.light
-            return (
-              <span
-                className={styles.swatch}
-                data-preview=""
-                style={{ background: tokens['--accent-tint'], color: tokens['--accent-ink'] }}
-              >
+          <ChoiceRow
+            legend="Accent"
+            name="appearance-accent"
+            choices={ACCENTS.map((accent) => ({ value: accent.id, label: accent.label }))}
+            value={settings.accent}
+            onChange={(accent) => apply({ accent })}
+            preview={({ value }) => {
+              const accent = ACCENTS.find((entry) => entry.id === value) ?? ACCENTS[0]
+              // The dark half is the pairing a reader on the dark ground will
+              // actually see, so the swatch follows the resolved theme rather than
+              // always previewing the light one.
+              const tokens = resolvedTheme === 'dark' ? accent.dark : accent.light
+              return (
+                <span
+                  className={styles.swatch}
+                  data-preview=""
+                  style={{ background: tokens['--accent-tint'], color: tokens['--accent-ink'] }}
+                >
+                  Aa
+                </span>
+              )
+            }}
+          />
+
+          <ChoiceRow
+            legend="Density"
+            name="appearance-density"
+            choices={DENSITIES.map((value) => ({ value, label: DENSITY_LABELS[value] }))}
+            value={settings.density}
+            onChange={(density) => apply({ density })}
+            preview={({ value }) => (
+              <span className={styles.densityPreview} data-preview="" data-step={value}>
+                <span />
+                <span />
+                <span />
+              </span>
+            )}
+          />
+
+          <ChoiceRow
+            legend="Text size"
+            name="appearance-text"
+            choices={TEXT_SCALES.map((value) => ({ value, label: TEXT_LABELS[value] }))}
+            value={settings.textScale}
+            onChange={(textScale) => apply({ textScale })}
+            preview={({ value }) => (
+              <span className={styles.textPreview} data-preview="" data-step={value}>
                 Aa
               </span>
-            )
-          }}
-        />
+            )}
+          />
 
-        <ChoiceRow
-          legend="Density"
-          name="appearance-density"
-          choices={DENSITIES.map((value) => ({ value, label: DENSITY_LABELS[value] }))}
-          value={settings.density}
-          onChange={(density) => apply({ density })}
-          preview={({ value }) => (
-            <span className={styles.densityPreview} data-preview="" data-step={value}>
-              <span />
-              <span />
-              <span />
-            </span>
-          )}
-        />
-
-        <ChoiceRow
-          legend="Text size"
-          name="appearance-text"
-          choices={TEXT_SCALES.map((value) => ({ value, label: TEXT_LABELS[value] }))}
-          value={settings.textScale}
-          onChange={(textScale) => apply({ textScale })}
-          preview={({ value }) => (
-            <span className={styles.textPreview} data-preview="" data-step={value}>
-              Aa
-            </span>
-          )}
-        />
-
-        <ChoiceRow
-          legend="Motion"
-          name="appearance-motion"
-          choices={MOTION_PREFERENCES.map((value) => ({ value, label: MOTION_LABELS[value] }))}
-          value={settings.motion}
-          onChange={(motion) => apply({ motion })}
-          preview={({ value }) => (
-            /* Play for on, pause for reduced. Neither of them moves, on purpose:
+          <ChoiceRow
+            legend="Motion"
+            name="appearance-motion"
+            choices={MOTION_PREFERENCES.map((value) => ({ value, label: MOTION_LABELS[value] }))}
+            value={settings.motion}
+            onChange={(motion) => apply({ motion })}
+            preview={({ value }) => (
+              /* Play for on, pause for reduced. Neither of them moves, on purpose:
                a control that demonstrates "Animations reduced" by animating is
                the one control a reader who chose it cannot use. */
-            <span className={styles.iconPreview} data-preview="" aria-hidden="true">
-              {value === 'reduced' ? <PauseGlyph /> : <PlayGlyph />}
-            </span>
-          )}
-        />
+              <span className={styles.iconPreview} data-preview="" aria-hidden="true">
+                {value === 'reduced' ? <PauseGlyph /> : <PlayGlyph />}
+              </span>
+            )}
+          />
 
-        <ChoiceRow
-          legend="Icon size"
-          name="appearance-icons"
-          choices={ICON_SCALES.map((value) => ({ value, label: ICON_LABELS[value] }))}
-          value={settings.iconScale}
-          onChange={(iconScale) => apply({ iconScale })}
-          preview={({ value }) => (
-            <span className={styles.iconPreview} data-preview="" data-step={value}>
-              <SparkleGlyph />
-            </span>
-          )}
-        />
+          <ChoiceRow
+            legend="Icon size"
+            name="appearance-icons"
+            choices={ICON_SCALES.map((value) => ({ value, label: ICON_LABELS[value] }))}
+            value={settings.iconScale}
+            onChange={(iconScale) => apply({ iconScale })}
+            preview={({ value }) => (
+              <span className={styles.iconPreview} data-preview="" data-step={value}>
+                <SparkleGlyph />
+              </span>
+            )}
+          />
+        </div>
+        <div className="scrollFade" aria-hidden="true" style={{ opacity: showFade ? 1 : 0 }} />
       </div>
 
       <div className={styles.foot}>

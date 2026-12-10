@@ -27,6 +27,7 @@
 
 .panel {
   --panel-bg: var(--surface);
+  --fade-bg: var(--panel-bg);
   --panel-line: var(--line);
   --panel-ink: var(--ink);
   --panel-ink-soft: var(--ink-soft);
@@ -145,12 +146,21 @@
   background: var(--panel-fill);
 }
 
+.bodyWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
 .body {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-3) 0;
   overflow-y: auto;
+  flex: 1;
+  min-height: 0;
 }
 
 .field {
