@@ -1012,7 +1012,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** `role="separator"` on a focusable element with `aria-valuenow` is the window-splitter pattern and is what the quality recon prescribes. Keep `aria-valuetext` human ("Half height") rather than the raw index. Merged from deleted IMP-092, which filed the same fix against a non-existent path (`src/components/ui/BottomSheet.tsx`; the real file is `src/components/controls/BottomSheet.tsx`). IMP-092's mobile-project e2e case became criterion 4. The accessibility recon numbers this finding 34 (HIGH); it is kept here rather than in Tier 3 because the defect is a journey dead end for a switch user.
 
 ### IMP-055 — Reclaim the dead band between the canvas and the tool bar at 390 px
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** responsiveness
 - **Type:** improvement
 - **Area / files:** `src/components/editor/editor.module.css` (workspace / canvas container), `src/pages/Editor.tsx`, `src/components/editor/ToolSurface.tsx`, evidence `.improve/artifacts/baseline/mobile-05-editor-loaded.png`

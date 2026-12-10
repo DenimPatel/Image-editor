@@ -980,3 +980,48 @@ test.describe('the hub header at phone width (IMP-061)', () => {
     )
   })
 })
+
+test.describe('no dead band between canvas and tool bar (IMP-055)', () => {
+  for (const viewport of [
+    { width: 390, height: 844 },
+    { width: 1280, height: 800 },
+  ]) {
+    test(`at ${viewport.width}px the canvas container meets the tool bar`, async ({
+      page,
+      goto,
+      clearStorage,
+      loadSample,
+      readDoc,
+      settle,
+    }) => {
+      await page.setViewportSize(viewport)
+      await goto('/editor')
+      await clearStorage()
+      await loadSample('Sample 1')
+      await settle()
+
+      const nav = page.getByRole('navigation', { name: 'Editor tools' })
+      const navBox = (await nav.boundingBox())!
+      const stage = page.locator('[aria-describedby="canvas-pointer-hint"]')
+      const stageBox = (await stage.boundingBox())!
+      // Criterion 1: container bottom to bar top ≤ 16px — and not into the
+      // bar either (a negative gap is the canvas sliding UNDER the tools).
+      const gap = navBox.y - (stageBox.y + stageBox.height)
+      expect(gap).toBeLessThanOrEqual(16)
+      expect(gap).toBeGreaterThanOrEqual(-16)
+
+      // The image consumes the stage by aspect fit, not by cropping: canvas
+      // aspect within 1% of the source's, and (at phone width) the canvas
+      // nearly spans the stage width — the apparent "dead band" under the
+      // image is the symmetric aspect letterbox, not unclaimed layout.
+      const doc = await readDoc()
+      const canvasBox = (await page.locator('canvas.ie-canvas-el').boundingBox())!
+      const sourceAspect = (doc.source?.width ?? 1) / (doc.source?.height ?? 1)
+      const canvasAspect = canvasBox.width / canvasBox.height
+      expect(Math.abs(canvasAspect - sourceAspect) / sourceAspect).toBeLessThan(0.01)
+      if (viewport.width === 390) {
+        expect(stageBox.width - canvasBox.width).toBeLessThanOrEqual(64)
+      }
+    })
+  }
+})
