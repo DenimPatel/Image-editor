@@ -334,3 +334,37 @@ test.describe('Revert this panel (IMP-120)', () => {
     expect(undone.adjust.contrast).toBeCloseTo(10, 5)
   })
 })
+
+test.describe('the Auto tone description (IMP-059)', () => {
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 390, height: 844 },
+  ]) {
+    test(`at ${viewport.width}px the Auto tone button carries a real description`, async ({
+      page,
+      goto,
+      clearStorage,
+      loadSample,
+      openTool,
+      settle,
+    }) => {
+      await page.setViewportSize(viewport)
+      await goto('/editor')
+      await clearStorage()
+      await loadSample('Sample 1')
+      await settle()
+      await openTool('Adjust')
+
+      const auto = page.getByRole('button', { name: 'Auto tone' })
+      await expect(auto).toBeVisible()
+      expect(await auto.getAttribute('title')).toBeNull()
+      const description = await auto.evaluate((el) => {
+        const id = el.getAttribute('aria-describedby')
+        return id ? document.getElementById(id)?.textContent : null
+      })
+      expect(description).toBeTruthy()
+      expect(description).toContain('whole photo')
+      expect(description).toContain('Exposure')
+    })
+  }
+})

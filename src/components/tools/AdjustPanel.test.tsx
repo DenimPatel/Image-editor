@@ -85,7 +85,11 @@ describe('the Auto button says what it does', () => {
   })
 
   it('names all six parameters it sets, and they are the six auto really writes', () => {
-    const title = button('Auto tone')?.getAttribute('title') ?? ''
+    const title = (() => {
+      const el = button('Auto tone')
+      const id = el?.getAttribute('aria-describedby')
+      return (id && document.getElementById(id)?.textContent) || ''
+    })()
     expect(title).toContain('Exposure')
     expect(title).toContain('Brightness')
     expect(title).toContain('Black Point')
@@ -103,7 +107,11 @@ describe('the Auto button says what it does', () => {
   })
 
   it('says what it leaves alone, and that it overwrites the selected parameter', () => {
-    const title = button('Auto tone')?.getAttribute('title') ?? ''
+    const title = (() => {
+      const el = button('Auto tone')
+      const id = el?.getAttribute('aria-describedby')
+      return (id && document.getElementById(id)?.textContent) || ''
+    })()
     expect(title).toContain('left alone')
     expect(title).toMatch(/whole photo/)
   })
@@ -238,5 +246,18 @@ describe('Revert this panel (IMP-120)', () => {
       harness.render(<AdjustPanel source={NO_SOURCE} onAuto={() => {}} />)
     })
     expect(revertButton().disabled).toBe(true)
+  })
+})
+
+describe('Auto tone description (IMP-059)', () => {
+  it('is associated with a non-empty description that is not a title', () => {
+    const auto = button('Auto tone')
+    expect(auto).not.toBeNull()
+    expect(auto?.getAttribute('title')).toBeNull()
+    const descriptionId = auto?.getAttribute('aria-describedby')
+    expect(descriptionId).toBeTruthy()
+    const description = document.getElementById(descriptionId ?? '')
+    expect(description?.textContent).toContain('whole photo')
+    expect(description?.className).toContain('srOnly')
   })
 })

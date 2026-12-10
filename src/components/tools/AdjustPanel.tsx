@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { ADJUST_SPECS } from '../../model/defaults'
 import type { AdjustKey } from '../../model/types'
 import { AUTO_ADJUST_KEYS } from '../../lib/auto'
@@ -38,14 +38,16 @@ const EXPLAINED: Partial<Record<AdjustKey, string>> = {
 const AUTO_LABEL = 'Auto tone'
 
 /**
- * `title` for Auto, because a 9-character button cannot say what it touches.
+ * The accessible description for Auto, because a 9-character button cannot say
+ * what it touches — and a `title` attribute is unreachable on touch and
+ * unreliable for keyboard and screen-reader users (IMP-059).
  *
  * Auto reads the whole frame through every other edit already in the document
  * and then *rewrites* six sliders from it, so the two things a user has to be
  * told are what it sets and what it does not. It is not "auto for the selected
  * parameter", which is what the old bare `Auto` read as.
  */
-const AUTO_TITLE = `Sets ${AUTO_ADJUST_KEYS.length} sliders from the whole photo as it stands now: Exposure, Brightness, Black Point, Contrast, Highlights and Shadows. Your other sliders, Curves and Colour bands are left alone, and the selected parameter is overwritten rather than filled in.`
+const AUTO_DESCRIPTION = `Sets ${AUTO_ADJUST_KEYS.length} sliders from the whole photo as it stands now: Exposure, Brightness, Black Point, Contrast, Highlights and Shadows. Your other sliders, Curves and Colour bands are left alone, and the selected parameter is overwritten rather than filled in.`
 
 export function AdjustPanel({
   source,
@@ -54,6 +56,7 @@ export function AdjustPanel({
   source: ImageBitmap | null
   onAuto?: () => void
 }) {
+  const autoDescriptionId = useId()
   const adjust = useDocStore((state) => state.present.adjust)
   const selectedKey = useUiStore((state) => state.selectedAdjustKey)
   const selectKey = useUiStore((state) => state.selectAdjustKey)
@@ -117,14 +120,19 @@ export function AdjustPanel({
               Reset {spec.label}
             </button>
             {onAuto && (
-              <button
-                type="button"
-                className={`${styles.textButton} ${styles.textButtonPrimary}`}
-                title={AUTO_TITLE}
-                onClick={onAuto}
-              >
-                {AUTO_LABEL}
-              </button>
+              <>
+                <button
+                  type="button"
+                  className={`${styles.textButton} ${styles.textButtonPrimary}`}
+                  aria-describedby={autoDescriptionId}
+                  onClick={onAuto}
+                >
+                  {AUTO_LABEL}
+                </button>
+                <span id={autoDescriptionId} className={styles.srOnly}>
+                  {AUTO_DESCRIPTION}
+                </span>
+              </>
             )}
           </div>
           <PanelRevert section="adjust" />

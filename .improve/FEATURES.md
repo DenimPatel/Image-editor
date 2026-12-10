@@ -1080,7 +1080,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** Confirm the file that owns the layer row before editing — the recon names the control but not its component. Keep visible labels off the glyphs; the accessible name is for assistive tech, and a `title` alone is not enough (see IMP-059). The recon named the control but not its component; verified against the tree, the layer rows and the blend chips are both in `src/components/tools/LayerPanels.tsx` (the glyph buttons at `:1298-1333`, the row at `:1179`). Neither `src/components/editor/LayerRow.tsx` nor `src/components/tools/LayersPanel.tsx` exists.
 
 ### IMP-059 — Make the "Auto tone" description reachable without hover
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** accessibility
 - **Type:** bug-fix
 - **Area / files:** `src/components/tools/AdjustPanel.tsx`, `src/components/controls/ParameterRing.tsx`, evidence `.improve/artifacts/baseline/desktop-11-adjust-panel.png`
