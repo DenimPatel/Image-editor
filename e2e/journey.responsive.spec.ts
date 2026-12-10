@@ -1040,7 +1040,6 @@ test.describe('a keyboard-focused tab clears the edge fade (IMP-143)', () => {
     await loadSample('Sample 1')
     await settle()
 
-    const nav = page.getByRole('navigation', { name: 'Editor tools' })
     const labels = [
       'Crop',
       'Adjust',
