@@ -325,7 +325,7 @@ The dialog itself: focus lands on the **safe** control, Escape cancels (captured
   2. The flush runs on `visibilitychange` to hidden as well as on `pagehide`, so a mobile app-switch is covered.
   3. The flush is synchronous, bounded, and does not block `pagehide` for longer than 50 ms; a unit test measures it.
   4. The mirror never persists a `Doc` containing pixels, per invariant 1 — a unit test asserts JSON round-trip with no binary field.
-- **Verification method:** `npx vitest run src/lib/persist/mirror.test.ts` for 1, 3 and 4. `e2e/journey.autosave-flush.spec.ts` (fixtures `test`): edit, reload within the debounce window, assert `persistedDoc()` and `readDoc()` both carry the edit.
+- **Verification method:** `npx vitest run src/lib/persist/mirror.test.ts` for 1, 3 and 4. `e2e/journey.reload-loss.spec.ts` (fixtures `test`, 'survives a reload fired inside the autosave debounce'): edit, reload within the debounce window, assert the resumed document carries the edit (IMP-037 audit: the reload journey landed in reload-loss, not in a file named autosave-flush).
 - **Effort:** M    **Risk:** med
 - **Depends on:** none
 - **Priority score:** 5 x 4 / 2 = 10
@@ -713,7 +713,7 @@ What the change actually delivers is the **named entry policy** (`src/lib/editor
 - **Notes:** Grouped because they share the import surface and the same failure mode. A skip must say why; per AGENTS.md a skip that can be read as a pass is a defect, which is the same rule the shader-parity spec already follows.
 
 ### IMP-037 — Record the journey inventory in `docs/FEATURES.md` with greppable test names and refreshed counts
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** docs
 - **Area / files:** `docs/FEATURES.md`, `README.md`, `AGENTS.md`

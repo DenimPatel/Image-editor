@@ -102,3 +102,4 @@
 2026-12-10T05:05Z | IMP-017 | DONE attempt 1 (PhotoDetailsPanel disclosure + Exif colour-space read + aria-expanded; 2 mutations killed; appearance NodeList drive-by) | pending
 2026-12-10T05:20Z | SWEEP-9 | full unit 3473/188 green (1 token failure + paste unhandled fixed forward), coverage+build green, e2e list 849/60, batch-9 all PASS, docs counts refreshed | pending
 2026-12-10T05:45Z | IMP-036 | DONE attempt 1 (18-case dead-control sweep; no dead production controls found; Auto-tone mutation killed) | pending
+2026-12-10T06:00Z | IMP-037 | DONE attempt 1 (catalogue audit: vocab clean, 0 ungreppable quoted titles, IMP-027 phantom spec corrected, counts 885/61 everywhere) | pending
