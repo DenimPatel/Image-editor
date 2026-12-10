@@ -85,3 +85,4 @@
 2026-12-10T03:20Z | IMP-025 | DONE attempt 1 (split case homed in journey.compare; mobile touch-drag divider case) | pending
 2026-12-10T03:30Z | SWEEP-7 | regression after 72 items: unit 3437/183 (3 IMP-029-downstream failures fixed), e2e list 807/55, build green; verify-batch-7 all PASS | -
 2026-12-10T03:20Z | IMP-057 | DONE attempt 1 (Compare name stable, aria-pressed only; unit+e2e, mutation-verified) | pending
+2026-12-10T03:30Z | IMP-049 | DONE attempt 1 (Stepper group labelledby + status value; new Stepper.test) | pending

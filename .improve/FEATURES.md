@@ -908,7 +908,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** This is tooling work but it is a **gate** fix, not cleanup: the current arrangement makes a green run untrustworthy. Do not add a new entry to `e2e/a11y.spec.ts`'s `ALLOWED` list to make anything pass — the list is empty by decision and a new entry needs a one-line reason. Merged from deleted IMP-103 (same three regex copies, same fix); IMP-103's criterion 3 became criterion 4 here. Path corrected: the classes live in `src/components/controls/controls.module.css`, not `src/components/ui/controls.module.css`.
 
 ### IMP-049 — Make `Stepper` announce its value and associate its label
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** accessibility
 - **Type:** bug-fix
 - **Area / files:** `src/components/controls/Stepper.tsx:19-31`, new sibling `src/components/controls/Stepper.test.tsx`
