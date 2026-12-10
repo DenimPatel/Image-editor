@@ -540,3 +540,19 @@ describe('a slider is as tall as the target the app promises', () => {
     expect(flat(forced)).toContain('.toggle input { height: 28px; }')
   })
 })
+
+describe('a scrolled sheet clears the tool tab bar (IMP-046)', () => {
+  it('the sheet body reserves tap-plus-32px of bottom padding', () => {
+    // The declaration is pinned here; the measured geometry (tab bar height
+    // + 8px at both viewports, last row unbisected) is journey.panel-seams.
+    const padding = declaration(rule(controls, '.sheetBody'), 'padding')
+    expect(flat(padding)).toContain('calc(var(--ie-tap) + 32px + var(--ie-safe-bottom))')
+  })
+
+  it('the fade is a bottom-only gradient with no layout footprint', () => {
+    const fade = rule(controls, '.sheetFade')
+    expect(declaration(fade, 'position')).toBe('absolute')
+    expect(declaration(fade, 'pointer-events')).toBe('none')
+    expect(fade).toContain('linear-gradient(to bottom')
+  })
+})

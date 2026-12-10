@@ -433,3 +433,123 @@ test.describe('the crop panel puts the working control first', () => {
     await expect(disclosure.locator('summary')).toContainText('Story guides on')
   })
 })
+
+test.describe('the sheet body clears the tab bar and fades its overflow (IMP-046)', () => {
+  async function tagScroller(page: Page) {
+    await page
+      .locator('section[role="dialog"]')
+      .first()
+      .locator('xpath=*')
+      .evaluateAll((nodes: Element[]) => {
+        const scroller = nodes.find((node) => {
+          const style = getComputedStyle(node)
+          // Overflow style, not current overflow: a panel whose content fits
+          // (Draw on desktop) has no overflowing descendant yet, but its body
+          // is still the scroller the clearance applies to.
+          return style.overflowY === 'auto' || style.overflowY === 'scroll'
+        })
+        scroller?.setAttribute('data-e2e-scroller', '')
+        return Boolean(scroller)
+      })
+    return page.locator('[data-e2e-scroller]')
+  }
+
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 390, height: 844 },
+  ]) {
+    for (const tool of ['Looks', 'Passport', 'Export', 'Draw'] as const) {
+      test(`the ${tool} sheet's last row clears the tab bar at ${viewport.width}px`, async ({
+        page,
+        goto,
+        clearStorage,
+        loadSample,
+        openTool,
+        settle,
+      }) => {
+        await page.setViewportSize(viewport)
+        await goto('/editor')
+        await clearStorage()
+        await loadSample('Sample 1')
+        await settle()
+        await openTool(tool)
+
+        const scroller = await tagScroller(page)
+        await expect(scroller).toBeVisible()
+
+        // The tab bar's measured height at this viewport.
+        const bar = await page.getByRole('navigation', { name: 'Editor tools' }).boundingBox()
+        expect(bar).not.toBeNull()
+        const barHeight = bar?.height ?? 0
+        expect(barHeight).toBeGreaterThan(0)
+        const bodyBox = await scroller.boundingBox()
+        expect(bodyBox).not.toBeNull()
+
+        // Scroll to the very bottom: the last row sits fully inside the
+        // body box (no bisection by the tab bar), and the fade is gone.
+        await scroller.evaluate((el) => {
+          el.scrollTop = el.scrollHeight
+        })
+        await settle()
+        const lastBottom = await scroller.evaluate((el) => {
+          const items = Array.from(el.querySelectorAll('*')).filter(
+            (node) => node.getBoundingClientRect().height > 0,
+          )
+          const last = items[items.length - 1]
+          return last ? last.getBoundingClientRect().bottom : null
+        })
+        expect(lastBottom).not.toBeNull()
+        // Fully above the bar with the 8px clearance, not merely inside the body.
+        expect(lastBottom as number).toBeLessThanOrEqual((bar?.y ?? 0) - 8 + 1)
+        // And the clearance itself (criterion 1, verbatim): the body's bottom
+        // padding is at least the measured bar height plus 8px.
+        const paddingBottom = await scroller.evaluate((el) =>
+          Number.parseFloat(getComputedStyle(el).paddingBottom),
+        )
+        expect(paddingBottom).toBeGreaterThanOrEqual(barHeight + 8)
+
+        const fade = page.locator('[class*="sheetFade"]')
+        await expect(fade).toHaveAttribute('style', /opacity: 0/)
+        expect(bodyBox?.height).toBeGreaterThan(0)
+        expect(barHeight).toBeGreaterThan(0)
+      })
+    }
+  }
+
+  test('the fade shows mid-scroll and not at the top of an unscrolled panel', async ({
+    page,
+    goto,
+    clearStorage,
+    loadSample,
+    openTool,
+    settle,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await settle()
+    await openTool('Looks')
+    const scroller = await tagScroller(page)
+    const fade = page.locator('[class*="sheetFade"]')
+    // Mid-scroll: more below, fade present at opacity 1.
+    await scroller.evaluate((el) => {
+      el.scrollTop = Math.round(el.scrollHeight / 3)
+    })
+    await settle()
+    await expect(fade).toHaveAttribute('style', /opacity: 1/)
+    // Back to the top with more below still: fade is at the BOTTOM (more to
+    // come), never a top fade — its box sits at the sheet's bottom edge.
+    await scroller.evaluate((el) => {
+      el.scrollTop = 0
+    })
+    await settle()
+    const fadeBox = await fade.boundingBox()
+    const bodyBox = await scroller.boundingBox()
+    expect(fadeBox).not.toBeNull()
+    expect(bodyBox).not.toBeNull()
+    expect((fadeBox?.y ?? 0) + (fadeBox?.height ?? 0)).toBeGreaterThan(
+      (bodyBox?.y ?? 0) + (bodyBox?.height ?? 0) - 2,
+    )
+  })
+})

@@ -101,7 +101,9 @@ describe('D8-F02: the desktop inspector is a full-height column', () => {
   })
 
   it('renders no backdrop at the inspector breakpoint, and one in the sheet', () => {
-    const backdrop = () => harness.container.querySelector('[aria-hidden="true"]')
+    // By the backdrop's own class, not any aria-hidden node: the sheet also
+    // carries the (always-mounted, opacity-driven) scroll fade (IMP-046).
+    const backdrop = () => harness.container.querySelector('[class*="sheetBackdrop"]')
     harness.render(
       <BottomSheet open detent="medium" onDetent={() => {}} onClose={() => {}}>
         <p>panel</p>

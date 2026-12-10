@@ -856,7 +856,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** Two acceptable implementations: `useEffect(() => { bodyRef.current.scrollTop = 0 }, [activeTool])`, or giving the scroller `key={activeTool}`. Prefer the effect — a `key` remount also destroys focus and transient panel state.
 
 ### IMP-046 — Clear the tool tab bar from the sheet body's last row and fade the overflow
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** responsiveness
 - **Type:** bug-fix
 - **Area / files:** `src/components/controls/controls.module.css:250` (`.sheetBody`), `src/components/controls/sheetHeights.ts`, `src/components/editor/ToolTabBar.tsx`, evidence `.improve/artifacts/baseline/desktop-12-looks-panel.png`, `desktop-13-passport-panel.png`, `desktop-15-export-panel.png`, `desktop-20-draw-controls.png`, `mobile-06-crop-sheet.png`

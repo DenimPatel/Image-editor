@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { focusableWithin } from '../../lib/focusable'
 import { useHaptics } from '../../hooks/useHaptics'
@@ -80,6 +80,20 @@ export function BottomSheet({
   useEffect(() => {
     if (bodyRef.current) bodyRef.current.scrollTop = 0
   }, [resetScrollKey])
+
+  // The bottom fade (IMP-046): present whenever more content sits below the
+  // fold, opacity 0 at the bottom. Recomputed on scroll and after every
+  // render (tool switches change content height without scrolling).
+  const [showFade, setShowFade] = useState(false)
+  const syncFade = useCallback(() => {
+    const body = bodyRef.current
+    if (!body) return
+    const next = body.scrollTop + body.clientHeight < body.scrollHeight - 1
+    setShowFade((previous) => (previous === next ? previous : next))
+  }, [])
+  useEffect(() => {
+    syncFade()
+  })
 
   const { onPointerDown } = usePointerDrag({
     onStart: () => {
@@ -173,7 +187,7 @@ export function BottomSheet({
         aria-label={title}
       >
         <div className={styles.sheetGrabber} onPointerDown={onPointerDown} />
-        <div className={styles.sheetBody} ref={bodyRef}>
+        <div className={styles.sheetBody} ref={bodyRef} onScroll={syncFade}>
           {title && (
             <div className={styles.sheetTitleRow}>
               <h2 className={styles.sheetTitle}>{title}</h2>
@@ -184,6 +198,11 @@ export function BottomSheet({
           )}
           {children}
         </div>
+        <div
+          className={styles.sheetFade}
+          aria-hidden="true"
+          style={{ opacity: showFade ? 1 : 0 }}
+        />
       </section>
     </>
   )

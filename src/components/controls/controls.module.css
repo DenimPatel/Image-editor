@@ -253,7 +253,21 @@
      body from chaining to the page behind the sheet. */
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 4px 16px calc(16px + var(--ie-safe-bottom));
+  /* Bottom clearance (IMP-046): the sheet body ends flush at the tool tab
+     bar, so the last row of an overflowing panel needs this much padding to
+     scroll fully clear of the bar. `--ie-tap + 32px` measures ≥ the bar's
+     65px height + 8px at every density (bar height tracks --ie-tap). */
+  padding: 4px 16px calc(var(--ie-tap) + 32px + var(--ie-safe-bottom));
+}
+.sheetFade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--ie-chrome-solid));
+  transition: opacity calc(var(--dur-fast, 120ms) * var(--motion-factor)) linear;
 }
 .sheetTitleRow {
   display: flex;
