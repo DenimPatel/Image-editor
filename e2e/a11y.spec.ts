@@ -284,3 +284,32 @@ test.describe('accessibility', () => {
     await page.emulateMedia({ colorScheme: 'light' })
   })
 })
+
+test.describe('colour inputs paint no native square fill (IMP-050)', () => {
+  test('the Text colour swatch computes appearance none and carries its hex value', async ({
+    goto,
+    clearStorage,
+    loadSample,
+    openTool,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    // The Draw sheet's own swatch needs a selected draw layer; the Text
+    // sheet's Colour field is the same component with a layer one tap away
+    // (IMP-050's proof is about the component, not the panel).
+    const panel = await openTool('Text')
+    await panel.getByRole('button', { name: 'Add text' }).click()
+
+    const input = page.locator('input[type="color"]').first()
+    await expect(input).toBeVisible()
+    const proof = await input.evaluate((el) => ({
+      appearance: getComputedStyle(el).appearance,
+      valuetext: el.getAttribute('aria-valuetext'),
+    }))
+    expect(proof.appearance).toBe('none')
+    expect(proof.valuetext).toMatch(/^#/)
+  })
+})

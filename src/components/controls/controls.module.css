@@ -495,12 +495,21 @@
    `--ie-tap`; the height is the same token now, so the box meets the target
    whether or not a caller remembers to label it. */
 .colorInput {
+  /* No native chrome (IMP-050): the input itself is the swatch — appearance
+     none stops the platform painting its square-cornered fill inside this
+     rounded frame, and the inline background carries the value. */
+  appearance: none;
   width: var(--ie-tap);
   height: var(--ie-tap);
   border: 1px solid var(--ie-hairline);
   border-radius: var(--radius-xs);
   background: transparent;
   padding: 0;
+}
+.colorHex {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--font-2xs);
+  color: var(--ie-ink-soft);
 }
 
 .stepper {

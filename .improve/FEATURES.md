@@ -925,7 +925,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** `aria-live="polite"` on a value that changes on every arrow-key repeat can be chatty; `role="status"` on the value wrapper is the standard middle ground and is what the acceptance criteria name.
 
 ### IMP-050 — Give `ColorField` an accessible value and a visible hex readout
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** accessibility
 - **Type:** improvement
 - **Area / files:** `src/components/controls/ColorField.tsx:12-21`, `src/components/controls/controls.module.css`, new sibling `src/components/controls/ColorField.test.tsx`, evidence `.improve/artifacts/baseline/desktop-20-draw-controls.png`
