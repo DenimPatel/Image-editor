@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { LUT_PRESETS, loadLut } from '../../gl/luts'
 import { setLook } from '../../store/actions'
 import { useDocStore } from '../../store/docStore'
@@ -60,6 +60,7 @@ export function FiltersPanel() {
    * runner with a stack in a panel, and nowhere else. Scrolling into view is a
    * convenience; it must not be able to take the sheet down with it.
    */
+  const bundledNoteId = useId()
   const appliedChip = useRef<HTMLButtonElement | null>(null)
   useEffect(() => {
     if (!look.id) return
@@ -76,6 +77,9 @@ export function FiltersPanel() {
        Watermark, Transform, Brush — so this one opens on the first row a reader
        can act on, which is the family chips and the `None` they sit above. */
     <div>
+      <p id={bundledNoteId} style={{ display: 'none' }}>
+        Bundled look — cannot be deleted.
+      </p>
       <button
         type="button"
         className={`${styles.lookItem}${applied(null) ? ` ${styles.lookItemActive}` : ''}`}
@@ -106,6 +110,7 @@ export function FiltersPanel() {
                 // look preview" — which is not the name the e2e suite, the
                 // focus order and the user's own memory agree on.
                 aria-label={preset.label}
+                aria-describedby={bundledNoteId}
                 aria-pressed={applied(preset.id)}
                 ref={applied(preset.id) ? appliedChip : undefined}
                 onClick={() => {

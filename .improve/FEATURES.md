@@ -365,7 +365,7 @@ The dialog itself: focus lands on the **safe** control, Escape cancels (captured
 - **Notes:** Clause 4 is the reason this cannot be done by copying a `settingsStore` call: the pre-paint script is generated and a hand-edit fails `appearance.test.ts`. Run `npm run appearance:sync` rather than editing `index.html`.
 
 ### IMP-023 — e2e: the preset apply and delete journey
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** test
 - **Area / files:** `e2e/journey.preset-apply-delete.spec.ts`, `e2e/fixtures.ts`, `src/components/PresetPopover.tsx:141`
