@@ -892,3 +892,32 @@ test.describe('the hub tool grid at 390 px (IMP-056 measurement)', () => {
     }
   })
 })
+
+test.describe('the tool bar at desktop width is unchanged (IMP-053)', () => {
+  test('all thirteen tools sit in one row at 1280px, with no More affordance', async ({
+    page,
+    goto,
+    clearStorage,
+    loadSample,
+    settle,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await settle()
+
+    const nav = page.getByRole('navigation', { name: 'Editor tools' })
+    const row = await nav.evaluate((el) => ({
+      clientWidth: el.clientWidth,
+      scrollWidth: el.scrollWidth,
+      display: getComputedStyle(el).display,
+    }))
+    expect(row.display).toBe('flex')
+    expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth)
+    await expect(page.getByRole('button', { name: /More tools/ })).toHaveCount(0)
+    const exportBox = await nav.getByRole('button', { name: 'Export' }).boundingBox()
+    expect(exportBox).not.toBeNull()
+    expect((exportBox?.x ?? 0) + (exportBox?.width ?? 0)).toBeLessThanOrEqual(1280)
+  })
+})

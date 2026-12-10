@@ -336,9 +336,12 @@ describe('a toast lands where nothing is', () => {
  */
 describe('a bottom sheet leaves the canvas something to be', () => {
   it('knows how tall the tool tab bar is, without restating it', () => {
-    expect(editor.match(/--ie-tabbar-height:\s*([^;]+);/)?.[1]?.trim()).toBe(
-      'calc(52px * var(--density-factor) + 13px + var(--ie-safe-bottom))',
+    // One row on desktop, two in the ≤480px grid (IMP-053): the height
+    // token itself is still defined exactly once, from the rows variable.
+    expect(flat(editor.match(/--ie-tabbar-height:\s*([^;]+);/)?.[1] ?? '')).toBe(
+      'calc( var(--ie-tabbar-rows) * 52px * var(--density-factor) + (var(--ie-tabbar-rows) - 1) * 2px + 13px + var(--ie-safe-bottom) )',
     )
+    expect(editor.match(/--ie-tabbar-rows:\s*1;/)?.[0]).toContain('--ie-tabbar-rows: 1;')
     expect(editor.match(/--ie-tabbar-height:/g)).toHaveLength(1)
   })
 
@@ -435,26 +438,22 @@ describe('a tool tab is as wide as its own name', () => {
  * numbers are load-bearing in the other direction: `--ie-tap` is 44px, and the
  * floor is what a finger has to land on.
  */
-describe('the tool bar is a scroller below 480px', () => {
+describe('the tool bar is a two-row grid below 480px (IMP-053)', () => {
   const phone = media(editor, '(max-width: 480px)')
 
-  it('snaps by proximity, not by mandate, and each tab is the thing it snaps to', () => {
-    expect(declaration(rule(phone, '.tabBar'), 'scroll-snap-type')).toBe('x proximity')
-    expect(declaration(rule(phone, '.tab'), 'scroll-snap-align')).toBe('start')
-    // `scroll-padding-inline` is deliberately *not* pinned here. It is
-    // `calc(8px + var(--ie-safe-left))`, which is a shorthand, so it sets
-    // `scroll-padding-right` from the *left* inset while the bar's own
-    // `padding-right` is `calc(8px + var(--ie-safe-right))` — on a device in
-    // landscape with a right inset, the last tab snaps a safe-area's width short
-    // of where the bar's padding puts it. Pinning a value that is known to be the
-    // wrong one of two is how a gate ends up defending a defect; see
-    // `.improve/reports/discovered-IMP-042.md`.
+  it('lays all thirteen tabs out in a 7-column grid — no scroller, no hidden exit', () => {
+    const bar = rule(phone, '.tabBar')
+    expect(declaration(bar, 'display')).toBe('grid')
+    expect(declaration(bar, 'grid-template-columns')).toBe('repeat(7, 1fr)')
+    expect(declaration(bar, 'overflow-x')).toBe('visible')
   })
 
-  it('tightens its own metrics for the width where the metrics have to fit', () => {
-    expect(declaration(rule(phone, '.tabBar'), 'gap')).toBe('2px')
-    expect(declaration(rule(phone, '.tab'), 'min-width')).toBe('calc(54px * var(--density-factor))')
-    expect(declaration(rule(phone, '.tab'), 'padding')).toBe('4px 6px')
+  it('keeps cells tap-sized with visually-hidden labels (names live on aria-label)', () => {
+    expect(declaration(rule(phone, '.tab'), 'min-width')).toBe('0')
+    expect(declaration(rule(phone, '.tab'), 'padding')).toBe('4px 2px')
+    const label = rule(phone, '.tab span')
+    expect(declaration(label, 'position')).toBe('absolute')
+    expect(declaration(label, 'clip-path')).toContain('inset(50%)')
   })
 
   it('fades both edges with one four-stop ramp, not a two-item mask list', () => {

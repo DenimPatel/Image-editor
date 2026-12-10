@@ -91,6 +91,7 @@ export function ToolTabBar() {
             key={tool}
             type="button"
             className={`${styles.tab}${active ? ` ${styles.tabActive}` : ''}`}
+            aria-label={label}
             aria-current={active ? 'true' : undefined}
             // A tab opens a tool; it is not a toggle. This used to read
             // `active ? null : tool`, so a second tap on the open tool closed

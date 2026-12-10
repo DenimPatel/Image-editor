@@ -372,159 +372,20 @@ async function measureRow(nav: Locator): Promise<RowMeasure> {
 }
 
 /**
- * What the row actually painted at each edge, as a channel difference in 0..255.
+ * The tool bar at 390x844 (IMP-053 superseding IMP-042's scroller here).
  *
- * The claim this file exists to make is a claim about *pixels*: a phone user has
- * to be able to see that the bar goes on. A resolved `mask-image` string cannot
- * carry it. `mask-composite` defaults to `add`, which unions the layers' alpha,
- * so a two-item list of a leading fade and a trailing fade resolves to a
- * perfectly good-looking `linear-gradient, linear-gradient` and composites to a
- * fully opaque mask — the trailing layer's opaque body fills in the leading
- * layer's transparent start and the other way round, and both edges stop fading
- * at exactly the scroll positions that are the only ones needing both. An earlier
- * version of this file asserted that string at mid-scroll and passed while both
- * edges painted nothing; measured per-pixel, that state was a channel delta of
- * 1 of 255 against the same row with the mask off.
- *
- * So the row is captured twice — once as it is, once with the mask forced off —
- * and the two PNGs are decoded and differenced in three column bands. Two things
- * make that a measurement rather than a tautology:
- *
- *   - the two captures are of the *same box at the same scroll position*, so
- *     every byte of difference between them is the mask and nothing else; and
- *   - the middle band is differenced too and asserted **quiet**, which is the
- *     control. The mask is opaque between the two 32px ramps, so the middle must
- *     not move; if the whole capture shifted for any other reason — a caret, an
- *     animation, a re-decode of the sample — the middle would move with it and
- *     an edge assertion would be measuring the wrong thing.
- *
- * `scale: 'css'` so the bands are CSS pixels: this project's device pixel factor
- * is 2.625, and a band boundary that lands mid-pixel would sample two ramps and
- * say nothing.
- *
- * The decode happens in the page, because a PNG is all `page.screenshot` gives
- * back and no PNG decoder is a declared dependency of this repo. A browser has
- * one built in.
+ * Below 480px the bar is a two-row grid: every tool is visible with no
+ * scrolling and no extra tap, in DOM order, so Export — the exit path —
+ * is never the furthest thing off-screen. Above that width the flex row
+ * and its edge fades (IMP-042) are unchanged. The pixel-diff fade
+ * measurement that used to live here measured a mask that no longer
+ * exists at this width; the contract is now geometric — every tab
+ * inside the bar's box, and no mask at all.
  */
-async function paintedEdges(page: Page, nav: Locator, label: string): Promise<EdgeDeltas> {
-  const box = await nav.evaluate((el) => {
-    const rect = el.getBoundingClientRect()
-    return {
-      x: rect.x + window.scrollX,
-      y: rect.y + window.scrollY,
-      width: rect.width,
-      height: rect.height,
-    }
-  })
-  const shot = (masked: boolean) =>
-    page.screenshot({
-      path: `.improve/artifacts/IMP-042/paint-${label}-${masked ? 'masked' : 'bare'}.png`,
-      clip: box,
-      scale: 'css',
-      animations: 'disabled',
-      caret: 'hide',
-    })
-
-  const masked = await shot(true)
-  // `!important`, because the point is to be *sure* the stylesheet rule is out of
-  // the way, and it comes straight off again below so the next capture is of the
-  // same row in the same state.
-  await nav.evaluate((el) => el.style.setProperty('mask-image', 'none', 'important'))
-  await expect
-    .poll(() => nav.evaluate((el) => getComputedStyle(el).maskImage), {
-      message: 'the mask did not come off the row',
-    })
-    .toBe('none')
-  const bare = await shot(false)
-  await nav.evaluate((el) => el.style.removeProperty('mask-image'))
-  await expect
-    .poll(() => nav.evaluate((el) => getComputedStyle(el).maskImage), {
-      message: 'the mask did not come back onto the row',
-    })
-    .not.toBe('none')
-
-  return page.evaluate(
-    async ({ a, b }) => {
-      const pixels = async (base64: string) => {
-        const blob = await (await fetch(`data:image/png;base64,${base64}`)).blob()
-        const bitmap = await createImageBitmap(blob)
-        const width = bitmap.width
-        const height = bitmap.height
-        const canvas = new OffscreenCanvas(width, height)
-        const context = canvas.getContext('2d')
-        if (!context) throw new Error('this browser gave the pixel comparison no 2d context')
-        context.drawImage(bitmap, 0, 0)
-        bitmap.close()
-        return { data: context.getImageData(0, 0, width, height).data, width, height }
-      }
-      const first = await pixels(a)
-      const second = await pixels(b)
-      if (first.width !== second.width || first.height !== second.height)
-        throw new Error(
-          `the two captures of the row are ${first.width}x${first.height} and ${second.width}x${second.height}`,
-        )
-      // Wider than the 32px ramp on each side, and never more than a quarter of
-      // the row, so the quiet middle always has somewhere to be.
-      const band = Math.min(40, Math.floor(first.width / 4))
-      const worst = (from: number, to: number) => {
-        let high = 0
-        for (let y = 0; y < first.height; y += 1) {
-          for (let x = from; x < to; x += 1) {
-            const i = (y * first.width + x) * 4
-            for (let channel = 0; channel < 3; channel += 1) {
-              const delta = Math.abs(first.data[i + channel] - second.data[i + channel])
-              if (delta > high) high = delta
-            }
-          }
-        }
-        return high
-      }
-      return {
-        left: worst(0, band),
-        middle: worst(band, first.width - band),
-        right: worst(first.width - band, first.width),
-      }
-    },
-    { a: masked.toString('base64'), b: bare.toString('base64') },
-  )
-}
-
-type EdgeDeltas = { left: number; middle: number; right: number }
-
-/**
- * The two numbers every edge assertion is written in.
- *
- * `FADED` is 8 of 255 — 3% — chosen to sit in the gap between the two populations
- * this measurement has. Painted, at this project's own CSS-pixel scale: 136 at
- * the start's trailing edge, 71 and 136 at mid-scroll's two edges, 164 at the
- * end's leading edge. Unpainted, at every edge and in the middle of the row: 1,
- * which is compositing dithering rather than a fade. So `FADED` is eight times the
- * noise floor and eight times under the weakest real fade, and `QUIET` is the
- * noise floor itself — an edge with nothing behind it has to stay within it, which
- * is what makes the positive assertions mean something rather than merely pass.
- */
-const FADED = 8
-const QUIET = 1
-
-/**
- * The tool bar at 390x844, measured.
- *
- * The bar is a scroller and it hides its scrollbar, so a phone user had no way
- * of knowing eight of thirteen tools were off-screen — and the tab whose label
- * is the longest in the bar was arriving as "Backgroun". Everything here is a
- * measurement rather than a screenshot: jsdom lays nothing out, so a real
- * browser is the only place a claim about what is on screen can be true.
- *
- * The fade is a `mask-image` on the row rather than a control beside it, so there
- * is nothing extra to press and no fourteenth tab. That it is *painted* is proved
- * by differencing pixels (`paintedEdges`), and the resolved declaration is read
- * beside it only to pin the shape — one gradient at mid-scroll, so the two-item
- * `mask-image` list that composites to nothing cannot come back.
- */
-test.describe('IMP-042: the tool bar says that it scrolls', () => {
+test.describe('IMP-053: the tool bar is a grid at phone width, so Export is never off-screen', () => {
   test.slow()
 
-  test('every tool is reachable, and both edges say what is past them', async ({
+  test('every tool is visible inside the bar at 390px, with nothing to scroll', async ({
     goto,
     loadSample,
     openTool,
@@ -535,162 +396,40 @@ test.describe('IMP-042: the tool bar says that it scrolls', () => {
     await loadSample('Sample 1')
     const nav = page.getByRole('navigation', { name: 'Editor tools' })
 
-    /** The row's own box and its resolved style, in one read. */
-    const edges = () =>
-      nav.evaluate((el) => {
-        const inset = parseFloat(getComputedStyle(el).scrollPaddingLeft) || 0
-        const rowLeft = el.getBoundingClientRect().left
-        return {
-          clientWidth: el.clientWidth,
-          scrollWidth: el.scrollWidth,
-          scrollLeft: el.scrollLeft,
-          mask: getComputedStyle(el).maskImage,
-          snapType: getComputedStyle(el).scrollSnapType,
-          // How far the nearest tab's leading edge is from the row's own snap
-          // inset: zero when the row is parked on a tool boundary, and whatever
-          // a wheel delta stopped at when it is not.
-          offBoundary: Math.min(
-            ...Array.from(el.querySelectorAll('button')).map((button) =>
-              Math.abs(button.getBoundingClientRect().left - rowLeft - inset),
-            ),
-          ),
-        }
-      })
-
-    /** One fade is one gradient; `0px` only ever ends a leading fade. */
-    const fades = (mask: string) => ({
-      count: (mask.match(/linear-gradient/g) ?? []).length,
-      trailing: mask.includes('100%'),
-      leading: mask.includes('0px'),
-    })
-
-    // The claim everything else stands on: at this width the row is wider than
-    // its box, which is the whole reason it has to say so.
-    const start = await edges()
-    expect(start.scrollWidth).toBeGreaterThan(start.clientWidth)
-    expect(start.scrollLeft).toBe(0)
-
-    // The affordance, on the trailing edge and nowhere else at the start.
-    await expect
-      .poll(async () => fades((await edges()).mask), {
-        message: 'the trailing fade did not come on',
-      })
-      .toEqual({ count: 1, trailing: true, leading: false })
-
-    // No tab's label is cut by the edge the fade covers. "Background" is the
-    // longest name in the bar, so if its right edge lands inside the box then no
-    // label is being eaten by the fade or by the viewport. Measured against the
-    // row's own right edge, which is `clientWidth` here because the bar has no
-    // inline border.
-    const overhang = await nav
-      .getByRole('button', { name: 'Background', exact: true })
-      .evaluate(
-        (el) => el.getBoundingClientRect().right - el.closest('nav')!.getBoundingClientRect().right,
-      )
-    expect(overhang, 'Background is cut off by the edge').toBeLessThanOrEqual(1)
-
-    // Proximity snapping, not mandatory: a mandatory snap fights a drag that
-    // stops four pixels off a boundary, and this row is dragged with a finger.
-    // `x` on its own *is* proximity — it is the initial strictness.
-    expect(start.snapType).not.toBe('none')
-    expect(start.snapType).toMatch(/^x( proximity)?$/)
-
-    // And the trailing fade is thirty-two pixels of actual paint, with the
-    // leading edge quiet — there is nothing before the first tool, so a fade
-    // there would be a lie about it.
-    const atStart = await paintedEdges(page, nav, 'start')
-    expect(atStart.right, 'the trailing edge is not painted at the start').toBeGreaterThanOrEqual(
-      FADED,
+    // The grid contract (IMP-053 supersedes the IMP-042 scroller at this
+    // width): no overflow, every tab inside the bar's own box, and no fade
+    // mask — there is nothing past either edge to fade to.
+    const row = await measureRow(nav)
+    expect(row.scrollWidth, 'the bar still scrolls at 390px').toBeLessThanOrEqual(
+      row.clientWidth + 1,
     )
-    expect(atStart.left, 'the leading edge is faded with nothing behind it').toBeLessThanOrEqual(
-      QUIET,
-    )
-    expect(atStart.middle, 'the row moved for a reason other than the mask').toBeLessThanOrEqual(
-      QUIET,
-    )
+    // The mechanism, not just the arithmetic: icon-only flex tabs would also
+    // squeeze into 390px today, but the grid is the contract (IMP-053) —
+    // a roomier icon scale could overflow a flex row without anyone noticing.
+    expect(await nav.evaluate((el) => getComputedStyle(el).display)).toBe('grid')
+    expect(row.tabs).toHaveLength(13)
+    for (const tab of row.tabs) {
+      expect(tab.overhang, `${tab.name} is past the bar's right edge`).toBeLessThanOrEqual(1)
+      expect(tab.leading, `${tab.name} is left of the bar`).toBeGreaterThanOrEqual(0)
+    }
 
-    // `scale: 'css'` because the picture this is compared against is 390x844, and
-    // this project's device pixel factor would otherwise write a 1024x2216 file
-    // that only differs from the baseline by being bigger.
+    const exportTab = nav.getByRole('button', { name: 'Export' })
+    await expect(exportTab).toBeVisible()
+    const box = (await exportTab.boundingBox())!
+    expect(box.x).toBeGreaterThanOrEqual(0)
+    expect(box.x + box.width).toBeLessThanOrEqual(390)
+
+    // No mask is painted anywhere on the row: with nothing off-screen, a
+    // fade would be a lie about both edges.
+    const mask = await nav.evaluate((el) => getComputedStyle(el).maskImage)
+    expect(mask, 'a fade mask at a width with nothing off-screen').toBe('none')
+
     await page.screenshot({
-      path: '.improve/artifacts/IMP-042/mobile-05-after.png',
+      path: '.improve/artifacts/IMP-042/mobile-05-grid.png',
       scale: 'css',
     })
 
-    // A wheel moves it, and leaves it on a tool boundary rather than wherever the
-    // delta happened to stop.
-    const bar = (await nav.boundingBox())!
-    await page.mouse.move(bar.x + bar.width / 2, bar.y + bar.height / 2)
-    await page.mouse.wheel(200, 0)
-    await expect.poll(() => nav.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
-    // Wheel scrolling is animated and the snap lands a frame or two after the
-    // wheel stops, so the row has to come to rest before it can be asked where it
-    // stopped. Two reads of the same number is what "at rest" looks like, and
-    // reading once instead races the browser's own compositor.
-    await expect
-      .poll(
-        async () => {
-          const first = await nav.evaluate((el) => el.scrollLeft)
-          await page.waitForTimeout(200)
-          return first === (await nav.evaluate((el) => el.scrollLeft))
-        },
-        { message: 'the row never came to rest' },
-      )
-      .toBe(true)
-    const scrolled = await edges()
-    expect(scrolled.offBoundary, 'the row did not land on a tool boundary').toBeLessThanOrEqual(1)
-    expect(scrolled.scrollLeft).toBeGreaterThan(start.scrollLeft)
-    // One gradient at mid-scroll, with a stop at both ends of it. This is the
-    // shape assertion: the two-item list this replaced resolves to two gradients
-    // and composites under `add` to nothing at all.
-    await expect
-      .poll(async () => fades((await edges()).mask), {
-        message: 'the row never got both edges',
-      })
-      .toEqual({ count: 1, trailing: true, leading: true })
-
-    // And now the measurement that matters, because mid-scroll is where a phone
-    // user spends most of their time and where a flick parks. Both edges fade.
-    const atMid = await paintedEdges(page, nav, 'mid')
-    expect(atMid.left, 'the leading edge is not painted mid-scroll').toBeGreaterThanOrEqual(FADED)
-    expect(atMid.right, 'the trailing edge is not painted mid-scroll').toBeGreaterThanOrEqual(FADED)
-    expect(atMid.middle, 'the row moved for a reason other than the mask').toBeLessThanOrEqual(
-      QUIET,
-    )
-
-    await page.screenshot({
-      path: '.improve/artifacts/IMP-042/mobile-05-after-scrolled.png',
-      scale: 'css',
-    })
-
-    // At the end the trailing fade is a lie — the last tool *is* in view — so it
-    // goes, and the leading one is all that is left. Polled rather than read
-    // once, because the class is a React update behind the scroll event and a
-    // single read would see the mask the row had before it moved.
-    await nav.evaluate((el) => {
-      el.scrollLeft = el.scrollWidth
-    })
-    await expect
-      .poll(async () => fades((await edges()).mask), {
-        message: 'the trailing fade outlived the scroll',
-      })
-      .toEqual({ count: 1, trailing: false, leading: true })
-    expect(
-      await nav.evaluate((el) => el.scrollLeft - (el.scrollWidth - el.clientWidth)),
-    ).toBeLessThanOrEqual(1)
-
-    const atEnd = await paintedEdges(page, nav, 'end')
-    expect(atEnd.left, 'the leading edge is not painted at the end').toBeGreaterThanOrEqual(FADED)
-    expect(atEnd.right, 'the trailing edge is faded with nothing behind it').toBeLessThanOrEqual(
-      QUIET,
-    )
-    expect(atEnd.middle, 'the row moved for a reason other than the mask').toBeLessThanOrEqual(
-      QUIET,
-    )
-
-    // And every one of the thirteen can still be pressed, which is the claim the
-    // fade has to survive: it is painted over the row, so if it ever intercepted
-    // a finger the last tools in the bar would be unreachable.
+    // And every one of the thirteen can still be pressed, in place.
     for (const name of TOOLS) {
       await openTool(name)
       await expect(nav.getByRole('button', { name, exact: true }), name).toHaveAttribute(
@@ -698,28 +437,9 @@ test.describe('IMP-042: the tool bar says that it scrolls', () => {
         'true',
       )
     }
-    await page.screenshot({ path: '.playwright-mcp/e2e-mobile-tabbar-reachable.png' })
   })
 
-  /**
-   * The metrics the phone width changed, at the appearance where they changed
-   * anything.
-   *
-   * The case above runs at the default appearance, and at the default appearance
-   * the *base* `.tabBar` metrics already put "Background" inside the box (356.77px
-   * of a 390px row). So every assertion in the case above about the metric change
-   * is satisfied by the stylesheet with the change deleted, and this is the gate
-   * that closes it: `density: roomy` with `textScale: xlarge` is the setting the
-   * evidence screenshot was captured at, and at it the base metrics put
-   * "Background"'s right edge at 408.72px — 18.72px past the row, rendered as
-   * "Backgroun" — and the *next* tool's leading edge at 413px, which is off the
-   * row entirely, so there was nothing on screen at all to say the bar went on.
-   *
-   * That is the whole point of `gap: 2px`, `padding: 4px 6px` and a 54px floor
-   * inside `@media (max-width: 480px)`: they move those two numbers to 365.72px
-   * and 368px. If the media query goes, these numbers go with it.
-   */
-  test('at roomy density and xlarge text the bar says so before it runs out of row', async ({
+  test('at roomy density and xlarge text every tab still fits the grid', async ({
     goto,
     loadSample,
     page,
@@ -733,34 +453,13 @@ test.describe('IMP-042: the tool bar says that it scrolls', () => {
 
     const nav = page.getByRole('navigation', { name: 'Editor tools' })
     const row = await measureRow(nav)
-    // Still a scroller at this appearance — a bar that fits needs no affordance,
-    // and every assertion below would be vacuous if it did.
-    expect(row.scrollWidth).toBeGreaterThan(row.clientWidth)
-    expect(row.scrollLeft).toBe(0)
-    expect(row.tabs.map((tab) => tab.name)).toEqual([...TOOLS])
-
-    const background = row.tabs.find((tab) => tab.name === 'Background')!
-    const next = row.tabs.find((tab) => tab.name === 'Text')!
-    // The longest name in the bar, whole, with a sliver of the next tool showing
-    // past it. Both halves are the metric change: the label fits because the
-    // floor is 54px and the padding 6px, and the sliver is there because the gap
-    // is 2px. At the base metrics the first is 18.72px over and the second 23px
-    // off the end of the row.
-    expect(background.overhang, 'Background is cut off by the edge').toBeLessThanOrEqual(1)
-    expect(
-      next.leading,
-      'the next tool is off the end of the row, so the bar says nothing',
-    ).toBeLessThan(row.clientWidth)
-    // Five tools whole before the fade starts eating the sixth: four at the base
-    // metrics, at this appearance.
-    expect(row.tabs.filter((tab) => tab.overhang <= 1).length).toBeGreaterThanOrEqual(5)
-    // And no label anywhere is cut by its own tab, which is what the 54px floor
-    // buys against `--ie-tap`'s own idea of narrow.
+    expect(row.scrollWidth, 'the grid overflows at roomy/xlarge').toBeLessThanOrEqual(
+      row.clientWidth + 1,
+    )
     for (const tab of row.tabs) {
-      expect(tab.labelOverflow, `${tab.name}: the tab's own label is cut off`).toBeLessThanOrEqual(
-        1,
-      )
+      expect(tab.overhang, `${tab.name} past the bar at roomy/xlarge`).toBeLessThanOrEqual(1)
     }
+    await expect(nav.getByRole('button', { name: 'Export' })).toBeVisible()
 
     await page.screenshot({
       path: '.improve/artifacts/IMP-042/mobile-05-after-roomy-xlarge.png',

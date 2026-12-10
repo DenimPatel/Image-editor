@@ -977,7 +977,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** The 390 px viewport used here is a narrow-viewport desktop context — `hasTouch` / `isMobile` are **not** set, matching the recon's stated caveat. Layout-at-390 px is in scope; touch behaviour is not claimed. Consider factoring the "fade when overflowing" logic with IMP-046 rather than writing it twice.
 
 ### IMP-053 — Put the exit path within reach at 390 px instead of last in DOM order
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** responsiveness
 - **Type:** improvement
 - **Area / files:** `src/components/editor/ToolTabBar.tsx:69-110`, `src/components/editor/editor.module.css`, `src/components/editor/ToolTabBar.test.tsx`, `src/components/ui/useMediaQuery.ts`, evidence `.improve/artifacts/baseline/mobile-05-editor-loaded.png`

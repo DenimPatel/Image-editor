@@ -67,7 +67,11 @@
      `prefers-contrast` entry: both of those remap *paint*, and this one decides
      where a box ends. `--ie-topbar-height` and `--ie-inspector-width` below set
      the precedent. */
-  --ie-tabbar-height: calc(52px * var(--density-factor) + 13px + var(--ie-safe-bottom));
+  --ie-tabbar-rows: 1;
+  --ie-tabbar-height: calc(
+    var(--ie-tabbar-rows) * 52px * var(--density-factor) + (var(--ie-tabbar-rows) - 1) * 2px +
+      13px + var(--ie-safe-bottom)
+  );
   /* How much room a bottom sheet actually has: the viewport less the two bars.
      This is the number the detents below are fractions *of*.
 
@@ -741,34 +745,35 @@
 }
 
 @media (max-width: 480px) {
-  /* A phone is the one width where thirteen tools cannot fit, so this is the
-     width where the bar has to behave like a scroller rather than like a row.
-
-     `proximity` rather than `mandatory`: a mandatory snap fights a drag that
-     stops 4px off a boundary, and this bar is dragged by a finger on glass.
-     `scroll-padding-inline` matches the bar's own leading inset, so a snapped
-     tab lands exactly where the padding puts the first one instead of a little
-     short of it.
-
-     The two metric changes are for one measurement, not for looks: at 390px the
-     fifth tab's right edge has to be inside the viewport, because the fade
-     covers the last 32px and whatever it covers is unreadable. At `roomy` +
-     `xlarge` text that edge sat at 409px and the sixth tab's at 413px, so the
-     word "Background" arrived as "Backgroun" and there was nothing at all
-     showing that the bar went on. Tightening the gap and the tab's own padding
-     moves them to 366px and 368px: the label is whole, and the sixth tab's
-     leading edge is now the thing the fade is saying something about. The floor
-     stays well over `--ie-tap`, and `flex: 0 0 auto` above still means no label
-     is ever narrower than the tab that holds it. */
+  /* IMP-053: a phone cannot fit thirteen labelled tabs, and a scroller that
+     hides its scrollbar hides Export — the exit path — at the far end.
+     Below this width the bar becomes a two-row grid instead: every tool is
+     visible with no scrolling and no extra tap, in the same DOM order
+     (row-major grid order IS DOM order, so Tab, screen readers and eyes
+     agree). Labels go visually-hidden (the name lives on `aria-label`);
+     cells stay tap-sized (min-height still tracks density). The tab-bar
+     height variable grows to two rows so the canvas margin follows. */
+  :root {
+    --ie-tabbar-rows: 2;
+  }
   .tabBar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
     gap: 2px;
-    scroll-snap-type: x proximity;
-    scroll-padding-inline: calc(8px + var(--ie-safe-left));
+    overflow-x: visible;
   }
   .tab {
-    min-width: calc(54px * var(--density-factor));
-    padding: 4px 6px;
-    scroll-snap-align: start;
+    position: relative;
+    min-width: 0;
+    padding: 4px 2px;
+  }
+  .tab span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
