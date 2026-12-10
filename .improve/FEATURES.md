@@ -118,7 +118,7 @@ started*, not one of those six. Nothing below is claimed `Working`.
 - **Notes:** Smallest item in the tier with one of the largest scores, because it is the single most-complained-about dead control and the fix is a one-line predicate plus a test.
 
 ### IMP-021 — e2e: the Done journey from every starting state
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** test
 - **Area / files:** `e2e/journey.done.spec.ts`, `e2e/fixtures.ts`, `src/pages/Editor.tsx:468-470`

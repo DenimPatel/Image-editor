@@ -55,3 +55,55 @@ test.describe('Done opens export from any tool', () => {
     await expect(page.getByRole('dialog', { name: 'Export' })).toBeVisible()
   })
 })
+
+test.describe('Done from every tool state (IMP-021)', () => {
+  test.beforeEach(async ({ page, goto, clearStorage, loadSample, settle }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await settle()
+  })
+
+  const TOOLS = [
+    'Crop',
+    'Adjust',
+    'Looks',
+    'Retouch',
+    'Background',
+    'Text',
+    'Draw',
+    'Stickers',
+    'Redact',
+    'Frame',
+    'Layers',
+    'Passport',
+    'Export',
+  ] as const
+
+  test('Done opens export from every tool state, and twice is idempotent', async ({
+    page,
+    openTool,
+    settle,
+  }) => {
+    for (const tool of TOOLS) {
+      await openTool(tool)
+      await page.getByRole('button', { name: 'Done' }).click()
+      await settle()
+      await expect(page.getByRole('dialog', { name: 'Export' }), `${tool} → Done`).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Export' })).toHaveAttribute(
+        'aria-current',
+        'true',
+      )
+      if (tool === 'Crop') {
+        // Pressed again from Export itself: still Export, never toggled off.
+        await page.getByRole('button', { name: 'Done' }).click()
+        await settle()
+        await expect(page.getByRole('dialog', { name: 'Export' })).toBeVisible()
+      }
+      await page.keyboard.press('Escape')
+      await settle()
+      await expect(page.getByRole('dialog', { name: 'Export' })).toHaveCount(0)
+    }
+  })
+})

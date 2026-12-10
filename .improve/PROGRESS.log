@@ -65,3 +65,4 @@
 2026-12-10T01:30Z | IMP-030 | DONE attempt 1 (cause-branched download failures w/ remedies; no-file + doc-unchanged unit/e2e; persisted across reload) | pending
 2026-12-10T01:40Z | IMP-061 | DONE attempt 1 (compact two-row nav 119.2px measured; scroll-padding token; scroll shadow; padding mutation fails e2e) | pending
 2026-12-10T01:40Z | IMP-065 | DONE attempt 1 (canvas stage named + pointer description; skip link relabelled; mutation-verified) | pending
+2026-12-10T01:45Z | IMP-021 | DONE attempt 1 (Done pressed from all 13 tool states + double-press idempotence e2e; guard mutation fails) | pending
