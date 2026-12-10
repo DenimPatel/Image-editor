@@ -91,3 +91,4 @@
 2026-12-10T03:40Z | IMP-058 | DONE attempt 1 (per-layer glyph names from layerRowName; downstream locators updated; unnamed-button scan clean) | pending
 2026-12-10T03:50Z | IMP-059 | DONE attempt 1 (Auto tone aria-describedby to srOnly span; title removed; unit+e2e both viewports) | pending
 2026-12-10T03:55Z | IMP-143 | DONE attempt 1 (per-side scroll-padding pinned + focusin nudge in useScrollEdges after Chromium focus-scroll probe; both mutations fail) | pending
+2026-12-10T04:00Z | IMP-141 | DONE attempt 1 (xlarge readout one-line 43px icon-only buttons; stage min-height floor fixes hint-collapse overlap) | pending

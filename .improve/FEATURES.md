@@ -2335,7 +2335,7 @@ or puts a colour-management claim in a comment.
 - **Notes:** Raised by the IMP-041 verifier. Pre-existing, NOT introduced by IMP-041, and deliberately not fixed there because it is out of that item's scope. The `dismissErrorLog()` call in the IMP-041 e2e case is the smell to remove.
 
 ### IMP-141 — Keep the crop readout on one line at large text scale
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** accessibility
 - **Type:** bug-fix
 - **Area / files:** `src/components/canvas/canvas.module.css` (the readout row introduced by IMP-041), `src/lib/appearance.ts` (`textScale`), `src/styles/scales.test.ts`

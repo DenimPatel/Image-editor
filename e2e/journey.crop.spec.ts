@@ -376,3 +376,63 @@ test.describe('the mobile crop preview area after IMP-041 (IMP-139)', () => {
     expect(area).toBeGreaterThanOrEqual(Math.round(17393 * 1.1))
   })
 })
+
+test.describe('the crop readout at extra-large text (IMP-141)', () => {
+  test('at 390px the readout is one line ≤56px with dims and both buttons', async ({
+    page,
+    goto,
+    clearStorage,
+    loadSample,
+    openTool,
+    settle,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await goto('/editor')
+    await clearStorage()
+    await page.evaluate(() =>
+      localStorage.setItem(
+        'image-editor-appearance',
+        JSON.stringify({
+          theme: 'system',
+          density: 'default',
+          textScale: 'xlarge',
+          motion: 'full',
+          iconScale: 'default',
+          accent: 'green',
+        }),
+      ),
+    )
+    await page.reload()
+    await loadSample('Sample 1')
+    await settle()
+    await openTool('Crop')
+    await settle()
+
+    const readout = page.locator('[class*="cropReadout"]').first()
+    const box = (await readout.boundingBox())!
+    expect(box.height).toBeLessThanOrEqual(56)
+    await expect(readout).toContainText('×')
+
+    const reset = page.getByRole('button', { name: 'Reset crop' })
+    const perspective = page.getByRole('button', { name: 'Perspective', exact: true })
+    await expect(reset).toBeVisible()
+    await expect(perspective).toBeVisible()
+    await perspective.click()
+    await expect(perspective).toHaveAttribute('aria-pressed', 'true')
+    // Let the refit land: the readout grows by the hint, the stage shrinks,
+    // and only then do handle boxes mean anything.
+    await settle()
+
+    // Still clear of every handle at this scale.
+    const overlaps = await readout.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'].filter((id) => {
+        const h = document.querySelector(`[aria-label="Crop ${id} handle"]`)
+        if (!h) return false
+        const b = h.getBoundingClientRect()
+        return b.right > r.left && b.left < r.right && b.bottom > r.top && b.top < r.bottom
+      })
+    })
+    expect(overlaps).toEqual([])
+  })
+})

@@ -162,9 +162,15 @@ describe('IMP-041: the readout sits beside the crop box, not on top of it', () =
   })
 
   it('the Perspective toggle reaches both halves: the readout button and the quad', () => {
-    expect(harness.container.querySelector('polygon')).toBeNull()
+    // The button's own trapezoid glyph is constant; the quad's polygon is
+    // computed from the corners, so tell them apart by their points.
+    const quadPolygons = () =>
+      Array.from(harness.container.querySelectorAll('polygon')).filter(
+        (node) => node.getAttribute('points') !== '4 20 7 4 17 4 20 20',
+      )
+    expect(quadPolygons()).toHaveLength(0)
     click(button('Perspective'))
-    expect(harness.container.querySelector('polygon')).not.toBeNull()
+    expect(quadPolygons().length).toBeGreaterThan(0)
     expect(corner('top left')).not.toBeNull()
   })
 })

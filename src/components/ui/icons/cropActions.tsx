@@ -44,6 +44,9 @@ export const FillFrameGlyph = icon(
   </>,
 )
 
+/** The perspective warp: a trapezoid, wide base pulled in at the top. */
+export const PerspectiveGlyph = icon(<polygon points="4 20 7 4 17 4 20 20" />)
+
 /** Swap a `W:H` ratio's sides. An SVG rather than `⇄`/`↔`, because neither character is guaranteed. */
 export const SwapRatioGlyph = icon(
   <>

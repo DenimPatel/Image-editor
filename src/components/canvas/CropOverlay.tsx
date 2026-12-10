@@ -21,6 +21,7 @@ import {
 import { cropFrameFit } from '../../lib/crop/frameFit'
 import { cropPixelReadout } from '../../lib/crop/readout'
 import { PassportGuides } from './PassportGuides'
+import { PerspectiveGlyph, UndoGlyph } from '../ui/icons'
 import { SafeAreaOverlay } from './SafeAreaOverlay'
 import styles from './canvas.module.css'
 
@@ -405,9 +406,11 @@ export function CropReadout({
         type="button"
         className={styles.overlayButton}
         style={OVERLAY_BUTTON}
+        aria-label="Reset crop"
         onClick={() => setCrop(FULL_CROP)}
       >
-        Reset crop
+        <UndoGlyph />
+        <span className={styles.cropReadoutLabel}>Reset crop</span>
       </button>
       <button
         type="button"
@@ -422,10 +425,12 @@ export function CropReadout({
             : {}),
         }}
         aria-pressed={perspectiveOn}
+        aria-label="Perspective"
         title="Pull a corner to straighten a photo shot at an angle"
         onClick={() => onPerspective(!perspectiveOn)}
       >
-        Perspective
+        <PerspectiveGlyph />
+        <span className={styles.cropReadoutLabel}>Perspective</span>
       </button>
       {perspectiveOn && (
         <button

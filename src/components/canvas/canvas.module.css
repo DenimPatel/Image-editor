@@ -29,7 +29,11 @@
 .canvasStage {
   position: relative;
   flex: 1;
-  min-height: 0;
+  /* The floor the sheet-space arithmetic already promises (IMP-141): without
+     it a tall readout (the perspective hint at xlarge text) squeezes the
+     stage to nothing in the mobile flex column, and the absolutely
+     positioned canvas + handles paint straight over the readout row. */
+  min-height: var(--ie-canvas-floor, 148px);
   min-width: 0;
 }
 
@@ -477,4 +481,23 @@
   .compareToggle {
     padding: 7px 10px;
   }
+}
+
+/* The readout at extra-large text (IMP-141): one line, capped height.
+   Labels go visually-hidden (names live on `aria-label`), the dimensions
+   keep a fixed reading size, and the row never wraps — two lines at
+   xlarge cost the crop preview ~28% of its phone height. */
+:root[data-text='xlarge'] .cropReadout {
+  flex-wrap: nowrap;
+}
+:root[data-text='xlarge'] .cropReadoutLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:root[data-text='xlarge'] .cropDimensions {
+  font-size: 13px;
 }

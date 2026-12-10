@@ -582,3 +582,15 @@ describe('a keyboard-focused chip scrolls clear of the edge fade (IMP-143)', () 
     expect(declaration(row, 'scroll-padding-right')).toBe('36px')
   })
 })
+
+describe('the crop readout stays one line at xlarge text (IMP-141)', () => {
+  it('nowrap, icon-only labels and a fixed dims size under [data-text=xlarge]', () => {
+    const readoutBlock =
+      canvasCss.match(/\[data-text='xlarge'\] \.cropReadout \{([^}]*)\}/)?.[1] ?? ''
+    expect(readoutBlock).toContain('flex-wrap: nowrap')
+    const dimsBlock =
+      canvasCss.match(/\[data-text='xlarge'\] \.cropDimensions \{([^}]*)\}/)?.[1] ?? ''
+    expect(dimsBlock).toContain('font-size: 13px')
+    expect(canvasCss).toContain("[data-text='xlarge'] .cropReadoutLabel")
+  })
+})

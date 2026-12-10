@@ -70,6 +70,7 @@ export { ArchiveGlyph, CancelGlyph, CopyGlyph, DownloadGlyph, ShareGlyph } from 
 export {
   FillFrameGlyph,
   FlipRotateGlyph,
+  PerspectiveGlyph,
   RotateLeftGlyph,
   RotateRightGlyph,
   SwapRatioGlyph,
