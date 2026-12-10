@@ -73,3 +73,4 @@
 2026-12-10T02:20Z | IMP-134 | DONE attempt 1 (second-backend split composite, keyboard divider; parity skipped on SwiftShader recorded; compare locator fixed) | pending
 2026-12-10T02:30Z | IMP-122 | DONE attempt 1 (firstScreenOrder pure decision; onboarding defers to resume unmarked; unit+e2e both orders) | pending
 2026-12-10T02:40Z | IMP-127 | DONE attempt 1 (recent-exports chrome list, blob-true bytes, re-export identical filename; unit+e2e) | pending
+2026-12-10T02:45Z | IMP-118+IMP-133 | NEEDS-HUMAN (batch-shell boundary is the owner's call per IMP-118 notes; importing without the queue would drop files it names) | -

@@ -2171,7 +2171,8 @@ or puts a colour-management claim in a comment.
 
 ### IMP-118 — Import more than one file and say what happened to each
 
-- **Status:** TODO
+- **Status:** NEEDS-HUMAN
+- **Notes (2026-12-09 run):** NEEDS-HUMAN (2026-12-09 run): multi-file import plus its pending-open queue (IMP-133) is the first step of the batch shell README puts out of scope. Building the import surface alone would name files it then drops. Owner to call whether the boundary moves.
 - **Category:** feature
 - **Type:** new-feature
 - **Area / files:** `src/components/editor/ImportScreen.tsx:85-113` (the file input, the drop handler, the paste listener), `src/lib/accept.ts:41` (`describeUnsupported` — already per-file), `src/lib/decode.ts` (the size/pixel guard)
@@ -2264,7 +2265,8 @@ or puts a colour-management claim in a comment.
 - **Notes:** Distinct from IMP-119, which compares _one_ document against its own unedited state; this compares _two recipes' worth of edits_ and is the answer to "which of these two looks suits this photo". Checked against `docs/FEATURES.md`: `D4-F24` and `D4-F13` cover the 24 committed thumbnails and the near-duplicate fix — a static thumbnail grid, not a live before/after. If a row covers live recipe comparison, delete this.
 
 ### IMP-133 — Step through the files you imported after the first
-- **Status:** TODO
+- **Status:** NEEDS-HUMAN
+- **Notes (2026-12-09 run):** NEEDS-HUMAN (2026-12-09 run): depends on IMP-118's boundary call. The pending-open queue is batch-shell territory per README's non-goal; owner to call.
 - **Category:** journey
 - **Type:** new-feature
 - **Area / files:** the pending-open queue added by IMP-118; `src/components/editor/ImportScreen.tsx` (the summary surface), `src/store/actions.ts` (the action that swaps the open document), `src/model/defaults.ts` + `src/model/migrate.ts` **only if** the queue is stored in the document — it must not be
