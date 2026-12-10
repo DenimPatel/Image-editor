@@ -76,6 +76,11 @@
    panel has a real button in it, so it opts back in. */
 .savedErrors {
   pointer-events: auto;
+  /* Right, not centred with the toasts (IMP-140): the centred stack parks
+     this at the top-centre of the canvas, which is where the crop frame's
+     top handle lives. At the right edge it clears every handle at every
+     width, collapsed or expanded. */
+  align-self: flex-end;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -96,19 +101,56 @@
   box-shadow: var(--shadow-2);
 }
 
+.savedErrorsHeadRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .savedErrorsHead {
   margin: 0;
   font-size: var(--font-2xs);
   font-weight: 600;
   color: var(--ie-ink, #f2f2f7);
+  min-width: 0;
 }
 
+/* Collapsed by default (IMP-140): the panel is a fixed overlay, and expanded
+   it sat on the crop handles at phone widths. The head row (caption + the
+   Delete button) always shows; the list itself opens on hover or whenever
+   focus is inside the panel, so reading and clearing stay keyboard-reachable
+   without the panel permanently claiming the top of the canvas. */
+.savedErrorList {
+  display: none;
+  flex-direction: column;
+}
+.savedErrors:hover .savedErrorList,
+.savedErrors:focus-within .savedErrorList {
+  display: flex;
+}
+@media (max-width: 640px) {
+  .savedErrorsHead {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Phone widths (IMP-140): narrower, and click-through except for its own
+     controls — the panel is reference material floating over the canvas, and
+     a press aimed at a crop handle under it must reach the handle. The
+     Delete button keeps pointer events, so the panel still expands on
+     hover/focus of that button (see the collapse rules above). */
+  .savedErrors {
+    width: min(300px, calc(100vw - var(--space-8)));
+    pointer-events: none;
+  }
+  .savedErrors button {
+    pointer-events: auto;
+  }
+}
 .savedErrorList {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
   gap: var(--space-1);
   max-height: calc(120px * var(--density-factor));
   overflow-y: auto;

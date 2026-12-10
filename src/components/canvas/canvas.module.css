@@ -460,3 +460,21 @@
     border-bottom: 1px dashed color-mix(in srgb, var(--ie-accent-bright) 70%, var(--ie-canvas-bg));
   }
 }
+
+/* Icon-only compare toggles at phone widths (IMP-140): three labelled pills
+   (~300px) reached the crop frame's top handle at 390px. The labels stay in
+   the accessibility tree (clipped, not removed); the glyphs and padding
+   keep every target at tap size, and the row no longer reaches the handle. */
+@media (max-width: 480px) {
+  .toggleLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .compareToggle {
+    padding: 7px 10px;
+  }
+}

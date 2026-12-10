@@ -34,9 +34,18 @@ export function ToastStack() {
     <div className={styles.toastStack} aria-live="polite" aria-atomic="false">
       {errorLog.length > 0 && (
         <div className={diagnostics.savedErrors} role="region" aria-label="Recent problems">
-          <p className={diagnostics.savedErrorsHead}>
-            Kept after a reload so you can tell somebody what went wrong
-          </p>
+          <div className={diagnostics.savedErrorsHeadRow}>
+            <p className={diagnostics.savedErrorsHead}>
+              Kept after a reload so you can tell somebody what went wrong
+            </p>
+            <button
+              type="button"
+              className={diagnostics.savedErrorClear}
+              onClick={() => clearErrorLog()}
+            >
+              Delete these
+            </button>
+          </div>
           <ul className={diagnostics.savedErrorList}>
             {errorLog.map((entry) => (
               <li key={entry.id} className={diagnostics.savedErrorItem}>
@@ -47,13 +56,6 @@ export function ToastStack() {
               </li>
             ))}
           </ul>
-          <button
-            type="button"
-            className={diagnostics.savedErrorClear}
-            onClick={() => clearErrorLog()}
-          >
-            Delete these
-          </button>
         </div>
       )}
       {toasts.map((toast) => (

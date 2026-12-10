@@ -316,7 +316,7 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
           onClick={() => useUiStore.getState().setCompareHeld(!compareHeld)}
         >
           <CompareGlyph />
-          {compareHeld ? 'Editing' : 'Compare'}
+          <span className={styles.toggleLabel}>{compareHeld ? 'Editing' : 'Compare'}</span>
         </button>
         <button
           type="button"
@@ -326,7 +326,7 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
           onClick={() => useUiStore.getState().setBlinkOn(!blinkOn)}
         >
           <CompareGlyph />
-          Blink
+          <span className={styles.toggleLabel}>Blink</span>
         </button>
         <button
           type="button"
@@ -336,7 +336,7 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
           onClick={() => useUiStore.getState().setSplitOn(!splitOn)}
         >
           <CompareGlyph />
-          Split
+          <span className={styles.toggleLabel}>Split</span>
         </button>
       </div>
       {compareHeld && <CompareBadge />}

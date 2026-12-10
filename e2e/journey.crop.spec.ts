@@ -22,7 +22,6 @@ const READOUT = /^\d+ × \d+ px/
 const EDGE_HANDLES = ['n', 'e', 's', 'w'] as const
 
 /** `AUTOSAVE_DEBOUNCE_MS` is 1000; the failure is reported after that, not before. */
-const AUTOSAVE_SETTLE_MS = 1400
 
 type Box = { x: number; y: number; width: number; height: number }
 
@@ -54,32 +53,6 @@ async function answerAtCentre(handle: Locator): Promise<string> {
     if (!at) return 'nothing at all'
     return el === at || el.contains(at) ? 'the handle' : `${at.tagName}.${at.className}`
   })
-}
-
-/**
- * Clear the app's error log, which is surfaced as a fixed panel over the editor.
- *
- * WebKit's test browser reports "Could not save this session" for every document
- * it opens, and `.toastStack` parks that panel at the top centre — which at
- * 390 × 844 is where the `n` handle is, so it answers to a press aimed at the
- * handle. A real occlusion, from IndexedDB having nothing to do with the readout.
- * Cleared here so this case measures the readout and nothing else; the defect is
- * written up in `.improve/reports/discovered-IMP-041.md` rather than fixed here.
- */
-async function dismissErrorLog(page: Page): Promise<void> {
-  const region = page.getByRole('region', { name: 'Recent problems' })
-  const clear = region.getByRole('button', { name: 'Delete these' })
-  // The panel is written when a save *fails*, and autosave is a 1 s trailing
-  // debounce, so clearing straight after `settle()` would clear nothing and the
-  // panel would arrive in the middle of the hit tests. Wait past the debounce,
-  // then clear until it stays clear.
-  await page.waitForTimeout(AUTOSAVE_SETTLE_MS)
-  for (let attempt = 0; attempt < 6; attempt += 1) {
-    if ((await clear.count()) === 0) return
-    await clear.first().click()
-    await page.waitForTimeout(250)
-  }
-  await expect(region, 'the error panel would sit over the handles under test').toHaveCount(0)
 }
 
 async function readout(page: Page): Promise<{ text: string; width: number; height: number }> {
@@ -219,7 +192,8 @@ test.describe('the crop readout is not painted over the crop handles', () => {
 
       const line = page.getByText(READOUT).first()
       await expect(line).toBeVisible()
-      await dismissErrorLog(page)
+      // No error-log dismissal needed any more (IMP-140): the panel is
+      // collapsed to its head row and right-aligned, clear of the handles.
       // The whole of the readout, not just the caption: two named buttons and the
       // dimension line, each located by its accessible name or role.
       const parts: [string, Box][] = []
@@ -315,5 +289,58 @@ test.describe('the crop readout is not painted over the crop handles', () => {
       ring.offset + ring.width,
       'the focus ring is drawn outside the handle, where a neighbour can cover it',
     ).toBeLessThanOrEqual(0)
+  })
+})
+
+test.describe('the error panel does not occlude the crop handles (IMP-140)', () => {
+  test.beforeEach(async ({ page, goto, clearStorage, loadSample, settle }) => {
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await settle()
+    // Break persistence AFTER the document is loaded (the fixtures' own
+    // cleanup needs a working indexedDB): the next autosave rejects, which
+    // logs the error the panel exists to keep. The session module caches its
+    // database handle, so removing the global would not reach it — refusing
+    // transactions on the prototype does.
+    await page.evaluate(() => {
+      const proto = (
+        window as unknown as {
+          IDBDatabase: { prototype: { transaction: (...args: unknown[]) => never } }
+        }
+      ).IDBDatabase.prototype
+      proto.transaction = () => {
+        throw new Error('transactions blocked by the occlusion journey')
+      }
+    })
+  })
+
+  test('at 390px the n/e/w handles stay hit-testable with the panel up', async ({
+    page,
+    openTool,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await openTool('Crop')
+    await page.getByRole('slider', { name: 'Crop se handle' }).focus()
+    await page.keyboard.press('ArrowLeft')
+
+    const panel = page.getByRole('region', { name: 'Recent problems' })
+    await expect(panel).toBeVisible()
+
+    for (const id of ['n', 'e', 'w'] as const) {
+      const handle = page.getByRole('slider', { name: `Crop ${id} handle` })
+      await expect(handle).toBeVisible()
+      const hit = await handle.evaluate((el) => {
+        const box = el.getBoundingClientRect()
+        const at = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+        return at === el || el.contains(at) || at?.contains(el)
+      })
+      expect(hit, `the error panel answers to a press aimed at Crop ${id} handle`).toBe(true)
+    }
+
+    // Collapsed by default: the list itself is hidden until focus enters.
+    await expect(panel.getByRole('button', { name: 'Delete these' })).toBeVisible()
+    await panel.getByRole('button', { name: 'Delete these' }).focus()
+    await expect(panel.locator('ul')).toBeVisible()
   })
 })

@@ -2318,7 +2318,7 @@ or puts a colour-management claim in a comment.
 - **Notes:** Raised by the IMP-041 verifier, which measured the per-axis shrink as -7.4% desktop / -21% mobile but the area cost as -14.9% / -37.6%. Do not attempt this by moving the readout back inside the crop frame; `crop-preview.spec.ts` fails there.
 
 ### IMP-140 — Stop the fixed "Recent problems" panel from covering the crop handles on mobile
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** ux
 - **Type:** bug-fix
 - **Area / files:** `src/components/controls/Toast.tsx` (the bounded, versioned, user-clearable error list that outlives the toast), `src/components/canvas/CropOverlay.tsx`, evidence `.improve/artifacts/IMP-041/verify/mobile-390-crop-after.png`
