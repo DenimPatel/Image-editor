@@ -576,7 +576,7 @@ What the change actually delivers is the **named entry policy** (`src/lib/editor
 - **Notes:** Highest leverage on the lost-work journey — it is what makes the reload-in-the-debounce-window case survivable rather than mysterious. Depends on IMP-006 because the mirror and the store must agree on state before one indicator can be truthful.
 
 ### IMP-020 — e2e: hub re-entry into an existing session
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** test
 - **Area / files:** `e2e/journey.hub-reentry.spec.ts`, `e2e/fixtures.ts`, `src/pages/Hub.tsx`

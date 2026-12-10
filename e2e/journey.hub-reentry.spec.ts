@@ -160,6 +160,37 @@ test.describe('the editor from the Hub', () => {
     expect(reopened.geometry.crop).not.toEqual(before.geometry.crop)
   })
 
+  test('editor → Hub → editor three times keeps the same document and edit (IMP-020)', async ({
+    goto,
+    clearStorage,
+    loadSample,
+    page,
+    readDoc,
+    settle,
+  }) => {
+    await goto('/editor')
+    await clearStorage()
+    // First visit: no stored session, so no resume offer anywhere.
+    await expect(page.getByText('Continue editing?')).toHaveCount(0)
+    await loadSample('Sample 1')
+    await settle()
+    await editOnce(page)
+    const edited = await readDoc()
+    const sourceId = edited.source?.assetId
+    expect(sourceId).toBeTruthy()
+
+    for (let hop = 0; hop < 3; hop += 1) {
+      await page.getByRole('button', { name: 'Close editor' }).click()
+      await expect(page.getByRole('link', { name: 'Start editing' })).toBeVisible()
+      await page.getByRole('link', { name: 'Start editing' }).click()
+      await settle()
+      const doc = await readDoc()
+      expect(doc.source?.assetId, `hop ${hop + 1} changed the photograph`).toBe(sourceId)
+      expect(doc.geometry.crop, `hop ${hop + 1} lost the edit`).toEqual(edited.geometry.crop)
+      expect(doc.adjust).toEqual(edited.adjust)
+    }
+  })
+
   test('a door that names a tool opens that tool, and keeps the photograph', async ({
     page,
     goto,
