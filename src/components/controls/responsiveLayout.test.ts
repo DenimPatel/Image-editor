@@ -590,7 +590,7 @@ describe('the crop readout stays one line at xlarge text (IMP-141)', () => {
     expect(readoutBlock).toContain('flex-wrap: nowrap')
     const dimsBlock =
       canvasCss.match(/\[data-text='xlarge'\] \.cropDimensions \{([^}]*)\}/)?.[1] ?? ''
-    expect(dimsBlock).toContain('font-size: 13px')
+    expect(dimsBlock).toContain('font-size: var(--font-2xs)')
     expect(canvasCss).toContain("[data-text='xlarge'] .cropReadoutLabel")
   })
 })

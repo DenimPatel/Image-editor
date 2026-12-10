@@ -33,17 +33,7 @@ export const UNTESTED_MODULES: UntestedModule[] = [
       'Presentational component with no sibling test; rendered and asserted through the consuming panel/page suites.',
   },
   {
-    module: 'src/components/controls/ColorField.tsx',
-    reason:
-      'Presentational component with no sibling test; rendered and asserted through the consuming panel/page suites.',
-  },
-  {
     module: 'src/components/controls/ParameterRing.tsx',
-    reason:
-      'Presentational component with no sibling test; rendered and asserted through the consuming panel/page suites.',
-  },
-  {
-    module: 'src/components/controls/Stepper.tsx',
     reason:
       'Presentational component with no sibling test; rendered and asserted through the consuming panel/page suites.',
   },

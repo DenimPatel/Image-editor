@@ -93,3 +93,4 @@
 2026-12-10T03:55Z | IMP-143 | DONE attempt 1 (per-side scroll-padding pinned + focusin nudge in useScrollEdges after Chromium focus-scroll probe; both mutations fail) | pending
 2026-12-10T04:00Z | IMP-141 | DONE attempt 1 (xlarge readout one-line 43px icon-only buttons; stage min-height floor fixes hint-collapse overlap) | pending
 2026-12-10T04:05Z | IMP-019 | DONE attempt 1 (changing-image journey: menu route + reload route, persistedDoc post-reload; mobile-project premise deviation recorded) | pending
+2026-12-10T04:10Z | SWEEP-8 | regression after 70 items: unit 3450/185 (px-font + registry graduations fixed), e2e list 827/56, build green; verify-batch-8 all PASS | -

@@ -191,4 +191,12 @@ dependency-free; do all four as a block so the headline lands whole rather than 
   **807 in 55 files**. Independent verification `.improve/reports/verify-batch-7-20261209.md`:
   all PASS (IMP-139 medium-detent reading and IMP-025 dispatched-touch noted as disclosed
   asterisks). Docs counts refreshed again (3425/183 → 3437/183, 774/52 → 807/55).
+- **Sweep 8 (next 8: IMP-049/050/055/058/059/141/143/019):** full unit suite found
+  3450 tests / 185 files with 2 failures — a px font-size in the IMP-141 readout CSS
+  (scales.test) and two graduated modules still in the registry — fixed in the sweep
+  commit (token font-size; ColorField + Stepper entries removed, registry back to 60).
+  Build green; e2e list **827 in 56 files**. Independent verification
+  `.improve/reports/verify-batch-8-20261209.md`: all PASS (IMP-019 asterisk = the
+  disclosed mobile-project premise deviation). Docs counts refreshed again
+  (3437/183 → 3450/185, 807/55 → 827/56). DONE total now 92; TODO 37.
   DONE total now 84; TODO 45 (incl. NEEDS-HUMAN). Registry length 62.

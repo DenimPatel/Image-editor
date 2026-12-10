@@ -499,5 +499,5 @@
   white-space: nowrap;
 }
 :root[data-text='xlarge'] .cropDimensions {
-  font-size: 13px;
+  font-size: var(--font-2xs);
 }
