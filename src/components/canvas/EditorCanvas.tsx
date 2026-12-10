@@ -316,7 +316,7 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
           onClick={() => useUiStore.getState().setCompareHeld(!compareHeld)}
         >
           <CompareGlyph />
-          <span className={styles.toggleLabel}>{compareHeld ? 'Editing' : 'Compare'}</span>
+          <span className={styles.toggleLabel}>Compare</span>
         </button>
         <button
           type="button"

@@ -1046,7 +1046,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** Confidence is 3 precisely because the two baseline screenshots disagree and this item's job is to resolve that with a measurement rather than an opinion. Outcome (b) is a perfectly respectable result and the notes must say so. Verification method rewritten: it named a specific local dev-server port and a specific PID, which is stale machine state rather than a checkable procedure. The measurement is now one Playwright case that a verifier can run from a clean checkout. `src/pages/Hub.tsx` path confirmed.
 
 ### IMP-057 — Stop the Compare toggle from changing its own accessible name
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** accessibility
 - **Type:** bug-fix
 - **Area / files:** `src/components/canvas/EditorCanvas.tsx` (Compare toggle), `src/store/uiStore.ts:217` (`compare` flag), `src/pages/Editor.test.tsx`, evidence `.improve/artifacts/baseline/desktop-06-editor-loaded.png`

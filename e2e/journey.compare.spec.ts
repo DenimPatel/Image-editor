@@ -82,12 +82,8 @@ test.describe('Compare against the unedited frame', () => {
     const toggle = page.getByRole('button', { name: 'Compare', exact: true })
     await expect(toggle).toBeVisible()
     await toggle.click()
-    // Pressing renames the toggle to its action ("Editing"), so the pressed
-    // state is asserted through the new name, not the locator that clicked.
-    await expect(page.getByRole('button', { name: 'Editing', exact: true })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    // IMP-057: the name never changes; only `aria-pressed` flips.
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
     await settle()
     await expect
       .poll(async () => gridDiff(await paintedGrid(canvas()), unedited), { timeout: 5000 })
@@ -102,7 +98,7 @@ test.describe('Compare against the unedited frame', () => {
     expect((await readDoc()).adjust.exposure).toBeCloseTo(0.8, 5)
 
     // Release: the edited frame comes back.
-    await page.getByRole('button', { name: 'Editing', exact: true }).click()
+    await toggle.click()
     await settle()
     await expect
       .poll(async () => gridDiff(await paintedGrid(canvas()), editedGrid), { timeout: 5000 })

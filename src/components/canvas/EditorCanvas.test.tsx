@@ -275,3 +275,26 @@ describe('the canvas region draws the crop overlay and nothing else', () => {
     expect(harness.container.querySelectorAll('[class*="cropGrid"]')).toHaveLength(1)
   })
 })
+
+describe('the Compare toggle name (IMP-057)', () => {
+  it('keeps one accessible name in both states; only aria-pressed flips', () => {
+    const toggle = () =>
+      Array.from(harness.container.querySelectorAll('button')).find(
+        (node) => node.textContent?.trim() === 'Compare',
+      )
+    const before = toggle()
+    expect(before).toBeDefined()
+    expect(before?.getAttribute('aria-pressed')).toBe('false')
+    act(() => {
+      before?.click()
+    })
+    const after = toggle()
+    expect(after).toBeDefined()
+    expect(after?.textContent?.trim()).toBe('Compare')
+    expect(after?.getAttribute('aria-pressed')).toBe('true')
+    act(() => {
+      after?.click()
+    })
+    expect(toggle()?.getAttribute('aria-pressed')).toBe('false')
+  })
+})

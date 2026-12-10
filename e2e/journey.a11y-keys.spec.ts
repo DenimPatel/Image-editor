@@ -513,3 +513,28 @@ test.describe('D8-F04: safe areas', () => {
     await page.screenshot({ path: '.playwright-mcp/e2e-safe-area-inset.png' })
   })
 })
+
+test.describe('the Compare toggle keeps its name (IMP-057)', () => {
+  test('name is stable across a real click at 1280 × 800; only aria-pressed flips', async ({
+    goto,
+    clearStorage,
+    loadSample,
+    page,
+    settle,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await settle()
+
+    const toggle = page.getByRole('button', { name: 'Compare', exact: true })
+    await expect(toggle).toBeVisible()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
+    // Same locator, same name — pressing it again turns the state off.
+    await toggle.click()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  })
+})
