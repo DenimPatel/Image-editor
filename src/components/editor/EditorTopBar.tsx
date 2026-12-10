@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { IconButton } from '../controls/IconButton'
 import { AppearancePanel } from '../ui/AppearanceMenu'
 import {
+  BookGlyph,
   CloseGlyph,
   CopyGlyph,
   InfoGlyph,
@@ -35,6 +36,8 @@ export type EditorTopBarProps = {
   /** Whether the Photo details disclosure is open, shown as `aria-expanded` on its row. */
   infoOpen: boolean
   onShowHelp: () => void
+  /** Open the orientation tour (IMP-014) — the same name the import screen's trigger carries. */
+  onShowTour: () => void
   canPaste: boolean
   /** Hand the document back to the import screen. Confirmed by the caller. */
   onNewImage: () => void
@@ -53,6 +56,7 @@ export function EditorTopBar({
   onInfo,
   infoOpen,
   onShowHelp,
+  onShowTour,
   canPaste,
   onNewImage,
 }: EditorTopBarProps) {
@@ -176,6 +180,16 @@ export function EditorTopBar({
         icon: InfoGlyph,
         group: 'editor',
         expanded: infoOpen,
+      },
+      {
+        // The orientation, reachable here too (IMP-014): the import screen's
+        // trigger has carried this name since first run, so the two surfaces
+        // are learned once. The panel itself is Editor-owned state.
+        id: 'tour',
+        label: 'How this editor works',
+        onSelect: onShowTour,
+        icon: BookGlyph,
+        group: 'editor',
       },
     ],
   })

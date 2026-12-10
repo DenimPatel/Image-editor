@@ -76,6 +76,14 @@ export const InfoGlyph = icon(
   </>,
 )
 
+/** An open book: the orientation tour's mark (IMP-014), distinct from Info's circled-i. */
+export const BookGlyph = icon(
+  <>
+    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+  </>,
+)
+
 export const SparkleGlyph = icon(
   <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M18 18l-2-2M18 6l-2 2M6 18l2-2" />,
 )

@@ -27,6 +27,7 @@ function render(props: Partial<Parameters<typeof EditorTopBar>[0]> = {}) {
       onInfo={noop}
       infoOpen={false}
       onShowHelp={noop}
+      onShowTour={noop}
       onNewImage={noop}
       canPaste
       {...props}
@@ -85,6 +86,7 @@ describe('D8-F11: the overflow menu is a real popover', () => {
       'Save preset…',
       'Edit history',
       'Photo details',
+      'How this editor works',
     ])
     // Located by name, not by position: an index is a statement about the array,
     // and the array is not what this is about.
@@ -242,13 +244,15 @@ describe('D8-F11: the overflow menu is a real popover', () => {
     press(items()[8], 'ArrowDown')
     expect(document.activeElement).toBe(items()[9])
     press(items()[9], 'ArrowDown')
+    expect(document.activeElement).toBe(items()[10])
+    press(items()[10], 'ArrowDown')
     expect(document.activeElement).toBe(items()[0])
     press(items()[0], 'ArrowUp')
-    expect(document.activeElement).toBe(items()[9])
-    press(items()[9], 'Home')
+    expect(document.activeElement).toBe(items()[10])
+    press(items()[10], 'Home')
     expect(document.activeElement).toBe(items()[0])
     press(items()[0], 'End')
-    expect(document.activeElement).toBe(items()[9])
+    expect(document.activeElement).toBe(items()[10])
   })
 
   it('ArrowDown twice lands on New image', () => {
@@ -312,6 +316,17 @@ describe('D8-F11: the overflow menu is a real popover', () => {
     expect(info).toHaveBeenCalledOnce()
     expect(menu()).toBeNull()
     expect(document.activeElement).toBe(trigger())
+  })
+
+  it('the tour row runs the orientation callback (IMP-014)', () => {
+    const tour = vi.fn()
+    render({ onShowTour: tour })
+    open()
+    const tourItem = items().find((item) => item.textContent === 'How this editor works')
+    expect(tourItem).toBeTruthy()
+    act(() => tourItem?.click())
+    expect(tour).toHaveBeenCalledOnce()
+    expect(menu()).toBeNull()
   })
 
   it('Photo details exposes its disclosure state and raises no toast (IMP-017)', () => {

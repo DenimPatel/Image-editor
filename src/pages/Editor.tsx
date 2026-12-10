@@ -6,6 +6,7 @@ import { EditorTopBar } from '../components/editor/EditorTopBar'
 import { HelpOverlay } from '../components/editor/HelpOverlay'
 import { ImportScreen, OfflineBanner } from '../components/editor/ImportScreen'
 import { JobProgressBar } from '../components/editor/JobProgressBar'
+import Onboarding from '../components/editor/Onboarding'
 import { PresetPopover } from '../components/editor/PresetPopover'
 import { HistoryPanel } from '../components/editor/HistoryPanel'
 import { PhotoDetailsPanel } from '../components/editor/PhotoDetailsPanel'
@@ -174,6 +175,7 @@ export default function Editor() {
   const [presetName, setPresetName] = useState('')
   const [presetOpen, setPresetOpen] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [tourOpen, setTourOpen] = useState(false)
   const [infoOpen, setInfoOpen] = useState(false)
   const thumbRef = useRef<string | null>(null)
   const bytesRef = useRef<SourceBytes | null>(null)
@@ -824,6 +826,7 @@ export default function Editor() {
             onInfo={() => setInfoOpen((open) => !open)}
             infoOpen={infoOpen}
             onShowHelp={() => useUiStore.getState().setShowHelp(true)}
+            onShowTour={() => setTourOpen(true)}
             canPaste={canPaste}
           />
           {infoOpen && (
@@ -861,6 +864,10 @@ export default function Editor() {
       )}
       <ToastStack />
       <HelpOverlay />
+      {/* The orientation, controlled from the TopBar menu (IMP-014): no
+          auto-open over a loaded photo, and no trigger of its own, so the
+          menu row is the one way in from here. */}
+      <Onboarding autoOpen={false} open={tourOpen} onOpenChange={setTourOpen} />
       {/* Mounted for the whole route rather than where it is needed: the
           confirmation is raised from a `useCallback` in a menu row, which has no
           business owning a dialog. It renders nothing until something asks. */}

@@ -2,7 +2,9 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SAMPLE_IMAGES } from '../../lib/accept'
 import { MODELS } from '../../features/ml/ModelLoader'
-import { createHarness } from '../../store/testHarness'
+import { createDoc } from '../../model/defaults'
+import { useDocStore } from '../../store/docStore'
+import { createHarness, resetStores } from '../../store/testHarness'
 import { cdnDisclosure } from './privacy'
 import { ImportScreen, OfflineBanner } from './ImportScreen'
 
@@ -409,5 +411,39 @@ describe('paste with no image in it (IMP-026)', () => {
     })
     expect(onFile).toHaveBeenCalledWith(file)
     expect(harness.container.textContent).not.toContain('not an image')
+  })
+})
+
+describe('appearance and the tour on the import screen (IMP-014)', () => {
+  beforeEach(() => {
+    resetStores()
+  })
+
+  it('offers the same Appearance control the Hub nav carries', () => {
+    const trigger = Array.from(harness.container.querySelectorAll('button')).find(
+      (button) => button.textContent?.trim() === 'Appearance',
+    )
+    expect(trigger, 'an Appearance trigger before any photo is loaded').toBeTruthy()
+  })
+
+  it('changing appearance here writes no Doc and no history (invariant 7)', () => {
+    act(() => {
+      useDocStore.getState().load(createDoc())
+    })
+    const before = JSON.stringify(useDocStore.getState().present)
+
+    const trigger = Array.from(harness.container.querySelectorAll('button')).find(
+      (button) => button.textContent?.trim() === 'Appearance',
+    )
+    act(() => trigger?.click())
+    const dark = Array.from(
+      harness.container.querySelectorAll<HTMLInputElement>('input[type="radio"]'),
+    ).find((input) => input.getAttribute('aria-label') === 'Theme: Dark')
+    expect(dark, 'the Theme: Dark radio the editor panel offers').toBeTruthy()
+    act(() => dark?.click())
+
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark')
+    expect(JSON.stringify(useDocStore.getState().present)).toBe(before)
+    expect(useDocStore.getState().past).toEqual([])
   })
 })

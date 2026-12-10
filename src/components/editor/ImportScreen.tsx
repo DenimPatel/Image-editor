@@ -3,6 +3,7 @@ import { ACCEPT_ATTR, MAX_INPUT_BYTES, SAMPLE_IMAGES, acceptedFormatsLabel } fro
 import { convertBytes } from '../../lib/format'
 import { describeOffline, isOnline, observeNetwork } from '../../lib/assets/network'
 import { useIsTouchDevice } from '../ui/useMediaQuery'
+import { AppearanceMenu } from '../ui/AppearanceMenu'
 import { firstScreenOrder } from './resumeSummary'
 import Onboarding from './Onboarding'
 import { cdnDisclosure } from './privacy'
@@ -162,7 +163,13 @@ export function ImportScreen({
         background, add text, stickers, redaction and layers, then export.
       </p>
       <p className={copy.privacy}>{cdnDisclosure()}</p>
-      <Onboarding deferToResume={firstScreenOrder(resume !== undefined) === 'resume'} />
+      <div className={styles.importControls}>
+        <Onboarding deferToResume={firstScreenOrder(resume !== undefined) === 'resume'} />
+        {/* The same six settings the editor reaches from its menu (IMP-014),
+            in the same component the Hub nav carries — reachable before a
+            photo exists, which is when a first-run user wants dark mode. */}
+        <AppearanceMenu />
+      </div>
 
       <div
         className={`${styles.importDrop}${isDragging ? ` ${styles.importDropActive}` : ''}`}

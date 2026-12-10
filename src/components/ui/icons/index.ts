@@ -37,6 +37,7 @@ export {
 
 export {
   ArrowRightGlyph,
+  BookGlyph,
   CheckGlyph,
   ChevronLeftGlyph,
   ChevronRightGlyph,

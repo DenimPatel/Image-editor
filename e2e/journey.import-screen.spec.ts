@@ -73,3 +73,60 @@ test.describe('shortcuts on the import screen', () => {
     await expect(page.getByRole('heading', { name: /edit an image/i })).toBeVisible()
   })
 })
+
+/**
+ * Appearance and the orientation tour on the import screen (IMP-014).
+ *
+ * Both used to exist only behind a loaded photo: the import screen is
+ * where a first-run user who wants dark mode actually is, and the tour
+ * trigger there was the only place the orientation lived. The appearance
+ * control is the Hub nav's own component (same name, same six settings,
+ * same storage key); the tour keeps one accessible name on both surfaces.
+ */
+test.describe('appearance and the tour before a photo (IMP-014)', () => {
+  test.beforeEach(async ({ page, goto, clearStorage }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await goto('/editor')
+    await clearStorage()
+    await page.reload()
+  })
+
+  test('theme toggles here without touching the document, and the tour opens on both screens', async ({
+    page,
+    loadSample,
+    settle,
+  }) => {
+    await expect(page.getByRole('heading', { name: /edit an image/i })).toBeVisible()
+    const before = await storeSnapshot(page)
+
+    await page.getByRole('button', { name: 'Appearance', exact: true }).click()
+    const appearanceDialog = page.getByRole('dialog', { name: 'Appearance' })
+    await expect(appearanceDialog).toBeVisible()
+    await appearanceDialog.getByRole('radio', { name: 'Theme: Dark' }).check()
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.getAttribute('data-theme')))
+      .toBe('dark')
+    // Invariant 7: appearance is chrome, not content — the document and
+    // its would-be history are exactly as they were.
+    expect((await storeSnapshot(page)).present).toEqual(before.present)
+    await page.keyboard.press('Escape')
+    await expect(appearanceDialog).toHaveCount(0)
+
+    // The tour, from its import-screen trigger.
+    await page.getByRole('button', { name: 'How this editor works' }).click()
+    await expect(page.getByRole('dialog', { name: 'Before you start' })).toBeVisible()
+    await page.getByRole('button', { name: 'Got it' }).click()
+    await expect(page.getByRole('dialog', { name: 'Before you start' })).toHaveCount(0)
+
+    // And again from inside the editor, under the same name.
+    await loadSample('Sample 1')
+    await settle()
+    await page.getByRole('button', { name: 'More options' }).click()
+    await page.getByRole('menuitem', { name: 'How this editor works' }).click()
+    await settle()
+    await expect(page.getByRole('dialog', { name: 'Before you start' })).toBeVisible()
+    await page.getByRole('button', { name: 'Got it' }).click()
+    await settle()
+    await expect(page.getByRole('dialog', { name: 'Before you start' })).toHaveCount(0)
+  })
+})

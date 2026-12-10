@@ -1,5 +1,5 @@
 import { act } from 'react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createHarness } from '../../store/testHarness'
 import Onboarding from './Onboarding'
 import { ONBOARDING_KEY } from './onboardingKeys'
@@ -172,5 +172,25 @@ describe('a resumable session outranks the orientation (IMP-122)', () => {
       trigger()?.click()
     })
     expect(panel()).not.toBeNull()
+  })
+
+  it('controlled from the editor menu: no own trigger, no auto-open (IMP-014)', () => {
+    const onOpenChange = vi.fn()
+    act(() => {
+      harness.render(<Onboarding autoOpen={false} open={false} onOpenChange={onOpenChange} />)
+    })
+    expect(panel()).toBeNull()
+    expect(trigger()).toBeNull()
+
+    act(() => {
+      harness.render(<Onboarding autoOpen={false} open onOpenChange={onOpenChange} />)
+    })
+    expect(panel()).not.toBeNull()
+    expect(trigger()).toBeNull()
+
+    act(() => {
+      gotIt()?.click()
+    })
+    expect(onOpenChange).toHaveBeenLastCalledWith(false)
   })
 })

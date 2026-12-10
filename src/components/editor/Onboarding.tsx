@@ -42,8 +42,40 @@ const ORIENTATION: { term: string; detail: string }[] = [
  * hands focus back to the trigger on the way out — so the return path is
  * reachable without a pointing device at any point in the sequence.
  */
-export default function Onboarding({ deferToResume = false }: { deferToResume?: boolean } = {}) {
-  const [open, setOpen] = useState(() => !hasSeenOnboarding() && !deferToResume)
+export type OnboardingProps = {
+  deferToResume?: boolean
+  /**
+   * First-run auto-open (default true). The editor passes false: a photo is
+   * already loaded there, and the orientation is opened from its menu
+   * instead of over the picture (IMP-014).
+   */
+  autoOpen?: boolean
+  /**
+   * Controlled open state (IMP-014). When provided, this component renders
+   * no trigger of its own — the caller's control, carrying the same
+   * accessible name ("How this editor works"), is the way in.
+   */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}
+
+export default function Onboarding({
+  deferToResume = false,
+  autoOpen = true,
+  open: openProp,
+  onOpenChange,
+}: OnboardingProps = {}) {
+  const [internalOpen, setInternalOpen] = useState(
+    () => autoOpen && !hasSeenOnboarding() && !deferToResume,
+  )
+  const open = openProp ?? internalOpen
+  const setOpen = useCallback(
+    (next: boolean) => {
+      setInternalOpen(next)
+      onOpenChange?.(next)
+    },
+    [onOpenChange],
+  )
   const panelRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const wasOpen = useRef(false)
@@ -53,7 +85,7 @@ export default function Onboarding({ deferToResume = false }: { deferToResume?: 
   const close = useCallback(() => {
     setOpen(false)
     markOnboardingSeen()
-  }, [])
+  }, [setOpen])
 
   // A resumable session landed after mount (the async load): stand down
   // without marking seen — the visitor's work comes first, and the
@@ -63,7 +95,7 @@ export default function Onboarding({ deferToResume = false }: { deferToResume?: 
   const openedManually = useRef(false)
   useEffect(() => {
     if (deferToResume && open && !openedManually.current) setOpen(false)
-  }, [deferToResume, open])
+  }, [deferToResume, open, setOpen])
 
   useEffect(() => {
     if (open) {
@@ -124,20 +156,22 @@ export default function Onboarding({ deferToResume = false }: { deferToResume?: 
 
   return (
     <>
-      <button
-        ref={triggerRef}
-        type="button"
-        className={styles.trigger}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => {
-          openedManually.current = true
-          setOpen(true)
-        }}
-      >
-        How this editor works
-      </button>
+      {openProp === undefined && (
+        <button
+          ref={triggerRef}
+          type="button"
+          className={styles.trigger}
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => {
+            openedManually.current = true
+            setOpen(true)
+          }}
+        >
+          How this editor works
+        </button>
+      )}
       {open ? (
         <div className={styles.scrim}>
           <div

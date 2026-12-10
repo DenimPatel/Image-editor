@@ -400,6 +400,21 @@
   padding: 24px;
   text-align: center;
 }
+/* The orientation trigger and the appearance control share one row on the
+   import screen (IMP-014): both are about the app rather than the photo,
+   and a first-run user should meet them together. The row is also the
+   appearance panel's positioned ancestor: `AppearanceMenu`'s anchor span is
+   deliberately static (its panel anchors to the nav on the Hub, the shell
+   in the editor), so without this the panel would hang off the bottom of
+   the editor root instead of opening under its own button. */
+.importControls {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
 .importTitle {
   font-size: calc(1.375rem * var(--text-scale));
   font-weight: 700;

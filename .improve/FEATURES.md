@@ -348,7 +348,7 @@ The dialog itself: focus lands on the **safe** control, Escape cancels (captured
 - **Notes:** `Risk: med` for one reason only: a `beforeunload` that fires too eagerly makes the app feel hostile and will be reported as a regression. Clause 3 is the guard against that, so it is not optional.
 
 ### IMP-014 — Put appearance and help on the import screen
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** improvement
 - **Area / files:** `src/pages/Editor.tsx:484-490`, `src/components/ImportScreen.tsx:124`
