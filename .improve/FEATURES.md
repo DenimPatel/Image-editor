@@ -1114,7 +1114,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** The recon's alternative is hoisting Download above FORMAT; the sticky footer is better because it survives every scroll position and does not reorder the panel's logic. Pair it with IMP-051 (Download filled) so the footer reads as the primary action, and with IMP-046 so the body's last row clears both the tab bar and the new footer.
 
 ### IMP-061 — Collapse the Hub header at ≤ 480 px and stop it occluding scrolled content
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** responsiveness
 - **Type:** improvement
 - **Area / files:** `src/components/ui/Nav.tsx`, `src/components/ui/Nav.module.css`, `src/components/ui/ThemeToggle.tsx`, `src/components/ui/useMediaQuery.ts`, evidence `.improve/artifacts/baseline/mobile-01-hub-hero.png`, `.improve/artifacts/baseline/mobile-02-hub-grid.png`

@@ -17,6 +17,11 @@
   --maxw: 1080px;
   --shadow: var(--shadow-1);
   --nav-bg-rgb: 250, 250, 248;
+  /* The sticky nav's height (IMP-061): `html` scrolls anchored/focused
+     content to exactly this far below the top. One row tall on desktop
+     (80px measured); the ≤640px override in base.css carries the compact
+     two-row height. */
+  --ie-header-height: 80px;
   /* Focus rings are drawn from this one token, so the global :focus-visible
      rule in base.css works on the light Hub without a second rule. The editor
      redeclares it inside .editor for its hardcoded-dark surface. */

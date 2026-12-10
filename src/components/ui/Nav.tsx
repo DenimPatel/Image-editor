@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useAppearance } from '../../hooks/useAppearance'
 import { AppearanceMenu } from './AppearanceMenu'
 import { Button } from './Button'
@@ -26,8 +27,18 @@ type NavProps = {
  */
 export function Nav({ variant }: NavProps) {
   useAppearance()
+  // The hairline/shadow is a scroll-state cue only (IMP-061): at the top the
+  // header sits flush with the page it introduces; once content slides under
+  // it, the edge needs saying out loud.
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 0)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   return (
-    <header className="nav">
+    <header className={`nav${scrolled ? ' navScrolled' : ''}`}>
       <div className="wrap nav-inner">
         <span className="brand">
           <span className="brand__mark" aria-hidden="true">
@@ -36,7 +47,6 @@ export function Nav({ variant }: NavProps) {
           Image Editor<span className="brand__dot">.</span>
         </span>
         <div className="nav-actions">
-          <AppearanceMenu />
           <ThemeToggle />
           {variant === 'hub' ? (
             <Button as="link" to="/editor" variant="primary" className="nav-cta">
@@ -48,6 +58,9 @@ export function Nav({ variant }: NavProps) {
             </Button>
           )}
         </div>
+        <span className="nav-appearance">
+          <AppearanceMenu />
+        </span>
       </div>
     </header>
   )

@@ -555,3 +555,16 @@ describe('a scrolled sheet clears the tool tab bar (IMP-046)', () => {
     expect(fade).toContain('linear-gradient(to bottom')
   })
 })
+
+describe('anchored scrolling clears the sticky header by exactly its height (IMP-061)', () => {
+  const base = strip(read('src/styles/base.css'))
+  const tokens = strip(read('src/styles/tokens.css'))
+
+  it('html carries scroll-padding-top from the one header-height token', () => {
+    expect(declaration(rule(base, 'html'), 'scroll-padding-top')).toBe('var(--ie-header-height)')
+    // Defined once in tokens.css (desktop one-row height); the ≤640px block
+    // in base.css overrides it for the compact two-row header.
+    expect(tokens.match(/--ie-header-height:\s*80px;/)).not.toBeNull()
+    expect(flat(base)).toContain('--ie-header-height: 119px')
+  })
+})

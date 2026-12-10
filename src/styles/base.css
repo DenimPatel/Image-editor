@@ -45,6 +45,8 @@
 html {
   font-size: 100%;
   scroll-behavior: smooth;
+  /* Anchor/focus scrolling clears the sticky header by exactly its height (IMP-061). */
+  scroll-padding-top: var(--ie-header-height);
 }
 
 body {
@@ -169,7 +171,7 @@ h4 {
   background: rgba(var(--nav-bg-rgb), 0.86);
   backdrop-filter: saturate(180%) blur(10px);
   -webkit-backdrop-filter: saturate(180%) blur(10px);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid transparent;
   /* How much chrome the appearance panel hangs below. Read by
      `appearanceMenu.module.css` as `var(--ie-panel-chrome, …)`.
      `108px` is the one-row nav's height plus the `space-2` gap and the
@@ -207,15 +209,27 @@ h4 {
  * becomes a sheet and the Hub's own grid goes two columns. The nav goes to two
  * rows earlier than that, because it runs out of room before the page does.
  */
+.navScrolled {
+  border-bottom-color: var(--line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
 @media (max-width: 640px) {
+  /* Compact two-row header (IMP-061): brand + theme + CTA on row one,
+     Appearance alone on row two, right-aligned. Measured height feeds
+     --ie-header-height below so anchor scrolling clears it exactly. */
   .nav-inner {
     flex-wrap: wrap;
-    row-gap: 10px;
+    row-gap: 6px;
+    padding: 8px 16px;
   }
   .nav-actions {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     min-width: 0;
-    row-gap: 8px;
+    margin-left: auto;
+  }
+  .nav-appearance {
+    margin-left: auto;
   }
   .brand {
     white-space: nowrap;
@@ -229,7 +243,10 @@ h4 {
      direction: a cap that is too small clips the panel, and a cap that is too
      large only makes the panel's body scroll sooner than it strictly had to. */
   .nav {
-    --ie-panel-chrome: 212px;
+    --ie-panel-chrome: 143px;
+  }
+  :root {
+    --ie-header-height: 119px;
   }
 }
 
@@ -283,6 +300,7 @@ h4 {
   display: flex;
   align-items: center;
   gap: 10px;
+  margin-left: auto;
 }
 
 .nav-cta {

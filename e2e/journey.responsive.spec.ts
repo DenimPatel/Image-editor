@@ -921,3 +921,62 @@ test.describe('the tool bar at desktop width is unchanged (IMP-053)', () => {
     expect((exportBox?.x ?? 0) + (exportBox?.width ?? 0)).toBeLessThanOrEqual(1280)
   })
 })
+
+test.describe('the hub header at phone width (IMP-061)', () => {
+  test('390px: header is one-row-plus-Appearance tall, anchors clear it, shadow only when scrolled', async ({
+    page,
+    goto,
+  }, testInfo) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await goto('/')
+    const header = page.getByRole('banner')
+    const headerBox = (await header.boundingBox())!
+    expect(headerBox.height).toBeLessThanOrEqual(120)
+
+    // CTA and a secondary control share row one; Appearance sits below them.
+    const cta = await page.getByRole('link', { name: 'Open Editor' }).boundingBox()
+    const appearance = await page.getByRole('button', { name: 'Appearance' }).boundingBox()
+    expect(cta).not.toBeNull()
+    expect(appearance).not.toBeNull()
+    expect(cta!.y).toBeLessThan(appearance!.y)
+
+    // No shadow or hairline at scrollY 0.
+    expect(await header.evaluate((el) => getComputedStyle(el).boxShadow)).toBe('none')
+
+    // scroll-padding-top equals the header height (±2px subpixel), so an
+    // anchored card lands clear below the sticky header instead of under it.
+    const paddingTop = await page.evaluate(() =>
+      Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
+    )
+    expect(Math.abs(paddingTop - headerBox.height)).toBeLessThanOrEqual(2)
+
+    const firstCard = page.getByRole('link', { name: /Crop & Straighten/ })
+    await firstCard.evaluate((el) => el.scrollIntoView())
+    const headerBottom = headerBox.y + headerBox.height
+    await expect
+      .poll(async () => (await firstCard.boundingBox())!.y, { timeout: 5000 })
+      .toBeGreaterThanOrEqual(headerBottom - 2)
+
+    // Scrolled: the hairline/shadow appears.
+    await page.mouse.wheel(0, 600)
+    await page.waitForTimeout(300)
+    expect(await header.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe('none')
+
+    const shot = await page.screenshot({ fullPage: true })
+    await testInfo.attach('hub-header-390', { body: shot, contentType: 'image/png' })
+  })
+
+  test('1280px: the header is unchanged — one row, controls together', async ({ page, goto }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await goto('/')
+    const header = page.getByRole('banner')
+    const headerBox = (await header.boundingBox())!
+    expect(headerBox.height).toBeLessThanOrEqual(90)
+    const cta = (await page.getByRole('link', { name: 'Open Editor' }).boundingBox())!
+    const appearance = (await page.getByRole('button', { name: 'Appearance' }).boundingBox())!
+    // Same row: vertical centres within a few px of each other.
+    expect(Math.abs(cta.y + cta.height / 2 - (appearance.y + appearance.height / 2))).toBeLessThan(
+      6,
+    )
+  })
+})
