@@ -4,6 +4,7 @@ import { createDoc } from '../model/defaults'
 import { makePixels } from '../render/cpu-passes'
 import { installFake2d, sourceCanvas, type Fake2d } from '../render/fake2d'
 import { useDocStore } from '../store/docStore'
+import { useUiStore } from '../store/uiStore'
 import { createHarness, resetStores } from '../store/testHarness'
 import { compareDoc, useRenderLoop } from './useRenderLoop'
 
@@ -145,5 +146,52 @@ describe('compareDoc (IMP-081)', () => {
     expect(first.adjust).toBe(second.adjust)
     expect(first).not.toBe(second)
     expect(first).not.toBe(edited)
+  })
+})
+
+describe('blink compare (IMP-119)', () => {
+  it('is chrome only: toggling blink pushes no history and changes no document', () => {
+    const pastBefore = useDocStore.getState().past.length
+    const presentBefore = useDocStore.getState().present
+    useUiStore.getState().setBlinkOn(true)
+    useUiStore.getState().setBlinkOn(false)
+    expect(useDocStore.getState().past.length).toBe(pastBefore)
+    expect(useDocStore.getState().present).toBe(presentBefore)
+  })
+
+  it('keeps requesting frames while on, creates no interval, and stops when off', () => {
+    flushFrames()
+    const intervalSpy = vi.spyOn(window, 'setInterval')
+    let now = 0
+    const nowSpy = vi.spyOn(performance, 'now').mockImplementation(() => now)
+    try {
+      useUiStore.getState().setBlinkOn(true)
+      const base = requests
+      flushFrames()
+      now = 400
+      flushFrames()
+      now = 600
+      flushFrames()
+      // The phase flipped at 500ms and the loop is STILL armed for the next
+      // one — the entry guard must not kill the re-armed frame (IMP-119).
+      expect(pending.size).toBe(1)
+      now = 1100
+      flushFrames()
+      // The loop re-armed itself per frame while blink was on...
+      expect(requests).toBeGreaterThan(base)
+      // ...without any timer: the rAF loop is the only clock.
+      expect(intervalSpy).not.toHaveBeenCalled()
+
+      useUiStore.getState().setBlinkOn(false)
+      flushFrames()
+      flushFrames()
+      const settled = requests
+      flushFrames()
+      expect(requests).toBe(settled)
+    } finally {
+      nowSpy.mockRestore()
+      intervalSpy.mockRestore()
+      useUiStore.getState().setBlinkOn(false)
+    }
   })
 })

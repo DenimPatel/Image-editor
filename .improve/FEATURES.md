@@ -1898,7 +1898,7 @@ or puts a colour-management claim in a comment.
 
 ### IMP-119 — Replace the hold-to-show Compare badge with a side-by-side and a blink view
 
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** feature
 - **Type:** improvement
 - **Area / files:** `src/components/canvas/EditorCanvas.tsx:245-251` (the `Compare` toggle and `compareHeld`), `src/store/uiStore.ts:173,187,234` (`compareHeld` and its setter), `src/components/canvas/CompareBadge.tsx`, `src/hooks/useRenderLoop.ts:94,141` (`compareHeld` in `FrameInputs`)

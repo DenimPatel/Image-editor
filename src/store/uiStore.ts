@@ -171,6 +171,8 @@ export type UiStore = {
   sheetDetent: SheetDetent
   viewport: Viewport
   compareHeld: boolean
+  /** Blink-compare mode (IMP-119): chrome only, never in Doc/history. */
+  blinkOn: boolean
   selectedLayerId: string | null
   selectedAdjustKey: string | null
   safeArea: SafeAreaPreset
@@ -195,6 +197,7 @@ export type UiStore = {
   setViewport: (viewport: Partial<Viewport>) => void
   resetViewport: () => void
   setCompareHeld: (held: boolean) => void
+  setBlinkOn: (blinkOn: boolean) => void
   selectLayer: (id: string | null) => void
   selectAdjustKey: (key: string | null) => void
   setSafeArea: (preset: SafeAreaPreset) => void
@@ -230,6 +233,7 @@ export const useUiStore = create<UiStore>((set) => ({
   sheetDetent: 'medium',
   viewport: DEFAULT_VIEWPORT,
   compareHeld: false,
+  blinkOn: false,
   selectedLayerId: null,
   selectedAdjustKey: 'exposure',
   safeArea: 'none',
@@ -244,6 +248,7 @@ export const useUiStore = create<UiStore>((set) => ({
   setViewport: (viewport) => set((state) => ({ viewport: { ...state.viewport, ...viewport } })),
   resetViewport: () => set({ viewport: DEFAULT_VIEWPORT }),
   setCompareHeld: (compareHeld) => set({ compareHeld }),
+  setBlinkOn: (blinkOn) => set({ blinkOn }),
   selectLayer: (selectedLayerId) => set({ selectedLayerId }),
   selectAdjustKey: (selectedAdjustKey) => set({ selectedAdjustKey }),
   setSafeArea: (safeArea) => set({ safeArea }),

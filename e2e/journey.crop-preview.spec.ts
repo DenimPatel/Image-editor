@@ -226,6 +226,47 @@ test.describe('a set crop reaches the canvas', () => {
     expect(gridDiff(whole.grid, repainted.grid)).toBeLessThan(3)
   })
 
+  test('Blink alternates edited and unedited frames, then stops when switched off (IMP-119)', async ({
+    page,
+    openTool,
+    canvas,
+    settle,
+  }, testInfo) => {
+    const adjustPanel = await openTool('Adjust')
+    const exposure = adjustPanel.getByRole('slider', { name: 'Exposure' })
+    await exposure.focus()
+    for (let i = 0; i < 8; i += 1) await page.keyboard.press('PageUp')
+    await settle()
+    const edited = await painted(canvas())
+    const shotEdited = await canvas().screenshot()
+    await testInfo.attach('blink-edited', { body: shotEdited, contentType: 'image/png' })
+
+    const blink = page.getByRole('button', { name: /Blink compare/ })
+    await expect(blink).toBeVisible()
+    await blink.click()
+    await expect(blink).toHaveAttribute('aria-pressed', 'true')
+
+    // Within a blink period the frame flips to the unedited photograph...
+    await expect
+      .poll(async () => gridDiff((await painted(canvas())).grid, edited.grid), { timeout: 5000 })
+      .toBeGreaterThan(3)
+    const shotOriginal = await canvas().screenshot()
+    await testInfo.attach('blink-original-phase', {
+      body: shotOriginal,
+      contentType: 'image/png',
+    })
+    // ...and back to the edited frame on the next phase.
+    await expect
+      .poll(async () => gridDiff((await painted(canvas())).grid, edited.grid), { timeout: 5000 })
+      .toBeLessThan(3)
+
+    // Switching off leaves the edited frame painted and still.
+    await blink.click()
+    await settle()
+    await page.waitForTimeout(600)
+    expect(gridDiff((await painted(canvas())).grid, edited.grid)).toBeLessThan(3)
+  })
+
   test('the heal pad and the canvas are the same photograph, so there is nothing to anchor', async ({
     page,
     openTool,

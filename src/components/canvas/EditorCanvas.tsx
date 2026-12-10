@@ -43,6 +43,7 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
   const sheetDetent = useUiStore((state) => state.sheetDetent)
   const isInspector = useIsInspector()
   const compareHeld = useUiStore((state) => state.compareHeld)
+  const blinkOn = useUiStore((state) => state.blinkOn)
   const setViewport = useUiStore((state) => state.setViewport)
   const drawLayerId = useRef<string | null>(null)
   const movingLayerId = useRef<string | null>(null)
@@ -193,7 +194,13 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
     },
   )
 
-  useEffect(() => () => useUiStore.getState().setCompareHeld(false), [])
+  useEffect(
+    () => () => {
+      useUiStore.getState().setCompareHeld(false)
+      useUiStore.getState().setBlinkOn(false)
+    },
+    [],
+  )
 
   const gesture = bind()
 
@@ -247,6 +254,16 @@ export function EditorCanvas({ source }: { source: ImageBitmap | null }) {
       >
         <CompareGlyph />
         {compareHeld ? 'Editing' : 'Compare'}
+      </button>
+      <button
+        type="button"
+        className={styles.compareToggle}
+        aria-pressed={blinkOn}
+        aria-label="Blink compare, alternating every 500 ms"
+        onClick={() => useUiStore.getState().setBlinkOn(!blinkOn)}
+      >
+        <CompareGlyph />
+        Blink
       </button>
       {compareHeld && <CompareBadge />}
       {activeTool === 'crop' && (

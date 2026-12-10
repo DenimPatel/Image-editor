@@ -182,3 +182,18 @@ describe('sizeKey', () => {
     expect(sizeKey({ width: 320, height: 240 })).not.toBe(sizeKey({ width: 321, height: 240 }))
   })
 })
+
+describe('blinkPhaseAt (IMP-119)', () => {
+  it('alternates on the stated interval and is inert when blink is off', async () => {
+    const { BLINK_MS, blinkPhaseAt } = await import('./useRenderLoop')
+    expect(BLINK_MS).toBe(500)
+    expect(blinkPhaseAt(0, true)).toBe(false)
+    expect(blinkPhaseAt(499, true)).toBe(false)
+    expect(blinkPhaseAt(500, true)).toBe(true)
+    expect(blinkPhaseAt(999, true)).toBe(true)
+    expect(blinkPhaseAt(1000, true)).toBe(false)
+    expect(blinkPhaseAt(1500, true)).toBe(true)
+    expect(blinkPhaseAt(500, false)).toBe(false)
+    expect(blinkPhaseAt(1500, false)).toBe(false)
+  })
+})

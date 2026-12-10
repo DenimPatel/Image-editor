@@ -90,6 +90,21 @@ export function contextRetryDelay(attempt: number): number {
  * So the two are now derived from the same object literal in the same tick, and
  * `renderOnce` reads no store of its own.
  */
+/** Blink-compare alternation interval (IMP-119). Half a second per phase. */
+export const BLINK_MS = 500
+
+/**
+ * Whether the blink phase at `now` shows the unedited frame.
+ *
+ * A pure function of elapsed time and the blink flag — no timer exists
+ * anywhere in this mode: the rAF loop itself is the clock, re-armed while
+ * blink is on, and an unmounted loop leaves nothing pending behind.
+ */
+export function blinkPhaseAt(now: number, blinkOn: boolean): boolean {
+  if (!blinkOn) return false
+  return Math.floor(now / BLINK_MS) % 2 === 1
+}
+
 export type FrameInputs = {
   revision: number
   compareHeld: boolean
@@ -403,14 +418,17 @@ export function useRenderLoop(
 
     const loop = () => {
       raf = 0
-      if (disposed || !dirty) return
+      // Blink keeps the loop alive on the clock (IMP-119): while it is on, a
+      // clean tick must still run so the phase flip is seen — the entry guard
+      // otherwise kills the re-armed frame after the first blink render.
+      if (disposed || (!dirty && !useUiStore.getState().blinkOn)) return
       const ui = useUiStore.getState()
       // One snapshot, one object: the key and the frame are two readings of the
       // same values, taken in the same tick, so there is no window in which the
       // two could be describing different frames.
       const inputs: FrameInputs = {
         revision: getRevision(),
-        compareHeld: ui.compareHeld,
+        compareHeld: ui.compareHeld || blinkPhaseAt(performance.now(), ui.blinkOn),
         editingCrop: isEditingCrop(ui.activeTool),
         viewport: ui.viewport,
         containerSize,
@@ -419,6 +437,9 @@ export function useRenderLoop(
       const next = frameKey(inputs)
       if (!shouldRenderFrame(lastFrame, next)) {
         dirty = false
+        // Blink keeps the loop awake: the phase flips on a clock, not on an
+        // edit, so a declined frame still re-arms while blink is on.
+        if (ui.blinkOn) requestFrame()
         return
       }
       lastFrame = next
@@ -457,7 +478,7 @@ export function useRenderLoop(
       // is the standing example — has already requested its frame through
       // `requestFrame` if it came through `invalidate`; this covers a bare
       // `dirty = true` and does nothing when a request is already pending.
-      if (dirty) requestFrame()
+      if (dirty || ui.blinkOn) requestFrame()
     }
 
     const lookId = getDoc().look.id
