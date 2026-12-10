@@ -41,7 +41,7 @@ on snapshots unless asked.
 | Format     | `npx prettier --check .` | green — repo-wide, and CI runs it repo-wide                               |
 | Build      | `npm run build`          | green                                                                     |
 | Coverage   | `npm run test:coverage`  | green — `src/pages/**` at 73.6/62.4/70.3/72.9 vs 60/48/47/57 (2026-12-09) |
-| End-to-end | `npm run test:e2e`       | 770 cases in 51 spec files, 3 projects                                    |
+| End-to-end | `npm run test:e2e`       | 774 cases in 52 spec files, 3 projects                                    |
 
 ## Testing
 

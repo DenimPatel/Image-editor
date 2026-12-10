@@ -2153,7 +2153,7 @@ or puts a colour-management claim in a comment.
 - **Notes:** NEEDS-HUMAN under rule 3: the app's own catalogue already names this a product decision, so writing it as a TODO would be picking a side silently. Filed so the decision gets made and written down, not so the current behaviour gets changed by an implementer.
 
 ### IMP-138 — e2e: one keyboard-only pass from import to download
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** test
 - **Area / files:** `e2e/journey.keyboard-journey.spec.ts`, `e2e/fixtures.ts`, `e2e/journey.a11y-keys.spec.ts`, `playwright.config.ts`
