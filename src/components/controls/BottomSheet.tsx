@@ -40,6 +40,12 @@ export type BottomSheetProps = {
   onDetent: (detent: SheetDetent) => void
   onClose: () => void
   title?: string
+  /**
+   * When this changes, the body scroller resets to the top (IMP-045). The
+   * editor passes the active tool: one scroll container serves every tool,
+   * so without the reset every switch after a scroll landed mid-panel.
+   */
+  resetScrollKey?: unknown
   children: ReactNode
 }
 
@@ -54,11 +60,13 @@ export function BottomSheet({
   onDetent,
   onClose,
   title,
+  resetScrollKey,
   children,
 }: BottomSheetProps) {
   const haptics = useHaptics()
   const dragDy = useRef(0)
   const sheetRef = useRef<HTMLElement>(null)
+  const bodyRef = useRef<HTMLDivElement>(null)
   const currentDetent = useRef(detent)
   // Above the breakpoint the sheet is a persistent column with no backdrop, so
   // the two behaviours that only make sense for a modal — `aria-modal` and the
@@ -69,6 +77,10 @@ export function BottomSheet({
   useEffect(() => {
     currentDetent.current = detent
   }, [detent])
+
+  useEffect(() => {
+    if (bodyRef.current) bodyRef.current.scrollTop = 0
+  }, [resetScrollKey])
 
   const { onPointerDown } = usePointerDrag({
     onStart: () => {
@@ -165,7 +177,7 @@ export function BottomSheet({
         aria-label={title}
       >
         <div className={styles.sheetGrabber} onPointerDown={onPointerDown} />
-        <div className={styles.sheetBody}>
+        <div className={styles.sheetBody} ref={bodyRef}>
           {title && (
             <div className={styles.sheetTitleRow}>
               <h2 className={styles.sheetTitle}>{title}</h2>

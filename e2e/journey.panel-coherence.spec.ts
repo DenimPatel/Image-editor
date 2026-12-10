@@ -301,3 +301,62 @@ test.describe('a panel says what is applied', () => {
     expect(doc.look.amount).toBeGreaterThan(0)
   })
 })
+
+test.describe('switching tools resets the sheet scroll (IMP-045)', () => {
+  for (const viewport of [
+    { width: 1280, height: 800, label: 'desktop' },
+    { width: 390, height: 844, label: 'mobile' },
+  ]) {
+    test(`at ${viewport.label} the Adjust sheet opens at the top after scrolling Crop`, async ({
+      page,
+      goto,
+      clearStorage,
+      loadSample,
+      openTool,
+      settle,
+    }) => {
+      await page.setViewportSize(viewport)
+      await goto('/editor')
+      await clearStorage()
+      await loadSample('Sample 1')
+      await settle()
+      await openTool('Crop')
+
+      // Tag the sheet's own scroller the way the cases above do, scroll it
+      // to the bottom, then switch tools.
+      await page
+        .locator('section[role="dialog"]')
+        .first()
+        .locator('xpath=*')
+        .evaluateAll((nodes: Element[]) => {
+          const scroller = nodes.find((node) => {
+            const style = getComputedStyle(node)
+            return (
+              (style.overflowY === 'auto' || style.overflowY === 'scroll') &&
+              node.scrollHeight > node.clientHeight
+            )
+          })
+          scroller?.setAttribute('data-e2e-scroller', '')
+          return Boolean(scroller)
+        })
+      const scroller = page.locator('[data-e2e-scroller]')
+      await scroller.evaluate((el) => {
+        el.scrollTop = el.scrollHeight
+      })
+      await settle()
+      expect(await scroller.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+
+      await page.getByRole('button', { name: 'Adjust' }).click()
+      await settle()
+      await expect.poll(() => scroller.evaluate((el) => el.scrollTop)).toBe(0)
+
+      // The first adjustment chip row is inside the body box, not sliced by
+      // the sheet's top edge.
+      const bodyBox = await scroller.boundingBox()
+      const chipBox = await page.getByRole('button', { name: 'Contrast' }).boundingBox()
+      expect(bodyBox).not.toBeNull()
+      expect(chipBox).not.toBeNull()
+      expect(chipBox?.y).toBeGreaterThan(bodyBox?.y ?? 0)
+    })
+  }
+})

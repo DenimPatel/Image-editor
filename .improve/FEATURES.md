@@ -839,7 +839,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** This is not the same as IMP-056 — IMP-056 settles whether the mobile grid paints at all; this item is about the opacity contract, which is measurable at both viewports regardless of that outcome.
 
 ### IMP-045 — Reset the sheet body scroll position when the active tool changes
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** ux
 - **Type:** bug-fix
 - **Area / files:** `src/components/editor/ToolSurface.tsx`, `src/components/controls/controls.module.css:250` (`.sheetBody`), `src/components/controls/sheetHeights.ts`, `src/components/editor/ToolSurface.test.tsx`, evidence `.improve/artifacts/baseline/desktop-11-adjust-panel.png`

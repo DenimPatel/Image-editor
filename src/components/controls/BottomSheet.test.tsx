@@ -282,3 +282,37 @@ describe('BottomSheet content', () => {
     )
   })
 })
+
+describe('scroll reset on key change (IMP-045)', () => {
+  it('resets the body scrollTop when resetScrollKey changes, and only then', () => {
+    stubMatchMedia(false)
+    const render = (key: string) =>
+      act(() => {
+        harness.render(
+          <BottomSheet
+            open
+            detent="large"
+            onDetent={() => {}}
+            onClose={() => {}}
+            title="Crop"
+            resetScrollKey={key}
+          >
+            <p>panel</p>
+          </BottomSheet>,
+        )
+      })
+    render('crop')
+    const body = sheet()?.querySelector<HTMLElement>('[class*="sheetBody"]')
+    if (!body) throw new Error('no sheet body')
+    body.scrollTop = 300
+    expect(body.scrollTop).toBe(300)
+
+    render('adjust')
+    expect(body.scrollTop).toBe(0)
+
+    // Same key again: no reset (the effect is keyed on the tool, not renders).
+    body.scrollTop = 120
+    render('adjust')
+    expect(body.scrollTop).toBe(120)
+  })
+})

@@ -138,6 +138,7 @@ export function ToolSurface({
       onDetent={setDetent}
       onClose={() => setActiveTool(null)}
       title={TITLES[activeTool]}
+      resetScrollKey={activeTool}
     >
       {panel}
     </BottomSheet>
