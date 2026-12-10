@@ -645,7 +645,7 @@ What the change actually delivers is the **named entry policy** (`src/lib/editor
 - **Notes:** Clause 2's wording is deliberate: telling the user "this is the state as of 40 seconds ago" is a worse experience than a flush, but it is honest, and honesty beats a confident wrong resume.
 
 ### IMP-033 — e2e: first-run versus returning-with-a-stored-session
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** test
 - **Area / files:** `e2e/journey.first-run.spec.ts`, `e2e/fixtures.ts`, `src/components/editor/ResumeSessionCard.tsx:57`

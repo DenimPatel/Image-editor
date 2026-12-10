@@ -95,3 +95,4 @@
 2026-12-10T04:05Z | IMP-019 | DONE attempt 1 (changing-image journey: menu route + reload route, persistedDoc post-reload; mobile-project premise deviation recorded) | pending
 2026-12-10T04:10Z | SWEEP-8 | regression after 70 items: unit 3450/185 (px-font + registry graduations fixed), e2e list 827/56, build green; verify-batch-8 all PASS | -
 2026-12-10T04:15Z | IMP-026 | DONE attempt 1 (drag-drop + paste journeys on real file bytes; non-image paste refused by name) | pending
+2026-12-10T04:20Z | IMP-033 | DONE attempt 1 (first-run vs seeded journey; marker-cleared seeded case discriminates deferral) | pending
