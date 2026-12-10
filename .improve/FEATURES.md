@@ -433,7 +433,7 @@ The dialog itself: focus lands on the **safe** control, Escape cancels (captured
 - **Notes:** I am not certain whether the original pixels survive matting in the `AssetStore` or whether they are gone; that determines whether clause 1 or clause 3 is the honest fix. I lean toward the source being re-encoded, in which case clause 3 is the correct outcome. Do not resolve this by silently keeping the cut-out.
 
 ### IMP-022 — e2e: the Reset all edits journey
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** test
 - **Area / files:** `e2e/journey.reset-all-edits.spec.ts`, `e2e/fixtures.ts`, `src/store/docStore.ts:144-166`

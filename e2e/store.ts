@@ -237,3 +237,14 @@ export async function markBackgroundRemoved(page: Page): Promise<void> {
     actions.setAdjust('exposure', 0.5)
   })
 }
+
+/** Set a solid background colour through the actions seam (IMP-022 pre-state). */
+export async function setBackgroundColor(page: Page, color: string): Promise<void> {
+  await page.evaluate(async (value) => {
+    const base = document.baseURI
+    const actions = (await import(
+      /* @vite-ignore */ new URL('src/store/actions.ts', base).href
+    )) as typeof import('../src/store/actions')
+    actions.setBackground({ mode: 'color', color: value })
+  }, color)
+}

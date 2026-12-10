@@ -77,3 +77,4 @@
 2026-12-10T02:50Z | IMP-108 | DONE attempt 1 (256px proxy estimate, area-scaled bytes, approximate labelling; mutation-verified) | pending
 2026-12-10T02:45Z | IMP-140 | DONE attempt 1 (panel collapsed+click-through at phone widths; icon-only toggles clear n handle; workaround removed; mutation-verified) | pending
 2026-12-10T02:55Z | IMP-139 | DONE attempt 1 (measured 63,969px2 at peek vs 17,393 baseline; recovery credited to IMP-061 header compaction; guard case added) | pending
+2026-12-10T03:00Z | IMP-022 | DONE attempt 1 (four pre-states on painted bytes; reset refined to preserve only removed flag) | pending

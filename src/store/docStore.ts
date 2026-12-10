@@ -185,18 +185,18 @@ export const useDocStore = create<DocStore>((set, get) => ({
 
   reset: () => {
     const state = get()
-    const next = createDoc({
+    const fresh = createDoc({
       source: cloneSource(state.present),
       output: cloneOutput(state.present),
-      // The background (incl. `removed`) survives reset on purpose (IMP-003):
-      // removing one replaced the working photo, so the original pixels are
-      // gone and reset has nothing to restore them from. The flag staying
-      // true is what keeps the document coherent — source is the cut-out.
-      background: {
-        ...state.present.background,
-        gradient: { ...state.present.background.gradient },
-      },
     })
+    // Only the `removed` flag survives reset (IMP-003): the source is the
+    // cut-out, so the flag must stay true for the document to remain
+    // coherent — but colour/blur/gradient are ordinary edits and reset
+    // returns them to their defaults like everything else.
+    const next: Doc = {
+      ...fresh,
+      background: { ...fresh.background, removed: state.present.background.removed },
+    }
     // Reset is its own undo step: close any open span first, and never alias
     // the incoming `source`/`output` into the entry pushed onto `past`.
     const closed = endInteractionState(state.interaction)
