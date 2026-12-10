@@ -141,9 +141,12 @@ describe('D8-F05: the trap and aria-modal are scoped to the modal presentation',
         </button>
       </BottomSheet>,
     )
-    // The trap's first focus is the first *participating* control: the
-    // selector's `:not([tabindex="-1"])` never guarded the bare `button` arm.
-    expect((document.activeElement as HTMLElement | null)?.id).toBe('normal')
+    // The trap's first focus is the first *participating* control — the
+    // grabber separator (IMP-054), ahead of the content buttons — and never
+    // the opted-out one: the selector's `:not([tabindex="-1"])` never guarded
+    // the bare `button` arm.
+    expect((document.activeElement as HTMLElement | null)?.id).not.toBe('opted-out')
+    expect(document.activeElement?.getAttribute('role')).toBe('separator')
   })
 
   it('is not aria-modal and does not steal focus in the inspector presentation', () => {
@@ -178,7 +181,9 @@ describe('D8-F05: the trap and aria-modal are scoped to the modal presentation',
         new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }),
       )
     })
-    expect(document.activeElement).toBe(buttons()[0])
+    // Wrap target is the grabber separator, the first participating control
+    // in the sheet (IMP-054); the content buttons follow it.
+    expect(document.activeElement).toBe(panel().querySelector('[role="separator"]'))
 
     act(() => {
       stubMatchMedia(true)
@@ -332,5 +337,64 @@ describe('scroll reset on key change (IMP-045)', () => {
     body.scrollTop = 120
     render('adjust')
     expect(body.scrollTop).toBe(120)
+  })
+})
+
+describe('the grabber is a keyboard route to the detents (IMP-054)', () => {
+  const grabber = () => sheet()?.querySelector('[role="separator"]') as HTMLElement | null
+  const key = (target: HTMLElement, pressed: string) =>
+    act(() => {
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', { key: pressed, bubbles: true, cancelable: true }),
+      )
+    })
+
+  it('exposes separator semantics with the current detent as its value', () => {
+    harness.render(
+      <BottomSheet open detent="medium" onDetent={() => {}} onClose={() => {}} title="Crop">
+        <p>panel</p>
+      </BottomSheet>,
+    )
+    const grab = grabber()
+    expect(grab).not.toBeNull()
+    expect(grab?.getAttribute('aria-orientation')).toBe('horizontal')
+    expect(grab?.getAttribute('aria-valuemin')).toBe('0')
+    expect(grab?.getAttribute('aria-valuemax')).toBe('2')
+    expect(grab?.getAttribute('aria-valuenow')).toBe('1')
+    expect(grab?.getAttribute('aria-valuetext')).toBe('Half height')
+    expect(grab?.tabIndex).toBe(0)
+  })
+
+  it('Arrow keys step one detent through the same onDetent the drag calls', () => {
+    const calls: string[] = []
+    const render = (detent: 'peek' | 'medium' | 'large') =>
+      harness.render(
+        <BottomSheet
+          open
+          detent={detent}
+          onDetent={(next) => calls.push(next)}
+          onClose={() => {}}
+          title="Crop"
+        >
+          <p>panel</p>
+        </BottomSheet>,
+      )
+    render('medium')
+    const grab = grabber()
+    if (!grab) throw new Error('no grabber separator')
+    key(grab, 'ArrowDown')
+    expect(calls).toEqual(['peek'])
+    render('peek')
+    key(grab, 'ArrowDown')
+    expect(calls).toEqual(['peek'])
+    key(grab, 'ArrowUp')
+    expect(calls).toEqual(['peek', 'medium'])
+    key(grab, 'End')
+    expect(calls).toEqual(['peek', 'medium', 'large'])
+    render('large')
+    key(grab, 'ArrowUp')
+    expect(calls).toEqual(['peek', 'medium', 'large'])
+    key(grab, 'Home')
+    expect(calls).toEqual(['peek', 'medium', 'large', 'peek'])
   })
 })

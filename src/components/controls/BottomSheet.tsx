@@ -33,6 +33,12 @@ import { DETENTS, SHEET_HEIGHTS } from './sheetHeights'
  */
 const BACKDROP_DIM_ONLY = { pointerEvents: 'none' } as const
 
+const DETENT_LABEL: Record<SheetDetent, string> = {
+  peek: 'Small, image mostly visible',
+  medium: 'Half height',
+  large: 'Large, most of the screen',
+}
+
 export type BottomSheetProps = {
   open: boolean
   detent: SheetDetent
@@ -95,6 +101,20 @@ export function BottomSheet({
     syncFade()
   })
 
+  // The one detent-changing path (IMP-054): pointer drag and keyboard both
+  // funnel here, so the two inputs can never disagree about what a step is.
+  const stepDetent = useCallback(
+    (delta: number) => {
+      const index = DETENTS.indexOf(currentDetent.current)
+      const next = DETENTS[Math.min(DETENTS.length - 1, Math.max(0, index + delta))]
+      if (next && next !== currentDetent.current) {
+        onDetent(next)
+        haptics(8)
+      }
+    },
+    [onDetent, haptics],
+  )
+
   const { onPointerDown } = usePointerDrag({
     onStart: () => {
       dragDy.current = 0
@@ -104,17 +124,27 @@ export function BottomSheet({
     },
     onEnd: () => {
       const threshold = 56
-      const index = DETENTS.indexOf(currentDetent.current)
-      if (dragDy.current > threshold && index > 0) {
-        onDetent(DETENTS[index - 1])
-        haptics(8)
-      } else if (dragDy.current < -threshold && index < DETENTS.length - 1) {
-        onDetent(DETENTS[index + 1])
-        haptics(8)
-      }
+      if (dragDy.current > threshold) stepDetent(-1)
+      else if (dragDy.current < -threshold) stepDetent(1)
       dragDy.current = 0
     },
   })
+
+  const onGrabberKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      stepDetent(1)
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      stepDetent(-1)
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      stepDetent(-DETENTS.length)
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      stepDetent(DETENTS.length)
+    }
+  }
 
   useEffect(() => {
     if (!open) return
@@ -186,7 +216,23 @@ export function BottomSheet({
         aria-modal={modal ? true : undefined}
         aria-label={title}
       >
-        <div className={styles.sheetGrabber} onPointerDown={onPointerDown} />
+        <div
+          className={styles.sheetGrabber}
+          onPointerDown={onPointerDown}
+          {...(isInspector
+            ? {}
+            : {
+                role: 'separator' as const,
+                tabIndex: 0,
+                'aria-orientation': 'horizontal' as const,
+                'aria-label': 'Sheet size',
+                'aria-valuemin': 0,
+                'aria-valuemax': DETENTS.length - 1,
+                'aria-valuenow': DETENTS.indexOf(detent),
+                'aria-valuetext': DETENT_LABEL[detent],
+                onKeyDown: onGrabberKeyDown,
+              })}
+        />
         <div className={styles.sheetBody} ref={bodyRef} onScroll={syncFade}>
           {title && (
             <div className={styles.sheetTitleRow}>

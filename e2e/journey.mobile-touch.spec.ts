@@ -578,6 +578,34 @@ test.describe('the sheet is dragged, not tapped', () => {
     expect(after.detent, 'dragging the grabber up did not raise the sheet').toBe('large')
     expect(after.past, 'moving the sheet became an undoable edit').toBe(before.past)
   })
+
+  test('the grabber is a keyboard route to the same detents (IMP-054)', async ({
+    goto,
+    loadSample,
+    page,
+    clearStorage,
+  }) => {
+    await goto('/editor')
+    await clearStorage()
+    await loadSample('Sample 1')
+    await openTool(page, 'Passport')
+
+    const grabber = page.getByRole('separator', { name: 'Sheet size' })
+    await expect(grabber).toBeVisible()
+    await grabber.focus()
+    await expect(grabber).toHaveAttribute('aria-valuetext', 'Half height')
+
+    const sheet = page.locator('section[role="dialog"]')
+    const y0 = (await sheet.boundingBox())!.y
+    await page.keyboard.press('ArrowUp')
+    await expect.poll(async () => (await sheet.boundingBox())!.y).toBeLessThan(y0)
+    expect((await read(page)).detent).toBe('large')
+
+    await page.keyboard.press('Home')
+    await expect.poll(async () => (await read(page)).detent).toBe('peek')
+    await page.keyboard.press('ArrowUp')
+    await expect.poll(async () => (await read(page)).detent).toBe('medium')
+  })
 })
 
 test.describe('a thumb does not fire things twice', () => {

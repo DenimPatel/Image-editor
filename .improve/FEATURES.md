@@ -994,7 +994,7 @@ of any visual claim must be re-measured at defaults before it is quoted. IMP-144
 - **Notes:** A 3-up icon grid at ≤ 480 px and a "More" sheet are the two options the recon names; the grid is better discoverability and worse for labels at 390 px, so the implementer should pick one and record why. Do not simply reorder the DOM so Export is first — the tool bar's logical order (image ops → layers → output) is a deliberate design and the recon records its tab order as correct.
 
 ### IMP-054 — Give the bottom-sheet detent a keyboard route
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** accessibility
 - **Type:** improvement
 - **Area / files:** `src/components/controls/BottomSheet.tsx:167` (`<div className={styles.sheetGrabber} onPointerDown={onPointerDrag} />`), `src/components/controls/BottomSheet.tsx:73-92` (the pointer drag), `src/components/controls/BottomSheet.test.tsx`, `src/components/controls/sheetHeights.ts`
