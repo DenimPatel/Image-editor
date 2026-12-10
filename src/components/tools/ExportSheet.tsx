@@ -401,16 +401,20 @@ export function ExportSheet({
         pushToast('Exported', 'success')
       },
       (error) => {
-        const reason = errorMessage(error).trim()
-        reportFailure({
-          message: reason ? `Export failed: ${reason}` : 'Export failed.',
-          hint: DOWNLOAD_FALLBACK_HINT,
-          toast: 'Export failed',
-        })
+        reportFailure(describeDownloadFailure(error, output.format))
       },
       () => pushToast('Export cancelled', 'info'),
     )
-  }, [buildBlob, exportName, output.targetBytes, pushToast, reportFailure, runJob, source])
+  }, [
+    buildBlob,
+    exportName,
+    output.format,
+    output.targetBytes,
+    pushToast,
+    reportFailure,
+    runJob,
+    source,
+  ])
 
   const handlePlainSave = useCallback(async () => {
     if (!source) return
@@ -1142,6 +1146,42 @@ function errorMessage(error: unknown): string {
  * reports the engine's own words, because inventing a friendlier cause for an
  * exception nobody has read yet is a second claim to get wrong.
  */
+/**
+ * A download that never produced bytes, told apart by cause (IMP-030).
+ *
+ * "Export failed: <engine words>" alone leaves the next step unstated.
+ * Running out of memory at this pixel size and a browser that cannot
+ * encode the format are different problems with different remedies, so
+ * they are named differently; anything else keeps the engine's own
+ * words beside the standing retry hint rather than inventing a cause.
+ * Nothing here writes a file: `downloadBlob` is only reached with a
+ * complete `EncodedDocument`, so a failure can never offer a partial
+ * or zero-byte download.
+ */
+function describeDownloadFailure(error: unknown, format: string): PanelFailure {
+  const name = errorName(error)
+  const reason = errorMessage(error).trim()
+  if (name === 'RangeError' || /allocation failed|out of memory|too large/i.test(reason)) {
+    return {
+      message: 'The export ran out of memory at this size.',
+      hint: 'No file was written and your edits are untouched. Export at a smaller size, then Download again.',
+      toast: 'Export failed',
+    }
+  }
+  if (name === 'TypeError' || /not supported|encoder|encode/i.test(reason)) {
+    return {
+      message: `This browser could not encode ${format.toUpperCase()}.`,
+      hint: 'No file was written and your edits are untouched. Try a different format — PNG is the most widely supported — then Download again.',
+      toast: 'Export failed',
+    }
+  }
+  return {
+    message: reason ? `Export failed: ${reason}` : 'Export failed.',
+    hint: DOWNLOAD_FALLBACK_HINT,
+    toast: 'Export failed',
+  }
+}
+
 function describeShareFailure(error: unknown): PanelFailure {
   const name = errorName(error)
   if (name === 'NotSupportedError' || name === 'TypeError') {

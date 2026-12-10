@@ -420,6 +420,40 @@ describe('ExportSheet jobs and cancellation (D7-F16)', () => {
     expect(useUiStore.getState().toasts.some((toast) => toast.message === 'Exported')).toBe(true)
   })
 
+  it('a failed download names the failure and remedy, writes no file, and leaves the document untouched (IMP-030)', async () => {
+    const before = JSON.stringify(useDocStore.getState().present)
+    state.failWith = new RangeError('allocation failed for canvas')
+    act(() => {
+      button('Download')?.click()
+    })
+    await waitFor(() => useUiStore.getState().jobs.length > 0)
+    await waitFor(() => useUiStore.getState().jobs.every((job) => job.status === 'error'))
+    const alert = harness.container.querySelector('[role="alert"]')
+    expect(alert?.textContent).toContain('ran out of memory')
+    expect(alert?.textContent).toContain('smaller size')
+    expect(
+      useUiStore
+        .getState()
+        .toasts.some((toast) => toast.message === 'Export failed' && toast.tone === 'error'),
+    ).toBe(true)
+    // No partial or zero-byte file was offered: the anchor was never clicked.
+    expect(downloads).toHaveLength(0)
+    expect(JSON.stringify(useDocStore.getState().present)).toBe(before)
+  })
+
+  it('an encoder refusal names the format remedy (IMP-030)', async () => {
+    state.failWith = new TypeError('encoder unavailable')
+    act(() => {
+      button('Download')?.click()
+    })
+    await waitFor(() => useUiStore.getState().jobs.length > 0)
+    await waitFor(() => useUiStore.getState().jobs.every((job) => job.status === 'error'))
+    const alert = harness.container.querySelector('[role="alert"]')
+    expect(alert?.textContent).toContain('could not encode JPEG')
+    expect(alert?.textContent).toContain('different format')
+    expect(downloads).toHaveLength(0)
+  })
+
   it('reports a real failure instead of swallowing it', async () => {
     const original = URL.createObjectURL
     URL.createObjectURL = () => {

@@ -399,7 +399,7 @@ The dialog itself: focus lands on the **safe** control, Escape cancels (captured
 - **Notes:** Shares the surface with IMP-015; implement together so there is one error vocabulary on the import screen rather than two.
 
 ### IMP-030 — A failed export says what failed and keeps the document
-- **Status:** TODO
+- **Status:** DONE
 - **Category:** journey
 - **Type:** improvement
 - **Area / files:** `src/components/ExportPanel.tsx`, `src/store/uiStore.ts:269-272`
