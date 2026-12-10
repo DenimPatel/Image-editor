@@ -302,7 +302,7 @@ describe('the drop zone', () => {
 
     dropFiles([new File([pngBytes(4, 4)], 'holiday.HEIC', { type: 'image/heic' })])
     await waitFor(() => errorText() !== null)
-    expect(errorText()).toContain('HEIC/HEIF isn’t supported')
+    expect(errorText()).toContain('can’t decode HEIC/HEIF')
     expect(decode).not.toHaveBeenCalled()
     expect(busy()).toBeNull()
   })

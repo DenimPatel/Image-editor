@@ -164,3 +164,10 @@ dependency-free; do all four as a block so the headline lands whole rather than 
   `reset()` mutator + guard regex omission) — fixed in the follow-up commit directly
   after this sweep entry's base (resetDocument + guard `reset`), scan clean.
   IMP-102 call-site count corrected 35→21 in its report. DONE total now 42; TODO 80.
+- **Sweep 4 (next 10: IMP-074/075/076/078/114/113/056/117/116/137):** full unit suite
+  **3396 passed / 179 files** (one failure found: stale HEIC-string assertion in
+  EditorImport.test from IMP-117 — fixed in the sweep commit); e2e list **727 in 49 files**;
+  build green. Docs counts refreshed to 3396/179 + 727/49 in the same commit (IMP-074/075
+  numbers superseded within the run as suites landed). Independent verification
+  `.improve/reports/verify-batch-4-20261209.md`: 9 PASS, IMP-074 FAIL on one leftover
+  "176 files" in AGENTS Testing table — fixed before this entry. DONE total now 52; TODO 70.
