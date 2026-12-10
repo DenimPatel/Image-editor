@@ -211,3 +211,12 @@ dependency-free; do all four as a block so the headline lands whole rather than 
   Registry length 60. Known pre-existing local failure, not from this batch:
   `journey.appearance.spec.ts` "Reset to defaults above the fold at 390px" (863 > 844),
   reproduced at `0266c57` — needs its own look before trusting that case locally.
+- **Sweep 10 (IMP-036/037/142/016/012/014):** full unit suite **3484 passed / 189 files**
+  after one forward fix — IMP-012's new `RouteError.test.tsx` graduated that module out of
+  the registry (entry removed, 60 → 59; `75f9e30`). Coverage exit 0 (overall
+  92.5/90.1/89.8/83.3; `src/pages` 71.0/55.7/63.3/69.9 vs 60/48/47/57). Build green.
+  E2E list **891 in 63 files**. Independent verification
+  `.improve/reports/verify-batch-10-20261210.md`: all PASS; three findings fixed in the
+  sweep commit (counts committed, D8-F14 stray terminator pipe from the IMP-016 append,
+  dead-controls More-menu case extended to the IMP-014 tour row). DONE total now 100;
+  TODO 14 (incl. 8 NEEDS-HUMAN). Registry length 59. User instructed stop after this batch.

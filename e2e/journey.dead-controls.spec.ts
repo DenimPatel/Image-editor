@@ -241,6 +241,16 @@ test.describe('dead-control sweep (IMP-036)', () => {
     await page.keyboard.press('Escape')
     await settle()
 
+    // Added with IMP-014, after this sweep first landed: the orientation
+    // row must do something too, or the sweep stops being exhaustive.
+    await openMenu()
+    await press(page, readDoc, settle, 'How this editor works', async () => {
+      await row('How this editor works').click()
+    })
+    await expect(page.getByRole('dialog', { name: 'Before you start' })).toBeVisible()
+    await page.getByRole('button', { name: 'Got it' }).click()
+    await settle()
+
     // A download cannot move the fingerprint: expect the event instead.
     await openMenu()
     const recipeDownload = page.waitForEvent('download')

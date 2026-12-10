@@ -107,3 +107,4 @@
 2026-12-10T06:20Z | IMP-016 | DONE attempt 1 (double-click-to-fit hint chip + describedby sentence + README/D8-F14 docs; handler-removal mutation killed) | pending
 2026-12-10T06:15Z | IMP-012 | DONE attempt 1 (label+confirm already shipped by IMP-002; RouteError.test pins both nouns + cancel; crash-recovery e2e via ?crash=1; label mutation killed) | pending
 2026-12-10T06:30Z | IMP-014 | DONE attempt 1 (AppearanceMenu + controlled Onboarding tour on import screen & editor menu; panel-anchor fix via positioned row; tour-wiring mutation killed) | pending
+2026-12-10T06:40Z | SWEEP-10 | full unit 3484/189 green (RouteError registry graduation fixed forward), coverage+build green, e2e list 891/63, batch-10 all PASS, docs counts refreshed, D8-F14 pipe + dead-controls tour row fixed forward | pending
