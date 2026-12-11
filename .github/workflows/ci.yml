@@ -194,7 +194,7 @@ jobs:
         # Keyed on the lockfile, which is what pins the Playwright build. A hit
         # skips the ~150 MB browser download; `--with-deps` below still installs
         # the system libraries, which live outside this directory.
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ matrix.browser }}-${{ hashFiles('package-lock.json') }}
@@ -304,7 +304,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Cache chromium
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-chromium-${{ hashFiles('package-lock.json') }}
