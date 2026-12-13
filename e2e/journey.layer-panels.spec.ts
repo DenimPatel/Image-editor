@@ -54,7 +54,9 @@ test.describe('layer panels', () => {
     const list = await openTool('Layers')
     await expect(list.getByText(EMPTY_STATE.Layers)).toHaveCount(0)
     // And the row is named in words, not in the `kind` the model stores.
-    await expect(list.getByRole('button', { name: 'Text · Edit this text' })).toBeVisible()
+    await expect(
+      list.getByRole('button', { name: 'Text · Edit this text', exact: true }),
+    ).toBeVisible()
     const textAgain = await openTool('Text')
     await expect(textAgain.getByText(EMPTY_STATE.Text)).toHaveCount(0)
   })
@@ -79,7 +81,7 @@ test.describe('layer panels', () => {
     // The frame row is named after the style, so two frames of different styles
     // are two distinguishable rows rather than two identical ones.
     const list = await openTool('Layers')
-    await expect(list.getByRole('button', { name: 'Frame · Polaroid' })).toBeVisible()
+    await expect(list.getByRole('button', { name: 'Frame · Polaroid', exact: true })).toBeVisible()
   })
 
   test('every brush and redaction mode is named and drawn', async ({ openTool, settle }) => {
@@ -200,8 +202,8 @@ test.describe('layer panels', () => {
     expect((await readDoc()).layers.map((layer) => layer.kind)).toEqual(['shape', 'sticker'])
 
     const list = await openTool('Layers')
-    await expect(list.getByRole('button', { name: 'Shape · Rectangle' })).toBeVisible()
-    await expect(list.getByRole('button', { name: 'Sticker · Star' })).toBeVisible()
+    await expect(list.getByRole('button', { name: 'Shape · Rectangle', exact: true })).toBeVisible()
+    await expect(list.getByRole('button', { name: 'Sticker · Star', exact: true })).toBeVisible()
     // Nothing in the list still prints an identifier as the prefix.
     await expect(list.getByRole('button', { name: /^shape / })).toHaveCount(0)
     await expect(list.getByRole('button', { name: /^sticker / })).toHaveCount(0)

@@ -29,7 +29,7 @@
     "assets:fetch": "node scripts/fetch-models.mjs",
     "assets:verify": "node scripts/verify-assets.mjs",
     "assets:check": "node scripts/verify-assets.mjs && node scripts/gen-luts.mjs --check && node scripts/gen-icons.mjs --check && node scripts/gen-look-thumbs.mjs --check",
-    "appearance:sync": "vite-node scripts/sync-appearance.mjs",
+    "appearance:sync": "node scripts/sync-appearance.mjs",
     "luts:gen": "node scripts/gen-luts.mjs",
     "icons:gen": "node scripts/gen-icons.mjs",
     "thumbs:gen": "node scripts/gen-look-thumbs.mjs",

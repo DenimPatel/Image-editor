@@ -218,7 +218,9 @@ file.
 `npx prettier --check .` is the CI gate, and it is **repo-wide in both workflows** — a scoped list
 of paths is a gate that reads as a pass, because a file added outside the list is never checked.
 `.prettierignore` keeps `node_modules/`, `dist/`, `coverage/`, `test-results/`, `playwright-report/`,
-`blob-report/`, `.playwright-mcp/`, `public/models/`, `.kilo/` and `.improve/` out.
+`blob-report/`, `.playwright-mcp/`, `public/models/`, `.kilo/`, `.improve/`, `improver.md` and
+`improve.md` out — the tracked v1 record and the untracked loop instruction file, both outside
+formatting.
 
 ## 🏗️ Architecture
 
